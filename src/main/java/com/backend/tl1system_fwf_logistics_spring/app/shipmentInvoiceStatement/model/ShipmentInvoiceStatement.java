@@ -1,0 +1,24 @@
+package com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatement.model;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import jakarta.persistence.*;
+
+import java.util.*;
+
+@Setter
+@Getter
+@NoArgsConstructor
+@Entity
+@Table(name = "shipment_invoice_statement")
+public class ShipmentInvoiceStatement {
+
+    private String referenceId;
+    private String referenceCode;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID shipmentInvoiceStatementId;
+
+}

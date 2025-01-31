@@ -1,0 +1,12 @@
+package com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatement.model;
+
+import org.mapstruct.Mapper;
+
+@Mapper(componentModel = "spring")
+public interface ShipmentInvoiceStatementMapStruct {
+
+     ShipmentInvoiceStatement shipmentInvoiceStatementCreateDtoToShipmentInvoiceStatement(ShipmentInvoiceStatementCreateDto createDto);
+
+     ShipmentInvoiceStatement shipmentInvoiceStatementUpdateDtoToShipmentInvoiceStatement(ShipmentInvoiceStatementUpdateDto updateDto);
+
+}

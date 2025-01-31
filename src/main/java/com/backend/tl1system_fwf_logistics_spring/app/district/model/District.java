@@ -1,0 +1,49 @@
+package com.backend.tl1system_fwf_logistics_spring.app.district.model;
+
+import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.util.*;
+import java.time.LocalDateTime;
+
+@Setter
+@Getter
+@NoArgsConstructor
+@Entity
+@Table(name = "district")
+public class District {
+    private String referenceId;
+    private String referenceCode;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID districtId;
+    @ManyToOne
+    @JoinColumn(name = "province_id")
+    private Province province;
+    private String districtCode;
+    private String districtShortCode;
+    private String districtTitle;
+    private String districtTitleNative;
+    private String districtTitleGoogle;
+    private Integer visibleStatus;
+    private Integer enableStatus;
+    private Integer deletedStatus;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    private UserAuth createdBy;
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "updated_by")
+    private UserAuth updatedBy;
+    private LocalDateTime updatedAt;
+    @CreationTimestamp
+    private LocalDateTime rowCreatedAt;
+
+}

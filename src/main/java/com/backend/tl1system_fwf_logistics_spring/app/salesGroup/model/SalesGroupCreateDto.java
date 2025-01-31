@@ -1,0 +1,22 @@
+package com.backend.tl1system_fwf_logistics_spring.app.salesGroup.model;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDateTime;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record SalesGroupCreateDto(
+        @NotBlank
+        String salesGroupCode,
+        @NotBlank
+        String salesGroupTitle,
+        @NotNull
+        @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+        LocalDateTime activeAt,
+        @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+        LocalDateTime expireAt,
+        Integer enableStatus
+) {}
