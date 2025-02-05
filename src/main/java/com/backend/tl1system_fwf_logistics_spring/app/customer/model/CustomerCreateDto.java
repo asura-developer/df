@@ -14,6 +14,8 @@ import java.util.*;
 public record CustomerCreateDto(
         // General Info
         String accountNumber,
+        @NotBlank
+        String customerName,
         @NotNull
         UUID branchId,
         UUID parentCustomerId,
@@ -22,14 +24,18 @@ public record CustomerCreateDto(
         UUID companyCustomerPlatformId,
         UUID salesmanTeamId,
         @NotBlank
-        String fullName,
-        @NotBlank
         String firstName,
-        String middleName,
         @NotBlank
         String lastName,
         @NotBlank
+        String fullName,
+        @NotBlank
         String gender,
+        @NotBlank
+        String phoneNumber,
+        String email,
+        @NotBlank
+        String address,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,
@@ -57,7 +63,6 @@ public record CustomerCreateDto(
         // Contact
         @NotNull
         String contactPerson,
-        String contactTelephone,
         @NotNull
         String contactPhone,
         String contactEmail,
@@ -65,10 +70,11 @@ public record CustomerCreateDto(
         UUID countryId,
         @NotNull
         UUID provinceId,
+        @NotNull
         UUID districtId,
         UUID communeId,
         @NotBlank
-        String address,
+        String contactAddress,
         Double mapLatitude,
         Double mapLongitude,
         Integer postalCode,
@@ -96,6 +102,4 @@ public record CustomerCreateDto(
         String passportNumber,
         @JsonFormat(pattern="yyyy-MM-dd")
         LocalDate passportExpireDate
-) {
-
-}
+) { }

@@ -197,7 +197,7 @@ public class SystemUserPositionController {
     }
 
     @PostMapping("/v1/system-user-position/update")
-    public PayloadApi<?> update(@RequestBody SystemUserPositionUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SystemUserPositionUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

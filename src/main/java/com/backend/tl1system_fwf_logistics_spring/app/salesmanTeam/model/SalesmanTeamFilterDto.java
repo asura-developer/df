@@ -8,6 +8,7 @@ import java.util.*;
 @Builder
 public record SalesmanTeamFilterDto(
                 String search,
+                List<UUID> excludeSalesmanTeamIds,
                 List<String> salesReferenceIds,
                 Integer inAuthStatus,
                 Integer showRelationStatus,

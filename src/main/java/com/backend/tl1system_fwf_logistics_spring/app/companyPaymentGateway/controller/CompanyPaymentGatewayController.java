@@ -196,7 +196,7 @@ public class CompanyPaymentGatewayController {
     }
 
     @PostMapping("/v1/company-payment-gateway/update")
-    public PayloadApi<?> update(@RequestBody CompanyPaymentGatewayUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyPaymentGatewayUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

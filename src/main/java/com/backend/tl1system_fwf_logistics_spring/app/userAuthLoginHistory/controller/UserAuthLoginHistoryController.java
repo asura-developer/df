@@ -196,7 +196,7 @@ public class UserAuthLoginHistoryController {
     }
 
     @PostMapping("/v1/user-auth-login-history/update")
-    public PayloadApi<?> update(@RequestBody UserAuthLoginHistoryUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid UserAuthLoginHistoryUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

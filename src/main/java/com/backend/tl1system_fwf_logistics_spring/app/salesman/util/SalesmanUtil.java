@@ -42,7 +42,6 @@ public class SalesmanUtil {
     private SalesmanTypeRepository salesmanTypeRepository;
     private SalesTeamUtil salesTeamUtil;
     private AuthorityUtil authorityUtil;
-    private Boolean isInternalUser = false;
 
     public SalesmanUtil(SalesmanMapStruct salesmanMapStruct) {
         this.salesmanMapStruct = salesmanMapStruct;
@@ -115,7 +114,6 @@ public class SalesmanUtil {
 
         fields.add("slm.salesman_id");
         fields.add("slm.account_number");
-        fields.add("slm.username");
         fields.add("slm.full_name");
 
         return fields;
@@ -142,7 +140,6 @@ public class SalesmanUtil {
         filter.put("salesTeamIds", filterDto != null && filterDto.salesTeamIds() != null ? filterDto.salesTeamIds() : new ArrayList<>());
         filter.put("salesmanTypeIds", filterDto != null && filterDto.salesmanTypeIds() != null ? filterDto.salesmanTypeIds() : new ArrayList<>());
         filter.put("accountNumbers", filterDto != null && filterDto.accountNumbers() != null ? filterDto.accountNumbers() : new ArrayList<>());
-        filter.put("usernames", filterDto != null && filterDto.usernames() != null ? filterDto.usernames() : new ArrayList<>());
         filter.put("inAuthStatus", filterDto != null ? filterDto.inAuthStatus() : null);
         filter.put("excludeSalesmanIds", filterDto != null && filterDto.excludeSalesmanIds() != null ? filterDto.excludeSalesmanIds() : new ArrayList<>());
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -346,11 +343,6 @@ public class SalesmanUtil {
                         sortFields.add(sort);
                         break;
 
-                    case "username":
-                        sort.put("field", "username");
-                        sortFields.add(sort);
-                        break;
-
                     case "fullName":
                         sort.put("field", "full_name");
                         sortFields.add(sort);
@@ -377,7 +369,6 @@ public class SalesmanUtil {
 
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.username");
         sql.SELECT("slm.full_name");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
@@ -386,7 +377,6 @@ public class SalesmanUtil {
 
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
 
             return objMap;
@@ -419,7 +409,6 @@ public class SalesmanUtil {
         sql.SELECT("slm.sales_team_id");
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.username");
         sql.SELECT("slm.full_name");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
@@ -428,7 +417,6 @@ public class SalesmanUtil {
 
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("salesTeam", salesTeamUtil.getSelectionWithGroupBySalesTeamId(headers, (UUID) appUtil.hasColumn(rs, "sales_team_id"), false ));
 
@@ -452,29 +440,8 @@ public class SalesmanUtil {
 
     public Salesman salesmanCreateDtoToSalesman(SalesmanCreateDto createDto) {
 
-        Salesman salesman = salesmanMapStruct.salesmanCreateDtoToSalesman(createDto);
+        return salesmanMapStruct.salesmanCreateDtoToSalesman(createDto);
 
-        Integer expireInSeconds = createDto.passwordExpireInSecond() != null && createDto.passwordExpireInSecond() > 0 ? createDto.passwordExpireInSecond() : null;
-
-        int passwordNeverExpire = createDto.passwordNeverExpire() != null ? createDto.passwordNeverExpire() : 0;
-
-        if ((expireInSeconds != null) && passwordNeverExpire != 1) {
-
-            // Convert minutes to Duration
-            Duration duration = Duration.ofSeconds(expireInSeconds);
-
-            // Add the duration to the current LocalDateTime
-            LocalDateTime passwordExpiryTime = LocalDateTime.now().plus(duration);
-
-            // Set the expiry time on the userAuth object
-            salesman.setPasswordExpireAt(passwordExpiryTime);
-        } else {
-
-            salesman.setPasswordExpireAt(null);
-            salesman.setPasswordExpireInSecond(null);
-        }
-
-        return salesman;
     }
 
     public Salesman salesmanUpdateDtoToSalesman(SalesmanUpdateDto updateDto){
@@ -487,64 +454,17 @@ public class SalesmanUtil {
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
-        isInternalUser = false;
-
-        // CHECK USERNAME EXIST
-        Salesman salesmanExist = salesmanRepository.findByUsername(salesmanCreateDto.username());
-
-        if (!errStatus && salesmanExist != null) {
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + salesmanCreateDto.username() + ").";
-        }
-
-        // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidPassword(salesmanCreateDto.password())) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_INVALID");
-        }
-
-        //CHECK PASSWORD NEVER EXPIRE
-        int passwordNeverExpire = salesmanCreateDto.passwordNeverExpire() != null ? salesmanCreateDto.passwordNeverExpire() : 0;
-
-        if (passwordNeverExpire == 0) {
-
-            Integer expireInMinutes = salesmanCreateDto.passwordExpireInSecond() != null ? salesmanCreateDto.passwordExpireInSecond() : null;
-            if (expireInMinutes == null) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
-            }
-            else if (salesmanCreateDto.passwordExpireInSecond() <= 0){
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
-            }
-        }
 
         // CHECK USER AUTH ID
-        if (!errStatus && salesmanCreateDto.salesmanTypeId() != null) {
 
-            SalesmanType salesmanType = salesmanTypeRepository.findBySalesmanTypeId(salesmanCreateDto.salesmanTypeId());
-            String salesmanTypeCode = (salesmanType != null) ? salesmanType.getSalesmanTypeCode() : null;
-
-            if (Objects.equals(salesmanTypeCode, "INTL")) {
-
-                if (salesmanCreateDto.userAuthId() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_REQUIRED");
-                } else {
-                    isInternalUser = true;
-                }
-
-            }
+        if (salesmanCreateDto.userAuthId() == null) {
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_REQUIRED");
         }
 
         // CHECK USER AUTH EXIST
-        if (!errStatus && isInternalUser) {
+        if (!errStatus) {
 
             Salesman userAuthExist = salesmanRepository.findByUserAuthId(salesmanCreateDto.userAuthId());
 
@@ -567,76 +487,28 @@ public class SalesmanUtil {
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
-        isInternalUser = false;
 
         Salesman salesman = salesmanRepository.findBySalesmanId(salesmanUpdateDto.salesmanId());
 
         // CHECK SALESMAN ID VALID
-        if (!errStatus && salesman == null) {
+        if (salesman == null) {
 
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "SALESMAN_ID_NOT_FOUND") + " :(" + salesmanUpdateDto.salesmanId() + ").";
         }
 
-        // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidPassword(salesmanUpdateDto.password())) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_INVALID");
-        }
-
-        //CHECK PASSWORD NEVER EXPIRE
-        int passwordNeverExpire = salesmanUpdateDto.passwordNeverExpire() != null ? salesmanUpdateDto.passwordNeverExpire() : 0;
-
-        if (passwordNeverExpire == 0) {
-
-            Integer expireInMinutes = salesmanUpdateDto.passwordExpireInSecond() != null ? salesmanUpdateDto.passwordExpireInSecond() : null;
-            if (expireInMinutes == null) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
-            } else if (salesmanUpdateDto.passwordExpireInSecond() <= 0) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
-            }
-        }
-
-        // CHECK USERNAME EXIST
-        Salesman usernameExist = salesmanRepository.findByUsername(salesmanUpdateDto.username(), salesmanUpdateDto.salesmanId());
-
-        if (!errStatus && usernameExist != null) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + salesmanUpdateDto.username() + ").";
-        }
-
         // CHECK USER AUTH ID
-        if (!errStatus && salesmanUpdateDto.salesmanTypeId() != null) {
+        if (salesmanUpdateDto.userAuthId() == null) {
 
-            SalesmanType salesmanType = salesmanTypeRepository.findBySalesmanTypeId(salesmanUpdateDto.salesmanTypeId());
-            String salesmanTypeCode = (salesmanType != null) ? salesmanType.getSalesmanTypeCode() : null;
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_REQUIRED");
 
-            if (Objects.equals(salesmanTypeCode, "INTL")) {
-
-                if (salesmanUpdateDto.userAuthId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_REQUIRED");
-
-                } else {
-
-                    isInternalUser = true;
-                }
-            }
         }
 
         // CHECK USER AUTH EXIST
-        if (!errStatus && isInternalUser) {
+        if (!errStatus) {
 
             Salesman userAuthExist = salesmanRepository.findByUserAuthId(salesmanUpdateDto.userAuthId(), salesmanUpdateDto.salesmanId());
 
@@ -668,7 +540,6 @@ public class SalesmanUtil {
             data.setBranch(salesman.getBranch());
 
             data.setAccountNumber(generateAccountNumber());
-            data.setUsername(salesman.getUsername().strAccept(36).replace(" ", "").toLowerCase());
             data.setCreatedBy(headers.getOperatedBy());
             data.setCreatedAt(headers.getOperatedAt());
         }
@@ -678,20 +549,6 @@ public class SalesmanUtil {
             data.setUpdatedBy(headers.getOperatedBy());
             data.setUpdatedAt(headers.getOperatedAt());
         }
-
-        if (!salesman.getPassword().equals(salesman.getAuthPassword())) {
-            data.setPassword(passwordEncoder.encode(salesman.getPassword().strAccept(250)));
-            data.setSecretPassword(salesman.getPassword().strAccept(250));
-
-            if (updateStatus == 1) {
-                data.setLastChangePasswordAt(headers.getOperatedAt());
-            }
-        }
-
-        data.setForceChangePassword(salesman.getForceChangePassword() != null ? salesman.getForceChangePassword() : 0);
-        data.setAllowChangePassword(salesman.getAllowChangePassword() != null ? salesman.getAllowChangePassword() : 0);
-        data.setPasswordExpireAt(salesman.getPasswordExpireAt());
-        data.setPasswordExpireInSecond(salesman.getPasswordExpireInSecond());
 
         data.setFullName(salesman.getFullName().strAccept(100));
         data.setFirstName(salesman.getFirstName().strAccept(36));
@@ -703,7 +560,7 @@ public class SalesmanUtil {
         data.setOperationBranch(salesman.getOperationBranch());
 
         data.setSalesmanType(salesman.getSalesmanType());
-        data.setUserAuth(isInternalUser ? salesman.getUserAuth() : null);
+        data.setUserAuth(salesman.getUserAuth());
 
         data.setOperationActiveAt(salesman.getOperationActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getOperationActiveAt()) : data.getOperationActiveAt());
         data.setOperationExpireAt(salesman.getOperationExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getOperationExpireAt()) : null);
@@ -732,7 +589,6 @@ public class SalesmanUtil {
 
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.username");
         sql.SELECT("slm.full_name");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
@@ -741,7 +597,6 @@ public class SalesmanUtil {
 
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
 
             return objMap;

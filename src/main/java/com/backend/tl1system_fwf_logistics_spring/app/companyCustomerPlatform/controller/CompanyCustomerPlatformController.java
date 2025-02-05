@@ -195,7 +195,7 @@ public class CompanyCustomerPlatformController {
     }
 
     @PostMapping("/v1/company-customer-platform/update")
-    public PayloadApi<?> update(@RequestBody CompanyCustomerPlatformUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyCustomerPlatformUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

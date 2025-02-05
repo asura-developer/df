@@ -196,7 +196,7 @@ public class UserAuthMobileAuthorityFavoriteController {
     }
 
     @PostMapping("/v1/user-auth-mobile-authority-favorite/update")
-    public PayloadApi<?> update(@RequestBody UserAuthMobileAuthorityFavoriteUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid UserAuthMobileAuthorityFavoriteUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

@@ -60,16 +60,6 @@ public class Salesman {
     private String fullName;
     private String gender;
     private String contactPhone;
-    private String username;
-    private String password;
-    private String secretPassword;
-    private Integer forceChangePassword;
-    private Integer allowChangePassword;
-    private Integer passwordExpireInSecond;
-    private LocalDateTime passwordExpireAt;
-    private LocalDateTime lastChangePasswordAt;
-    private LocalDateTime lastLoginAt;
-    private LocalDateTime activatedLoginAt;
     private LocalDateTime operationActiveAt;
     private LocalDateTime operationExpireAt;
     private LocalDateTime activeAt;

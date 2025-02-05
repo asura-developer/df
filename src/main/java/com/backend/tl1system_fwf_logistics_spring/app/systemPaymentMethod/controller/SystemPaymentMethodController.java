@@ -196,7 +196,7 @@ public class SystemPaymentMethodController {
     }
 
     @PostMapping("/v1/system-payment-method/update")
-    public PayloadApi<?> update(@RequestBody SystemPaymentMethodUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SystemPaymentMethodUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

@@ -199,7 +199,7 @@ public class CommodityController {
     }
 
     @PostMapping("/v1/commodity/update")
-    public PayloadApi<?> update(@RequestBody CommodityUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CommodityUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

@@ -196,7 +196,7 @@ public class CompanySiteTypeController {
     }
 
     @PostMapping("/v1/company-site-type/update")
-    public PayloadApi<?> update(@RequestBody CompanySiteTypeUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanySiteTypeUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

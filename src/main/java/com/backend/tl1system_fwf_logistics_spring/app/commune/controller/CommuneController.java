@@ -199,7 +199,7 @@ public class CommuneController {
     }
 
     @PostMapping("/v1/commune/update")
-    public PayloadApi<?> update(@RequestBody CommuneUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CommuneUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

@@ -199,7 +199,7 @@ public class CompanySystemAuthorityPlatformController {
     }
 
     @PostMapping("/v1/company-system-authority-platform/update")
-    public PayloadApi<?> update(@RequestBody CompanySystemAuthorityPlatformUpdateDto companySystemAuthorityPlatformUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanySystemAuthorityPlatformUpdateDto companySystemAuthorityPlatformUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

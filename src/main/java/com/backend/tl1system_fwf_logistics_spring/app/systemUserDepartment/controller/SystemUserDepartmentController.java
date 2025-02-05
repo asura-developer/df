@@ -196,7 +196,7 @@ public class SystemUserDepartmentController {
     }
 
     @PostMapping("/v1/system-user-department/update")
-    public PayloadApi<?> update(@RequestBody SystemUserDepartmentUpdateDto systemUserDepartmentUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SystemUserDepartmentUpdateDto systemUserDepartmentUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

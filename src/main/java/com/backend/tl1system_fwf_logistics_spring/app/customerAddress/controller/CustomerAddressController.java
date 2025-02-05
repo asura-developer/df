@@ -196,7 +196,7 @@ public class CustomerAddressController {
     }
 
     @PostMapping("/v1/customer-address/update")
-    public PayloadApi<?> update(@RequestBody CustomerAddressUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CustomerAddressUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

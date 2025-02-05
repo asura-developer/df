@@ -196,7 +196,7 @@ public class CompanyMobileRoleAuthorityController {
     }
 
     @PostMapping("/v1/company-mobile-role-authority/update")
-    public PayloadApi<?> update(@RequestBody CompanyMobileRoleAuthorityUpdateDto companyMobileRoleAuthorityUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyMobileRoleAuthorityUpdateDto companyMobileRoleAuthorityUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

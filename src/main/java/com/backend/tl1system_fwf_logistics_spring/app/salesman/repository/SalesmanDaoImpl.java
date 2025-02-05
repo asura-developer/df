@@ -50,7 +50,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             // DEFAULT RESPONSE
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
 
             Map<String, Object> createdByMap;
@@ -217,7 +216,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         List<String> aliasTables = new ArrayList<>(sqlUtil.aliasTableGenerate(fields));
 
         String search = (String) filter.get("search");
-        
+
         List<UUID> companyIds = (List<UUID>) filter.get("companyIds");
         List<UUID> subCompanyIds = (List<UUID>) filter.get("subCompanyIds");
         List<UUID> branchIds = (List<UUID>) filter.get("branchIds");
@@ -225,7 +224,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
         List<UUID> salesTeamIds = (List<UUID>) filter.get("salesTeamIds");
         List<UUID> salesmanTypeIds = (List<UUID>) filter.get("salesmanTypeIds");
         List<String> accountNumbers = (List<String>) filter.get("accountNumbers");
-        List<String> usernames = (List<String>) filter.get("usernames");
 
         Integer inAuthStatus = (Integer) filter.get("inAuthStatus");
         Integer operationActiveStatus = (Integer) filter.get("operationActiveStatus");
@@ -345,13 +343,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             sql.WHERE("lower(slm.account_number)" + strCondition);
         }
 
-        if (usernames != null && !usernames.isEmpty()) {
-
-            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, usernames);
-            sql.AND();
-            sql.WHERE("lower(slm.username)" + strCondition);
-        }
-
         if (operationActiveStatus != null) {
             sql.AND();
             sql.WHERE("(" +
@@ -395,7 +386,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             sql.AND();
             sql.WHERE("(" +
                     "lower(slm.account_number)" + strCondition +
-                    "or lower(slm.username)" + strCondition +
                     "or lower(slm.full_name)" + strCondition +
                     "or lower(slm.first_name)" + strCondition +
                     "or lower(slm.last_name)" + strCondition +
@@ -450,9 +440,9 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
         //SAMPLE LEFT_OUTER_JOIN CREATED INTO
 
-    //    sql.LEFT_OUTER_JOIN("user_auth as cslm on brn.created_by = cslm.user_auth_id");
-    //    queryFields.add("(cslm.username) as branch_created_by");
-    //    queryFields.add("(cslm.full_name) as branch_created_by_full_name");
+        //    sql.LEFT_OUTER_JOIN("user_auth as cslm on brn.created_by = cslm.user_auth_id");
+        //    queryFields.add("(cslm.username) as branch_created_by");
+        //    queryFields.add("(cslm.full_name) as branch_created_by_full_name");
 
         // SELECT
         sql.SELECT(String.join(",", queryFields));
@@ -461,7 +451,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql = sqlUtil.groupBy(sql);
 
         // SORTING (SAMPLE)
-    //    sql = sqlUtil.orderBy(sql, sorting, "brn.branch_id");
+        //    sql = sqlUtil.orderBy(sql, sorting, "brn.branch_id");
 
         return sql;
     }
@@ -481,7 +471,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql = !isCount ? sqlUtil.groupBy(sql) : sql;
 
         // SORTING (SAMPLE)
-    //    sql = !isCount ? sqlUtil.orderBy(sql, sorting, "brn.branch_id") : sql;
+        //    sql = !isCount ? sqlUtil.orderBy(sql, sorting, "brn.branch_id") : sql;
 
 
         return sql;
@@ -571,7 +561,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.username");
         sql.SELECT("slm.first_name");
         sql.SELECT("slm.middle_name");
         sql.SELECT("slm.last_name");
@@ -582,11 +571,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql.SELECT("slm.operation_expire_at");
         sql.SELECT("slm.active_at");
         sql.SELECT("slm.expire_at");
-        sql.SELECT("slm.force_change_password");
-        sql.SELECT("slm.password_expire_in_second");
-        sql.SELECT("slm.password_expire_at");
-        sql.SELECT("slm.allow_change_password");
-        sql.SELECT("slm.last_change_password_at");
         sql.SELECT("slm.enable_status");
         sql.SELECT("slm.sub_company_id");
         sql.SELECT("slm.branch_id");
@@ -606,7 +590,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
             objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
@@ -617,13 +600,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             objMap.put("operationExpireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "operation_expire_at")));
             objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
             objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
-            objMap.put("forceChangePassword", appUtil.hasColumn(rs, "force_change_password") != null ? appUtil.hasColumn(rs, "force_change_password") : 0);
-            objMap.put("passwordNeverExpire", appUtil.hasColumn(rs, "password_expire_at") != null ? 0 : 1);
-
-            objMap.put("passwordExpireInSecond", appUtil.hasColumn(rs, "password_expire_in_second"));
-            objMap.put("passwordExpireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "password_expire_at")));
-            objMap.put("allowChangePassword", appUtil.hasColumn(rs, "allow_change_password") != null ? appUtil.hasColumn(rs, "allow_change_password") : 0);
-            objMap.put("lastChangePasswordAt", appUtil.hasColumn(rs, "last_change_password_at"));
             objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
 
             objMap.put("subCompany", subCompanyUtil.getSelectionBySubCompanyId(headers, (UUID) appUtil.hasColumn(rs, "sub_company_id"), false));

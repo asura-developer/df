@@ -146,6 +146,7 @@ public class CustomerUtil {
         fields.add("csm.customer_id");
         fields.add("csm.account_number");
         fields.add("csm.username");
+        fields.add("csm.customer_name");
         fields.add("csm.full_name");
 
         return fields;
@@ -182,6 +183,9 @@ public class CustomerUtil {
         filter.put("customerCodes", filterDto != null && filterDto.customerCodes() != null ? filterDto.customerCodes() : new ArrayList<>());
         filter.put("accountNumbers", filterDto != null && filterDto.accountNumbers() != null ? filterDto.accountNumbers() : new ArrayList<>());
         filter.put("usernames", filterDto != null && filterDto.usernames() != null ? filterDto.usernames() : new ArrayList<>());
+        filter.put("customerName", filter != null && filterDto.customerName() != null ? filterDto.customerName() : null);
+        filter.put("phoneNumber", filter != null && filterDto.phoneNumber() != null ? filterDto.phoneNumber() : null);
+        filter.put("email", filter != null && filterDto.email() != null ? filterDto.email() : null);
 
         filter.put("contactPerson", filter != null && filterDto.contactPerson() != null ? filterDto.contactPerson() : null);
         filter.put("contactPhone", filter != null && filterDto.contactPhone() != null ? filterDto.contactPhone() : null);
@@ -239,10 +243,6 @@ public class CustomerUtil {
                             fields.add("csm.first_name");
                             break;
 
-                        case "middleName":
-                            fields.add("csm.middle_name");
-                            break;
-
                         case "lastName":
                             fields.add("csm.last_name");
                             break;
@@ -251,12 +251,20 @@ public class CustomerUtil {
                             fields.add("csm.gender");
                             break;
 
-                        case "contactPerson":
-                            fields.add("csm.contact_person");
+                        case "phoneNumber":
+                            fields.add("csm.phone_number");
                             break;
 
-                        case "contactTelephone":
-                            fields.add("csm.contact_telephone");
+                        case "email":
+                            fields.add("csm.email");
+                            break;
+
+                        case "address":
+                            fields.add("csm.address");
+                            break;
+
+                        case "contactPerson":
+                            fields.add("csm.contact_person");
                             break;
 
                         case "contactPhone":
@@ -265,6 +273,10 @@ public class CustomerUtil {
 
                         case "contactEmail":
                             fields.add("csm.contact_email");
+                            break;
+
+                        case "contactAddress":
+                            fields.add("csm.contact_address");
                             break;
 
                         case "company":
@@ -415,13 +427,13 @@ public class CustomerUtil {
                         sortFields.add(sort);
                         break;
 
-                    case "firstName":
-                        sort.put("field", "csm.first_name");
+                    case "customerName":
+                        sort.put("field", "csm.customer_name");
                         sortFields.add(sort);
                         break;
 
-                    case "middleName":
-                        sort.put("field", "csm.middle_name");
+                    case "firstName":
+                        sort.put("field", "csm.first_name");
                         sortFields.add(sort);
                         break;
 
@@ -1060,12 +1072,14 @@ public class CustomerUtil {
             }
         }
 
-        data.setFullName(customer.getFullName().strAccept(120));
+        data.setCustomerName(customer.getCustomerName());
         data.setFirstName(customer.getFirstName().strAccept(36));
-        data.setMiddleName(customer.getMiddleName().strAccept(36));
         data.setLastName(customer.getLastName().strAccept(36));
+        data.setFullName(customer.getFullName().strAccept(120));
         data.setGender(customer.getGender());
-        data.setRemarkDescription(customer.getRemarkDescription().strAccept(250));
+        data.setPhoneNumber(customer.getPhoneNumber().strAccept(100));
+        data.setEmail(customer.getEmail().strAccept(100));
+        data.setAddress(customer.getAddress().strAccept(250));
 
         data.setForceChangePassword(customer.getForceChangePassword() != null ? customer.getForceChangePassword() : 0);
         data.setAllowChangePassword(customer.getAllowChangePassword() != null ? customer.getAllowChangePassword() : 0 );
@@ -1074,11 +1088,11 @@ public class CustomerUtil {
 
         if (updateStatus == 0){
             if (Strings.isNotBlank(customer.getVerifyEmail())) {
-                data.setVerifyEmail(customer.getVerifyEmail());
+                data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", "").strAccept(100));
                 data.setVerifyEmailAt(headers.getOperatedAt());
             }
             if (Strings.isNotBlank(customer.getVerifyPhoneNumber())) {
-                data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber());
+                data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", "").strAccept(50));
                 data.setVerifyPhoneNumberAt(headers.getOperatedAt());
             }
 
@@ -1086,12 +1100,12 @@ public class CustomerUtil {
         else {
             if (Strings.isNotBlank(customer.getVerifyEmail())) {
                 if (Strings.isBlank(data.getVerifyEmail())) {
-                    data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", ""));
+                    data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", "").strAccept(100));
                     data.setVerifyEmailAt(headers.getOperatedAt());
                 }
                 else {
                     if (!data.getVerifyEmail().equals(customer.getVerifyEmail())){
-                        data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", ""));
+                        data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", "").strAccept(100));
                         data.setVerifyEmailAt(headers.getOperatedAt());
                     }
                 }
@@ -1102,12 +1116,12 @@ public class CustomerUtil {
 
             if (Strings.isNotBlank(customer.getVerifyPhoneNumber())) {
                 if (Strings.isBlank(data.getVerifyPhoneNumber())) {
-                    data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", ""));
+                    data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", "").strAccept(50));
                     data.setVerifyPhoneNumberAt(headers.getOperatedAt());
                 }
                 else {
                     if (!data.getVerifyPhoneNumber().equals(customer.getVerifyPhoneNumber())){
-                        data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", ""));
+                        data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", "").strAccept(50));
                         data.setVerifyPhoneNumberAt(headers.getOperatedAt());
                     }
                 }
@@ -1119,9 +1133,13 @@ public class CustomerUtil {
 
 
         data.setContactPerson(customer.getContactPerson().strAccept(100));
-        data.setContactTelephone(customer.getContactTelephone().strAccept(100));
         data.setContactPhone(customer.getContactPhone().strAccept(100));
         data.setContactEmail(customer.getContactEmail().strAccept(100));
+        data.setCountry(customer.getCountry());
+        data.setProvince(customer.getProvince());
+        data.setDistrict(customer.getDistrict());
+        data.setCommune(customer.getCommune());
+        data.setContactAddress(customer.getContactAddress().strAccept(250));
 
         data.setNationalIdNumber(customer.getNationalIdNumber());
         data.setNationalIdExpireDate(customer.getNationalIdExpireDate());
@@ -1130,11 +1148,6 @@ public class CustomerUtil {
         data.setPassportExpireDate(customer.getPassportExpireDate());
         data.setPassportImage(customer.getPassportImage());
 
-        data.setCountry(customer.getCountry());
-        data.setProvince(customer.getProvince());
-        data.setDistrict(customer.getDistrict());
-        data.setCommune(customer.getCommune());
-        data.setAddress(customer.getAddress().strAccept(250));
         data.setMapLatitude(customer.getMapLatitude());
         data.setMapLongitude(customer.getMapLongitude());
         data.setPostalCode(customer.getPostalCode());
@@ -1150,10 +1163,14 @@ public class CustomerUtil {
         data.setCodEndorsedAccountRemark(customer.getCodEndorsedAccountRemark());
         data.setCodCollectedCommission(customer.getCodCollectedCommission());
 
-        data.setParentCustomer(customer.getParentCustomer());
-        data.setCompanyCustomerPlatform(customer.getCompanyCustomerPlatform());
+        if (authorityUtil.verify(headers, List.of("APCCSM"), 0)) {
+            data.setParentCustomer(customer.getParentCustomer());
+            data.setCompanyCustomerPlatform(customer.getCompanyCustomerPlatform());
+        }
         data.setCompanyCustomerType(customer.getCompanyCustomerType());
         data.setSalesmanTeam(customer.getSalesmanTeam());
+
+        data.setRemarkDescription(customer.getRemarkDescription().strAccept(1000));
 
         data.setActiveAt(customer.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), customer.getActiveAt()) : data.getActiveAt());
         data.setExpireAt(customer.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), customer.getExpireAt()) : null);

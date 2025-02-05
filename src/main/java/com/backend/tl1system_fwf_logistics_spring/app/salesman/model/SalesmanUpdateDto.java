@@ -28,15 +28,6 @@ public record SalesmanUpdateDto(
         String gender,
         @NotBlank
         String contactPhone,
-        @NotBlank
-        String username,
-        @NotBlank
-        String password,
-        String authPassword,
-        Integer forceChangePassword,
-        Integer allowChangePassword,
-        Integer passwordNeverExpire,
-        Integer passwordExpireInSecond,
         Integer enableStatus,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")

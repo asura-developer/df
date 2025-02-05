@@ -28,14 +28,6 @@ public record SalesmanCreateDto(
         String gender,
         @NotBlank
         String contactPhone,
-        @NotBlank
-        String username,
-        @NotBlank
-        String password,
-        Integer forceChangePassword,
-        Integer allowChangePassword,
-        Integer passwordNeverExpire,
-        Integer passwordExpireInSecond,
         Integer enableStatus,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")

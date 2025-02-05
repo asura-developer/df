@@ -15,7 +15,6 @@ public record SalesmanFilterDto(
                 List<UUID> salesTeamIds,
                 List<UUID> salesmanTypeIds,
                 List<String> accountNumbers,
-                List<String> usernames,
                 List<UUID> excludeSalesmanIds,
                 Integer showTeamStatus,
                 Integer inAuthStatus,

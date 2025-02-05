@@ -91,6 +91,16 @@ public class UserAuthServiceImpl implements UserAuthService{
         return Paginate.starPage(pageNum, pageSize, (total > 0 ? total : favorites.size()), favorites);
 
     }
+    @Override
+    public Map<String, Object> mobileRoleList(Headers headers, Map<String, Object> filter) {
+
+        int pageNum = (int) filter.get("pageNum");
+        int pageSize = (int) filter.get("pageSize");
+
+        int total = pageSize > 0 ? userAuthDao.countMobileRoleListing(headers, filter) : 0;
+        List<Map<String, Object>> mobileRoles= userAuthDao.mobileRoleList(headers, filter);
+        return Paginate.starPage(pageNum, pageSize, (total > 0 ? total : mobileRoles.size()), mobileRoles);
+    }
 
     @Override
     @Transactional

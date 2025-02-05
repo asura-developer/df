@@ -192,7 +192,7 @@ public class CountryController {
     }
 
     @PostMapping("/v1/country/update")
-    public PayloadApi<?> update(@RequestBody CountryUpdateDto countryUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CountryUpdateDto countryUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

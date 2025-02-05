@@ -71,7 +71,25 @@ public class SalesmanTeamController {
         }
 
         List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
-        List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
+        List<Map<String, String>> sorts = new ArrayList<>();
+
+        if (filterDto.showRelationStatus() != null && filterDto.showRelationStatus() == 1){
+            Map<String, String> salesGroupSort = new LinkedHashMap<>();
+            Map<String, String> salesTeamSort = new LinkedHashMap<>();
+            Map<String, String> salesmanSort = new LinkedHashMap<>();
+
+            salesGroupSort.put("field", "salesGroup");
+            salesGroupSort.put("status", "asc");
+            sorts.add(salesGroupSort);
+
+            salesTeamSort.put("field", "salesTeam");
+            salesTeamSort.put("status", "asc");
+            sorts.add(salesTeamSort);
+
+            salesmanSort.put("field", "salesman");
+            salesmanSort.put("status", "asc");
+            sorts.add(salesmanSort);
+        }
 
         // CHECK AUTHORITY
         // authorityUtil.verify(headers, List.of(""), 1);
@@ -79,14 +97,15 @@ public class SalesmanTeamController {
         // LOGICAL VALIDATION
 
         SalesmanTeamFilterDto defaultFilter = SalesmanTeamFilterDto
-               .builder()
-               .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
-               .salesReferenceIds(filterDto.salesReferenceIds())
-               .inAuthStatus(filterDto.inAuthStatus())
-               .activeStatus(1)
-               .enableStatus(1)
-               .sorting(sorts)
-               .build();
+                .builder()
+                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
+                .excludeSalesmanTeamIds(filterDto.excludeSalesmanTeamIds())
+                .salesReferenceIds(filterDto.salesReferenceIds())
+                .inAuthStatus(filterDto.inAuthStatus() != null ? filterDto.inAuthStatus() : 0)
+                .activeStatus(1)
+                .enableStatus(1)
+                .sorting(sorts)
+                .build();
 
         // DATA GENERATE
         Map<String, Object> filter = salesmanTeamUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
@@ -203,7 +222,7 @@ public class SalesmanTeamController {
     }
 
     @PostMapping("/v1/salesman-team/update")
-    public PayloadApi<?> update(@RequestBody SalesmanTeamUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SalesmanTeamUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

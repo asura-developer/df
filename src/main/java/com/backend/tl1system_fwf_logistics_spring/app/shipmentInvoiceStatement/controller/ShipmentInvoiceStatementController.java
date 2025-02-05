@@ -196,7 +196,7 @@ public class ShipmentInvoiceStatementController {
     }
 
     @PostMapping("/v1/shipment-invoice-statement/update")
-    public PayloadApi<?> update(@RequestBody ShipmentInvoiceStatementUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid ShipmentInvoiceStatementUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

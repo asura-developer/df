@@ -69,6 +69,7 @@ public class SalesmanTeamUtil {
         filter.put("search", filterDto != null ? filterDto.search() : null);
 
         //** SAMPLE CHECK NULL VALUE
+        filter.put("excludeSalesmanTeamIds", filterDto != null && filterDto.excludeSalesmanTeamIds() != null ? filterDto.excludeSalesmanTeamIds() : new ArrayList<>());
         filter.put("salesReferenceIds", filterDto != null && filterDto.salesReferenceIds() != null ? filterDto.salesReferenceIds() : new ArrayList<>());
         filter.put("inAuthStatus", filterDto != null ? filterDto.inAuthStatus() : null);
 
@@ -213,8 +214,18 @@ public class SalesmanTeamUtil {
 
                 switch (sort.get("field")) {
 
-                    case "":
-                        sort.put("field", "");
+                    case "salesGroup":
+                        sort.put("field", "sales_group_title_lang");
+                        sortFields.add(sort);
+                        break;
+
+                    case "salesTeam":
+                        sort.put("field", "sales_team_title_lang");
+                        sortFields.add(sort);
+                        break;
+
+                    case "salesman":
+                        sort.put("field", "slm_full_name");
                         sortFields.add(sort);
                         break;
 

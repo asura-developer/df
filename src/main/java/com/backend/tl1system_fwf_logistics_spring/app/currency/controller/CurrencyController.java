@@ -197,7 +197,7 @@ public class CurrencyController {
     }
 
     @PostMapping("/v1/currency/update")
-    public PayloadApi<?> update(@RequestBody CurrencyUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CurrencyUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

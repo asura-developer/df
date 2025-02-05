@@ -292,6 +292,37 @@ public class UserAuthDaoImpl implements UserAuthDao {
 
         return sql;
     }
+    private SQL listingMobileRoleSqlBuilder(Headers headers, Map<String, Object> filter){
+
+        SQL sql = new SQL();
+
+        sql.FROM("user_auth_mobile_role as uamr");
+
+
+        sql.LEFT_OUTER_JOIN("company_mobile_role as cmr on cmr.company_mobile_role_id = uamr.company_mobile_role_id");
+        sql.LEFT_OUTER_JOIN("company_mobile_role_title as cmrt on cmrt.company_mobile_role_id = cmr.company_mobile_role_id and cmrt.lang = '"+ headers.getLanguage() +"' and cmrt.enable_status = 1 and cmrt.deleted_status = 0");
+
+        sql.WHERE("uamr.user_auth_id = " + appUtil.uuidToStringWithQuote(headers.getOperatedBy().getUserAuthId()));
+
+        sql.AND();
+        sql.WHERE("uamr.enable_status = 1", "uamr.deleted_status = 0");
+        sql.AND();
+        sql.WHERE("(uamr.active_at <= now() and (uamr.expire_at > now() or uamr.expire_at is null))");
+
+        sql.AND();
+        sql.WHERE("cmr.enable_status = 1", "cmr.deleted_status = 0");
+        sql.AND();
+        sql.WHERE("(cmr.active_at <= now() and (cmr.expire_at > now() or cmr.expire_at is null))");
+
+        sql.SELECT("uamr.user_auth_mobile_role_id");
+        sql.SELECT("cmr.company_mobile_role_code");
+        sql.SELECT("COALESCE(cmrt.role_title, cmr.role_title) as role_title_lang");
+        sql.SELECT("uamr.primary_status");
+
+        sql.ORDER_BY("role_title_lang");
+
+        return sql;
+    }
 
     private SQL listingSqlBuilder(Headers headers, Map<String, Object> filter, List<String> fields) {
 
@@ -526,6 +557,26 @@ public class UserAuthDaoImpl implements UserAuthDao {
 
         return sql;
     }
+    private SQL listingMobileRoleSqlStatement(Headers headers, Map<String, Object> filter, boolean isCount) {
+
+        // BUILDER
+        SQL sql = listingMobileRoleSqlBuilder(headers, filter);
+
+        // PAGINATE
+        if (!isCount) {
+
+            int pageNum = (int) filter.get("pageNum");
+            int pageSize = (int) filter.get("pageSize");
+
+            if (pageSize > 0) {
+
+                sql.LIMIT(pageSize);
+                sql.OFFSET((long) (pageNum - 1) * pageSize);
+            }
+        }
+
+        return sql;
+    }
 
     private SQL listingExportSqlStatement(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
 
@@ -636,6 +687,33 @@ public class UserAuthDaoImpl implements UserAuthDao {
             else {
                 objMap.put("functionData", null);
             }
+
+            return objMap;
+        };
+
+        return jdbcTemplate.query(sql, mapper);
+
+    }
+
+    @Override
+    public Integer countMobileRoleListing(Headers headers, Map<String, Object> filter) {
+
+        String sql = listingMobileRoleSqlStatement(headers, filter, true).toString();
+        return sqlUtil.recordCountAble(sql);
+    }
+
+    @Override
+    public List<Map<String, Object>> mobileRoleList(Headers headers, Map<String, Object> filter){
+
+        String sql = listingMobileRoleSqlStatement(headers, filter, false).toString();
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("userAuthMobileRoleId", appUtil.hasColumn(rs, "user_auth_mobile_role_id"));
+            objMap.put("companyMobileRoleCode", appUtil.hasColumn(rs, "company_mobile_role_code"));
+            objMap.put("roleTitle", appUtil.hasColumn(rs, "role_title_lang"));
+            objMap.put("primaryStatus", appUtil.hasColumn(rs, "primary_status"));
 
             return objMap;
         };

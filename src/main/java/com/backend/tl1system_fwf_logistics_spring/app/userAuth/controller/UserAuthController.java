@@ -312,6 +312,36 @@ public class UserAuthController {
                 .payload(data)
                 .build();
     }
+    @PostMapping("/v1/user-auth/mobile-role/list")
+    public PayloadApi<?> mobileRoleList(@RequestParam(required = false) Integer pageNum,
+                                        @RequestParam(required = false) Integer pageSize,
+                                        HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        // authorityUtil.verify(headers, List.of(""), 1);
+
+        // LOGICAL VALIDATION
+
+        // DATA MAPPING
+
+        // DATA GENERATE
+        Map<String, Object> filter = userAuthUtil.generateMobileRoleListingFilter(headers, pageNum, pageSize, false);
+
+        // DATA EXECUTE
+        Map<String, Object> data = userAuthService.mobileRoleList(headers, filter);
+
+        // DATA RESPONSE
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+    }
 
 
 }

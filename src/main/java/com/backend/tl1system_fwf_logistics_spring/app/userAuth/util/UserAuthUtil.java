@@ -21,13 +21,11 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRoleAuthorit
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRoleAuthorityExtend.repository.UserAuthSystemRoleAuthorityExtendRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
-import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.PasswordUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.*;
 import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -59,7 +57,7 @@ public class UserAuthUtil {
     private UserAuthMobileRoleRepository userAuthMobileRoleRepository;
     private UserAuthMobileRoleAuthorityExtendRepository userAuthMobileRoleAuthorityExtendRepository;
     private UserAuthMobileAuthorityFavoriteRepository userAuthMobileAuthorityFavoriteRepository;
-
+    private AuthorityUtil authorityUtil;
 
     @Autowired
     public void setSqlUtil(SqlUtil sqlUtil) {
@@ -135,6 +133,11 @@ public class UserAuthUtil {
         this.userAuthMobileAuthorityFavoriteRepository = userAuthMobileAuthorityFavoriteRepository;
     }
 
+    @Autowired
+    public void setAuthorityUtil(@Lazy AuthorityUtil authorityUtil) {
+        this.authorityUtil = authorityUtil;
+    }
+
     private String generateAccountNumber() {
 
         int accountNumber;
@@ -197,6 +200,15 @@ public class UserAuthUtil {
 
         Map<String, Object> filter = new LinkedHashMap<>();
         filter.put("platformCode", filterDto != null && filterDto.platformCode() != null ? filterDto.platformCode() : null);
+
+        filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
+        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 1001) ? pageSize : 25));
+
+        return filter;
+    }
+    public Map<String, Object> generateMobileRoleListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord) {
+
+        Map<String, Object> filter = new LinkedHashMap<>();
 
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
         filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 1001) ? pageSize : 25));
@@ -310,7 +322,7 @@ public class UserAuthUtil {
                                     ") as operation_active_status");
                             break;
 
-                            case "activeStatus":
+                        case "activeStatus":
                             fields.add("(" +
                                     "   case " +
                                     "       when uau.active_at <= now() and (uau.expire_at > now() or uau.expire_at is null) " +
@@ -697,11 +709,20 @@ public class UserAuthUtil {
         UserAuth userAuth = userAuthRepository.findByUserAuthId(updateDto.userAuthId());
 
         // CHECK USER AUTH ID VALID
-        if (!errStatus && userAuth == null) {
+        if (userAuth == null) {
 
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_NOT_FOUND") + " :(" + updateDto.userAuthId() + ").";
+        }
+
+        if (!errStatus && Objects.equals(userAuth.getUserAuthId(), headers.getOperatedBy().getUserAuthId())){
+
+            if (!authorityUtil.verify(headers, List.of("OMDUAU"), 0)){
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CANNOT_DO_OWN_MODIFY");
+            }
         }
 
         // PASSWORD POLICY

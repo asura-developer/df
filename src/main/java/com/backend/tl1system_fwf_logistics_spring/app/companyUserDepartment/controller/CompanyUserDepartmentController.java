@@ -195,7 +195,7 @@ public class CompanyUserDepartmentController {
     }
 
     @PostMapping("/v1/company-user-department/update")
-    public PayloadApi<?> update(@RequestBody CompanyUserDepartmentUpdateDto companyUserDepartmentUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyUserDepartmentUpdateDto companyUserDepartmentUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

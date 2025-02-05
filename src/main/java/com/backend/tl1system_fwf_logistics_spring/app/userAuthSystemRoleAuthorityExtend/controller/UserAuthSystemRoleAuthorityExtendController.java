@@ -196,7 +196,7 @@ public class UserAuthSystemRoleAuthorityExtendController {
     }
 
     @PostMapping("/v1/user-auth-system-role-authority-extend/update")
-    public PayloadApi<?> update(@RequestBody UserAuthSystemRoleAuthorityExtendUpdateDto userAuthSystemRoleAuthorityExtendUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid UserAuthSystemRoleAuthorityExtendUpdateDto userAuthSystemRoleAuthorityExtendUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

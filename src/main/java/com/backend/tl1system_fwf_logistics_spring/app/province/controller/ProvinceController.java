@@ -195,7 +195,7 @@ public class ProvinceController {
     }
 
     @PostMapping("/v1/province/update")
-    public PayloadApi<?> update(@RequestBody ProvinceUpdateDto provinceUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid ProvinceUpdateDto provinceUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

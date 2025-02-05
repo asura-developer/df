@@ -196,7 +196,7 @@ public class SystemSiteTypeController {
     }
 
     @PostMapping("/v1/system-site-type/update")
-    public PayloadApi<?> update(@RequestBody SystemSiteTypeUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SystemSiteTypeUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

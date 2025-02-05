@@ -15,6 +15,8 @@ public record CustomerUpdateDto(
         // General Info
         @NotNull
         UUID customerId,
+        @NotBlank
+        String customerName,
         @NotNull
         UUID branchId,
         UUID parentCustomerId,
@@ -26,11 +28,15 @@ public record CustomerUpdateDto(
         String fullName,
         @NotBlank
         String firstName,
-        String middleName,
         @NotBlank
         String lastName,
         @NotBlank
         String gender,
+        @NotBlank
+        String phoneNumber,
+        String email,
+        @NotBlank
+        String address,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,
@@ -59,7 +65,6 @@ public record CustomerUpdateDto(
         // Contact & Address
         @NotNull
         String contactPerson,
-        String contactTelephone,
         @NotNull
         String contactPhone,
         String contactEmail,
@@ -67,10 +72,11 @@ public record CustomerUpdateDto(
         UUID countryId,
         @NotNull
         UUID provinceId,
+        @NotNull
         UUID districtId,
         UUID communeId,
         @NotBlank
-        String address,
+        String contactAddress,
         Double mapLatitude,
         Double mapLongitude,
         Integer postalCode,
@@ -99,6 +105,4 @@ public record CustomerUpdateDto(
         String passportNumber,
         @JsonFormat(pattern="yyyy-MM-dd")
         LocalDate passportExpireDate
-) {
-
-}
+) { }

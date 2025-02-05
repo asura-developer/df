@@ -197,7 +197,7 @@ public class DistrictController {
     }
 
     @PostMapping("/v1/district/update")
-    public PayloadApi<?> update(@RequestBody DistrictUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid DistrictUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

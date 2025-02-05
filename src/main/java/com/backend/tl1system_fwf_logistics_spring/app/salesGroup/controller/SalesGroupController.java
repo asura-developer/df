@@ -200,7 +200,7 @@ public class SalesGroupController {
     }
 
     @PostMapping("/v1/sales-group/update")
-    public PayloadApi<?> update(@RequestBody SalesGroupUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SalesGroupUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

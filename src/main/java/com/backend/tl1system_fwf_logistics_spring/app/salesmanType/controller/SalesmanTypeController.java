@@ -197,7 +197,7 @@ public class SalesmanTypeController {
     }
 
     @PostMapping("/v1/salesman-type/update")
-    public PayloadApi<?> update(@RequestBody SalesmanTypeUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SalesmanTypeUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

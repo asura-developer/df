@@ -196,7 +196,7 @@ public class CompanyBranchTypeController {
     }
 
     @PostMapping("/v1/company-branch-type/update")
-    public PayloadApi<?> update(@RequestBody CompanyBranchTypeUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyBranchTypeUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

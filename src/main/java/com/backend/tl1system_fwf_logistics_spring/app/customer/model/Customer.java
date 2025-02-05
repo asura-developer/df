@@ -75,6 +75,7 @@ public class Customer {
     private SalesmanTeam salesmanTeam;
 
     private String accountNumber;
+    private String customerName;
     private String username;
     private String password;
     private String secretPassword;
@@ -96,29 +97,17 @@ public class Customer {
     private String verifyPhoneNumber;
     private LocalDateTime verifyPhoneNumberAt;
 
-    @Column(name = "full_name")
-    private String fullName;
     private String firstName;
-    private String middleName;
     private String lastName;
+    private String fullName;
     private String gender;
+    private String phoneNumber;
+    private String email;
+    private String address;
 
     private String contactPerson;
-    private String contactTelephone;
     private String contactPhone;
     private String contactEmail;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "national_id_image_id")
-    private FileManager nationalIdImage;
-    private String nationalIdNumber;
-    private LocalDate nationalIdExpireDate;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "passport_image_id")
-    private FileManager passportImage;
-    private String passportNumber;
-    private LocalDate passportExpireDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id")
@@ -135,8 +124,20 @@ public class Customer {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commune_id")
     private Commune commune;
+    private String contactAddress;
 
-    private String address;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "national_id_image_id")
+    private FileManager nationalIdImage;
+    private String nationalIdNumber;
+    private LocalDate nationalIdExpireDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "passport_image_id")
+    private FileManager passportImage;
+    private String passportNumber;
+    private LocalDate passportExpireDate;
+
     private Double mapLatitude;
     private Double mapLongitude;
     private Integer postalCode;

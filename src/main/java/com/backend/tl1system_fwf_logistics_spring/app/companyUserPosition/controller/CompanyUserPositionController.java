@@ -196,7 +196,7 @@ public class CompanyUserPositionController {
     }
 
     @PostMapping("/v1/company-user-position/update")
-    public PayloadApi<?> update(@RequestBody CompanyUserPositionUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyUserPositionUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

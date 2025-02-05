@@ -195,7 +195,7 @@ public class UserAuthMobileRoleController {
     }
 
     @PostMapping("/v1/user-auth-mobile-role/update")
-    public PayloadApi<?> update(@RequestBody UserAuthMobileRoleUpdateDto userAuthMobileRoleUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid UserAuthMobileRoleUpdateDto userAuthMobileRoleUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

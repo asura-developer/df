@@ -196,7 +196,7 @@ public class GmtTimezoneController {
     }
 
     @PostMapping("/v1/gmt-timezone/update")
-    public PayloadApi<?> update(@RequestBody GmtTimezoneUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid GmtTimezoneUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

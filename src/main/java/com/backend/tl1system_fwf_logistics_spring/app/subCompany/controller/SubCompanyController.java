@@ -195,7 +195,7 @@ public class SubCompanyController {
     }
 
     @PostMapping("/v1/sub-company/update")
-    public PayloadApi<?> update(@RequestBody SubCompanyUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid SubCompanyUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

@@ -199,7 +199,7 @@ public class CompanyMobileRoleSectionController {
     }
 
     @PostMapping("/v1/company-mobile-role-section/update")
-    public PayloadApi<?> update(@RequestBody CompanyMobileRoleSectionUpdateDto companyMobileRoleSectionUpdateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyMobileRoleSectionUpdateDto companyMobileRoleSectionUpdateDto,
                                 HttpServletRequest request) {
 
         // HEADER

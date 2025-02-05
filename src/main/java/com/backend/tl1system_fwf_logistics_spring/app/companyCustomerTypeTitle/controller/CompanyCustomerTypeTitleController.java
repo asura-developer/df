@@ -196,7 +196,7 @@ public class CompanyCustomerTypeTitleController {
     }
 
     @PostMapping("/v1/company-customer-type-title/update")
-    public PayloadApi<?> update(@RequestBody CompanyCustomerTypeTitleUpdateDto updateDto,
+    public PayloadApi<?> update(@RequestBody @Valid CompanyCustomerTypeTitleUpdateDto updateDto,
                                 HttpServletRequest request) {
 
         // HEADER

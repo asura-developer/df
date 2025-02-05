@@ -62,6 +62,7 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("customerId", appUtil.hasColumn(rs, "customer_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
             objMap.put("username", appUtil.hasColumn(rs, "username"));
+            objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
 
             Map<String, Object> createdByMap = null;
@@ -80,10 +81,6 @@ public class CustomerDaoImpl implements CustomerDao {
                             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
                             break;
 
-                        case "middleName":
-                            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
-                            break;
-
                         case "lastName":
                             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
                             break;
@@ -92,12 +89,20 @@ public class CustomerDaoImpl implements CustomerDao {
                             objMap.put("gender", appUtil.hasColumn(rs, "gender"));
                             break;
 
-                        case "contactPerson":
-                            objMap.put("contactPerson", appUtil.hasColumn(rs, "contact_person"));
+                        case "phoneNumber":
+                            objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
                             break;
 
-                        case "contactTelephone":
-                            objMap.put("contactTelephone", appUtil.hasColumn(rs, "contact_telephone"));
+                        case "email":
+                            objMap.put("email", appUtil.hasColumn(rs, "email"));
+                            break;
+
+                        case "address":
+                            objMap.put("address", appUtil.hasColumn(rs, "address"));
+                            break;
+
+                        case "contactPerson":
+                            objMap.put("contactPerson", appUtil.hasColumn(rs, "contact_person"));
                             break;
 
                         case "contactPhone":
@@ -106,6 +111,10 @@ public class CustomerDaoImpl implements CustomerDao {
 
                         case "contactEmail":
                             objMap.put("contactEmail", appUtil.hasColumn(rs, "contact_email"));
+                            break;
+
+                        case "contactAddress":
+                            objMap.put("contactAddress", appUtil.hasColumn(rs, "contact_address"));
                             break;
 
                         case "company":
@@ -267,6 +276,9 @@ public class CustomerDaoImpl implements CustomerDao {
 
         List<String> accountNumbers = (List<String>) filter.get("accountNumbers");
         List<String> usernames = (List<String>) filter.get("usernames");
+        String customerName = (String) filter.get("customerName");
+        String phoneNumber = (String) filter.get("phoneNumber");
+        String email = (String) filter.get("email");
 
         String contactPerson = (String) filter.get("contactPerson");
         String contactPhone = (String) filter.get("contactPhone");
@@ -433,6 +445,33 @@ public class CustomerDaoImpl implements CustomerDao {
             sql.AND();
             sql.WHERE("lower(csm.username)" + strCondition);
         }
+        if (Strings.isNotBlank(phoneNumber)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, phoneNumber.trim().toLowerCase());
+            sql.AND();
+            sql.WHERE("(" +
+                    "lower(csm.phone_number)" + strCondition +
+                    ")"
+            );
+        }
+        if (Strings.isNotBlank(email)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, email.trim().toLowerCase());
+            sql.AND();
+            sql.WHERE("(" +
+                    "lower(csm.email)" + strCondition +
+                    ")"
+            );
+        }
+        if (Strings.isNotBlank(customerName)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, customerName.trim().toLowerCase());
+            sql.AND();
+            sql.WHERE("(" +
+                    "lower(csm.customer_name)" + strCondition +
+                    ")"
+            );
+        }
 
         if (Strings.isNotBlank(contactPerson)){
 
@@ -507,13 +546,14 @@ public class CustomerDaoImpl implements CustomerDao {
             sql.WHERE("(" +
                     "lower(csm.username)" + strCondition +
                     "or lower(csm.account_number)" + strCondition +
+                    "or lower(csm.customer_name)" + strCondition +
                     "or lower(csm.first_name)" + strCondition +
                     "or lower(csm.last_name)" + strCondition +
                     "or lower(csm.full_name)" + strCondition +
+                    "or lower(csm.phone_number)" + strCondition +
                     "or lower(csm.contact_person)" + strCondition +
                     "or lower(csm.contact_phone)" + strCondition +
                     "or lower(csm.contact_email)" + strCondition +
-                    "or lower(csm.contact_telephone)" + strCondition +
                     ")"
             );
         }
@@ -655,18 +695,24 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.customer_id");
         sql.SELECT("csm.customer_code");
         sql.SELECT("csm.account_number");
+        sql.SELECT("csm.customer_name");
         sql.SELECT("csm.username");
         sql.SELECT("csm.first_name");
-        sql.SELECT("csm.middle_name");
         sql.SELECT("csm.last_name");
         sql.SELECT("csm.full_name");
         sql.SELECT("csm.gender");
-        sql.SELECT("csm.remark_description");
+        sql.SELECT("csm.phone_number");
+        sql.SELECT("csm.email");
+        sql.SELECT("csm.address");
 
         sql.SELECT("csm.contact_person");
-        sql.SELECT("csm.contact_telephone");
         sql.SELECT("csm.contact_phone");
         sql.SELECT("csm.contact_email");
+        sql.SELECT("csm.country_id");
+        sql.SELECT("csm.province_id");
+        sql.SELECT("csm.district_id");
+        sql.SELECT("csm.commune_id");
+        sql.SELECT("csm.contact_address");
 
         sql.SELECT("csm.active_at");
         sql.SELECT("csm.expire_at");
@@ -693,12 +739,6 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.passport_number");
         sql.SELECT("csm.passport_expire_date");
 
-        sql.SELECT("csm.country_id");
-        sql.SELECT("csm.province_id");
-        sql.SELECT("csm.district_id");
-        sql.SELECT("csm.commune_id");
-        sql.SELECT("csm.address");
-
         sql.SELECT("csm.map_latitude");
         sql.SELECT("csm.map_longitude");
         sql.SELECT("csm.postal_code");
@@ -716,6 +756,8 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.salesman_team_id");
         sql.SELECT("csm.parent_customer_id");
 
+        sql.SELECT("csm.remark_description");
+
         sql.SELECT("csm.created_by");
         sql.SELECT("csm.created_at");
         sql.SELECT("csm.updated_by");
@@ -728,18 +770,24 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("customerId", appUtil.hasColumn(rs, "customer_id"));
             objMap.put("customerCode", appUtil.hasColumn(rs, "customer_code"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
+            objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
             objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("gender", appUtil.hasColumn(rs, "gender"));
-            objMap.put("remarkDescription", appUtil.hasColumn(rs, "remark_description"));
+            objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
+            objMap.put("email", appUtil.hasColumn(rs, "email"));
+            objMap.put("address", appUtil.hasColumn(rs, "address"));
 
             objMap.put("contactPerson", appUtil.hasColumn(rs, "contact_person"));
-            objMap.put("contactTelephone", appUtil.hasColumn(rs, "contact_telephone"));
             objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
             objMap.put("contactEmail", appUtil.hasColumn(rs, "contact_email"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("contactAddress", appUtil.hasColumn(rs, "contact_address"));
 
             objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
             objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
@@ -768,12 +816,6 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("passportExpireDate", appUtil.hasColumn(rs, "passport_expire_date"));
             objMap.put("passportImage", fileManagerUtil.getSelectionByFileManagerId(headers, (UUID) appUtil.hasColumn(rs, "passport_image_id"), false));
 
-            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
-            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
-            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
-            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
-            objMap.put("address", appUtil.hasColumn(rs, "address"));
-
             objMap.put("mapLatitude", appUtil.hasColumn(rs, "map_latitude"));
             objMap.put("mapLongitude", appUtil.hasColumn(rs, "map_longitude"));
             objMap.put("postalCode", appUtil.hasColumn(rs, "postal_code"));
@@ -791,6 +833,9 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("salesmanTeam", salesmanTeamUtil.getSelectionBySalesmanTeamId(headers, (UUID) appUtil.hasColumn(rs, "salesman_team_id"), false));
             objMap.put("parentCustomer", customerUtil.getSelectionByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "parent_customer_id"), false));
             objMap.put("customerAddresses", customerAddressUtil.getSelectionByCustomerId(headers, appUtil.uuidFromString(appUtil.hasColumn(rs, "customer_id").toString())));
+
+            objMap.put("remarkDescription", appUtil.hasColumn(rs, "remark_description"));
+
             objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs, "created_by"), false));
             objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "created_at")));
 

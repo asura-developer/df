@@ -13,6 +13,8 @@ public interface UserAuthDao {
 
     Integer countMobileAuthorityFavoriteListing(Headers headers, Map<String, Object> filter);
     List<Map<String, Object>> mobileAuthorityFavoriteList(Headers headers, Map<String, Object> filter);
+    Integer countMobileRoleListing(Headers headers, Map<String, Object> filter);
+    List<Map<String, Object>> mobileRoleList(Headers headers, Map<String, Object> filter);
 
     List<Map<String, Object>> export(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
