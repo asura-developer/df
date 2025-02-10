@@ -85,7 +85,6 @@ public record CustomerCreateDto(
         List<CustomerAddressCreateDto> customerAddresses,
 
         // Payment & Finance
-        @NotNull
         String companyPaymentMethodId,
         String paymentMethodRemark,
         String codEndorsedAccountNumber,

@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -51,7 +53,13 @@ public class HeaderUtil {
     public void setSubCompanyRepository(SubCompanyRepository subCompanyRepository) {
         this.subCompanyRepository = subCompanyRepository;
     }
-
+    private String getClientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty()) {
+            ip = request.getRemoteAddr();
+        }
+        return ip;
+    }
     public Headers initHeader(HttpServletRequest request){
 
         String accessToken = null;
@@ -66,6 +74,7 @@ public class HeaderUtil {
         String deviceVersion = null;
         String appVersion = null;
         Long requestTime = null;
+        String clientIp = null;
 
         if(request != null){
             String bearerToken = Strings.isNotBlank(request.getHeader("Authorization")) ? request.getHeader("Authorization") : "";
@@ -98,6 +107,7 @@ public class HeaderUtil {
             deviceVersion = Strings.isNotBlank(request.getHeader("Device-Version")) ? request.getHeader("Device-Version") : null;
             appVersion = Strings.isNotBlank(request.getHeader("App-Version")) ? request.getHeader("App-Version") : null;
             requestTime = request.getHeader("Request-Time") != null && appUtil.isNumber(request.getHeader("Request-Time")) ? Long.valueOf(request.getHeader("Request-Time")) : null;
+            clientIp = getClientIp(request);
 
         }
 
@@ -115,6 +125,7 @@ public class HeaderUtil {
         headers.setDeviceVersion(deviceVersion);
         headers.setAppVersion(appVersion);
         headers.setRequestTime(requestTime);
+        headers.setClientIp(clientIp);
 
         if (!SecurityContextHolder.getContext().getAuthentication().getName().equals("anonymousUser")){
 

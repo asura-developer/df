@@ -44,7 +44,8 @@ public class JsonUtil {
             Object value = entry.getValue();
             if (value instanceof JSONObject) {
                 entry.setValue(value.toString());
-            } else if (value instanceof Map) {
+            }
+            else if (value instanceof Map) {
                 // Recursive call for nested Map
                 replaceJsonNullWithJavaNull((Map<String, Object>) value);
             } else if (value == JSONObject.NULL) {
@@ -52,5 +53,39 @@ public class JsonUtil {
             }
         }
 
+    }
+    public void replaceNullValues(JSONObject jsonObject) {
+        jsonObject.keys().forEachRemaining(key -> {
+            Object value = jsonObject.get(key);
+
+            // Replace "org.json.JSONObject$Null" with null
+            if (value instanceof String && "org.json.JSONObject$Null".equals(value)) {
+                jsonObject.put(key, JSONObject.NULL);
+            }
+            // Recurse into nested JSONObject
+            else if (value instanceof JSONObject) {
+                replaceNullValues((JSONObject) value);
+            }
+            // Recurse into JSONArray
+            else if (value instanceof JSONArray) {
+                replaceNullValues((JSONArray) value);
+            }
+        });
+    }
+
+    public void replaceNullValues(JSONArray jsonArray) {
+        for (int i = 0; i < jsonArray.length(); i++) {
+            Object value = jsonArray.get(i);
+
+            if (value instanceof String && "org.json.JSONObject$Null".equals(value)) {
+                jsonArray.put(i, JSONObject.NULL);
+            }
+            else if (value instanceof JSONObject) {
+                replaceNullValues((JSONObject) value);
+            }
+            else if (value instanceof JSONArray) {
+                replaceNullValues((JSONArray) value);
+            }
+        }
     }
 }

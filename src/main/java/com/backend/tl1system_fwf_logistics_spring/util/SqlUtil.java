@@ -67,6 +67,7 @@ public class SqlUtil {
 
             for (String f: _fs){
                 f = f.toLowerCase();
+                f = f.replace("concat", "");
                 f = f.replace("coalesce", "");
                 f = f.replace("case", "");
                 f = f.replace("when", "");
@@ -119,6 +120,17 @@ public class SqlUtil {
         String str = !strs.isEmpty() ? strs.get(0).trim().replaceAll(" ", "") : null;
 
         if (Strings.isNotBlank(str)) {
+
+            // concat( && )as
+            while (str.contains("concat(") && str.contains(")as")){
+
+                String s = str;
+                s = s.substring(s.indexOf("concat("));
+                s = s.substring(0, s.indexOf(")as")) + ")as";
+                s = s.replaceAll("[^a-zA-Z0-9,._]", "\\\\$0");
+
+                str = str.replaceAll(s, "");
+            }
 
             // coalesce( && )as
             while (str.contains("coalesce(") && str.contains(")as")){

@@ -38,6 +38,7 @@ public class Headers {
     private LocalDateTime operatedAt;
 
     private Long requestTime;
+    private String clientIp;
 
     private List<String> requestFields;
 }

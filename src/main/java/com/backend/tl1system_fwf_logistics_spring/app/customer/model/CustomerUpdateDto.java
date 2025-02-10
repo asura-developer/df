@@ -88,7 +88,6 @@ public record CustomerUpdateDto(
         List<UUID> deletedCustomerAddressIds,
 
         // Payment & Finance
-        @NotNull
         String companyPaymentMethodId,
         String paymentMethodRemark,
         String codEndorsedAccountNumber,
