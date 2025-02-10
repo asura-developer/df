@@ -67,10 +67,10 @@ public class InterceptorConfig implements WebMvcConfigurer {
                 );
 
         // AUDIT CLIENT REQUEST
-//        registry.addInterceptor(auditInterceptor)
-//                .excludePathPatterns(
-//                        "/api/rest/v1/auth/authenticated"
-//                );
+        registry.addInterceptor(auditInterceptor)
+                .excludePathPatterns(
+                        "/api/rest/v1/auth/authenticated"
+                );
 
     }
 }
