@@ -134,7 +134,6 @@ public class CustomerController {
                 .error(null)
                 .payload(customer)
                 .build();
-
     }
 
     @PostMapping("/v1/customer/detail")
@@ -149,7 +148,7 @@ public class CustomerController {
         // LOGICAL VALIDATION
 
         // DATA EXECUTE
-        Map<String, Object> customer = customerService.getDetailBycustomerId(headers, customerDetailDto.customerId());
+        Map<String, Object> customer = customerService.getDetailByCustomerId(headers, customerDetailDto.customerId());
 
         return PayloadApi.builder()
                 .success(true)
@@ -314,9 +313,6 @@ public class CustomerController {
         outputStream.close();
 
     }
-
-
-
 
     // EXPORT DPF
     @PostMapping("/v1/customer/report-pdf/list")

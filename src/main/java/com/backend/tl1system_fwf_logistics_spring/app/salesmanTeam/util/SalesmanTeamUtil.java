@@ -2,10 +2,14 @@ package com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.util;
 
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.util.SalesmanUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.*;
+import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.repository.SalesmanTeamRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import org.apache.catalina.mbeans.SparseUserDatabaseMBean;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,6 +18,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Component
@@ -115,9 +121,6 @@ public class SalesmanTeamUtil {
 
                         case "salesman":
                             fields.add("(slm.salesman_id) as slm_salesman_id");
-                            fields.add("(slm.username) as slm_username");
-                            fields.add("(slm.account_number) as slm_account_number");
-                            fields.add("(slm.full_name) as slm_full_name");
                             break;
 
                         case "salesTeam":
@@ -224,11 +227,6 @@ public class SalesmanTeamUtil {
                         sortFields.add(sort);
                         break;
 
-                    case "salesman":
-                        sort.put("field", "slm_full_name");
-                        sortFields.add(sort);
-                        break;
-
                     default:
                         break;
                 }
@@ -276,42 +274,6 @@ public class SalesmanTeamUtil {
         }
 
         return null;
-    }
-
-    public List<Map<String, Object>> getSelectionListBySalesTeamId(Headers headers, UUID salesTeamId) {
-
-        SQL sql = new SQL();
-
-        sql.FROM("salesman_team as smt");
-
-        sql.JOIN("salesman as slm on slm.salesman_id = smt.salesman_id");
-
-        sql.WHERE("smt.sales_team_id = " + appUtil.uuidToStringWithQuote(salesTeamId));
-
-        sql.AND();
-        sql.WHERE("smt.enable_status = 1", "smt.deleted_status = 0");
-
-        sql.SELECT("smt.salesman_team_id");
-        sql.SELECT("smt.salesman_id");
-        sql.SELECT("slm.account_number");
-        sql.SELECT("slm.username");
-        sql.SELECT("slm.full_name");
-
-        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
-
-            Map<String, Object> objMap = new LinkedHashMap<>();
-
-            objMap.put("salesmanTeamId", appUtil.hasColumn(rs, "salesman_team_id"));
-            objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
-            objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("username", appUtil.hasColumn(rs, "username"));
-            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
-
-            return objMap;
-        };
-
-        return jdbcTemplate.query(sql.toString(), mapper);
-
     }
 
     public SalesmanTeam salesmanTeamCreateDtoToSalesmanTeam(SalesmanTeamCreateDto createDto){

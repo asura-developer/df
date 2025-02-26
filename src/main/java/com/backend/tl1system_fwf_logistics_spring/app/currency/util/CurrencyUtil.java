@@ -7,6 +7,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.currency.repository.Curren
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Component
@@ -54,13 +57,22 @@ public class CurrencyUtil {
         List<String> fields = new ArrayList<>();
 
         // Default Field
-
+        fields.add("ccy.currency_id");
+        fields.add("ccy.currency_code");
+        fields.add("COALESCE(ccyt.currency_title, ccy.currency_title) as currency_title_lang");
+        fields.add("ccy.currency_symbol");
         return fields;
     }
     private List<String> listingAllFields(Headers headers){
 
         String language = appUtil.getLanguage(headers);
         List<String> fields = new ArrayList<>();
+
+        // Default Field
+        fields.add("ccy.currency_id");
+        fields.add("ccy.currency_code");
+        fields.add("COALESCE(ccyt.currency_title, ccy.currency_title) as currency_title_lang");
+        fields.add("ccy.currency_symbol");
 
         fields = listingDefaultFields(headers);
 
@@ -75,8 +87,9 @@ public class CurrencyUtil {
         Map<String, Object> filter = new LinkedHashMap<>();
         filter.put("search", filterDto != null ? filterDto.search() : null);
 
-        //** SAMPLE CHECK NULL VALUE
-    //    filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
+        filter.put("currencyIds", filterDto != null && filterDto.currencyIds() != null && !filterDto.currencyIds().isEmpty() ? filterDto.currencyIds() : new ArrayList<>());
+        filter.put("currencyCodes", filterDto != null && filterDto.currencyCodes() != null && !filterDto.currencyCodes().isEmpty() ? filterDto.currencyCodes() : new ArrayList<>());
+        filter.put("excludeCurrencyIds", filterDto != null && filterDto.excludeCurrencyIds() != null && !filterDto.excludeCurrencyIds().isEmpty() ? filterDto.excludeCurrencyIds() : new ArrayList<>());
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
         filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
@@ -119,6 +132,64 @@ public class CurrencyUtil {
 
                     switch (requestField) {
 
+                        case "activeStatus":
+                            fields.add("(" +
+                                    "   case " +
+                                    "       when ccy.active_at <= now() and (ccy.expire_at > now() or ccy.expire_at is null) " +
+                                    "           then 1 " +
+                                    "       else 0" +
+                                    "   end" +
+                                    ") as active_status");
+                            break;
+
+                        case "enableStatus":
+                            fields.add("ccy.enable_status");
+                            break;
+
+                        case "createdInfo":
+                            fields.add("(ccy.created_by) as ccy_created_by");
+                            fields.add("(ccycrb.username) as ccy_created_by_username");
+                            fields.add("(ccycrb.full_name) as ccy_created_by_full_name");
+                            if (convertTimezoneStatus == 1) {
+                                fields.add("(to_char((ccy.created_at at time zone 'utc' at time zone '" + headers.getTimezone() + "'), 'YYYY-MM-DD HH24:MI:SS')) as ccy_created_at");
+                            }
+                            else {
+                                fields.add("(ccy.created_at) as ccy_created_at");
+                            }
+                            break;
+
+                        case "createdBy":
+                            fields.add("(ccy.created_by) as ccy_created_by");
+                            fields.add("(ccycrb.username) as ccy_created_by_username");
+                            fields.add("(ccycrb.full_name) as ccy_created_by_full_name");
+                            break;
+
+                        case "createdAt":
+                            if (convertTimezoneStatus == 1) {
+                                fields.add("(to_char((ccy.created_at at time zone 'utc' at time zone '" + headers.getTimezone() + "'), 'YYYY-MM-DD HH24:MI:SS')) as ccy_created_at");
+                            }
+                            else {
+                                fields.add("(ccy.created_at) as ccy_created_at");
+                            }
+                            break;
+
+                        case "updatedInfo":
+                            fields.add("(ccy.updated_by) as ccy_updated_by");
+                            fields.add("(ccyupb.username) as ccy_updated_by_username");
+                            fields.add("(ccyupb.full_name) as ccy_updated_by_full_name");
+                            fields.add("(ccy.updated_at) as ccy_updated_at");
+                            break;
+
+                        case "updatedBy":
+                            fields.add("(ccy.updated_by) as ccy_updated_by");
+                            fields.add("(ccyupb.username) as ccy_updated_by_username");
+                            fields.add("(ccyupb.full_name) as ccy_updated_by_full_name");
+                            break;
+
+                        case "updatedAt":
+                            fields.add("(ccy.updated_at) as ccy_updated_at");
+                            break;
+
                         default:
                             break;
                     }
@@ -144,8 +215,23 @@ public class CurrencyUtil {
 
                 switch (sort.get("field")) {
 
-                    case "":
-                        sort.put("field", "");
+                    case "createdBy":
+                        sort.put("field", "ccy.created_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "createdAt":
+                        sort.put("field", "ccy.created_at");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedBy":
+                        sort.put("field", "ccy.updated_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedAt":
+                        sort.put("field", "ccy.updated_at");
                         sortFields.add(sort);
                         break;
 
@@ -166,16 +252,22 @@ public class CurrencyUtil {
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("currency as ccy");
 
-        sql.WHERE("");
+        sql.WHERE("ccy.currency_id = " + appUtil.uuidToStringWithQuote(currencyId));
 
-        sql.SELECT("");
+        sql.WHERE("ccy.enable_status = 1 and ccy.deleted_status = 0");
+
+        sql.SELECT("*");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
+            objMap.put("currencyId", appUtil.hasColumn(rs, "currency_id"));
+            objMap.put("currencyCode", appUtil.hasColumn(rs, "currency_code"));
+            objMap.put("currencySymbol", appUtil.hasColumn(rs, "currency_symbol"));
+            objMap.put("currencyTitle", appUtil.hasColumn(rs, "currency_title"));
 
             return objMap;
         };
@@ -188,7 +280,7 @@ public class CurrencyUtil {
 
             if (isCheckedExist) {
 
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "BRAND_ID_NOT_FOUND");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CURRENCY_ID_NOT_FOUND");
             }
         }
 

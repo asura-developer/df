@@ -5,6 +5,4 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record CustomerAddressDetailDto( @NotNull UUID customerAddressId ) {
-
-}
+public record CustomerAddressDetailDto( @NotNull UUID customerAddressId ) {}

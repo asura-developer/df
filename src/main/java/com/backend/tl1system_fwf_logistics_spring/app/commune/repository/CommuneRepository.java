@@ -16,5 +16,5 @@ public interface CommuneRepository extends CrudRepository<Commune, UUID> {
                  "and deleted_status = 0",
          nativeQuery = true
  )
- Commune findCommuneByCommuneIdActive(UUID communeId);
+ Commune findByCommuneIdActive(UUID communeId);
 }

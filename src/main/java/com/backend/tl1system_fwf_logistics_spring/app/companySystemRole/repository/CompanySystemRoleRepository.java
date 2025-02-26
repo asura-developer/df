@@ -6,7 +6,7 @@ import org.springframework.data.repository.CrudRepository;
 
 import java.util.UUID;
 
-public interface CompanySystemRoleRepository extends CrudRepository<CompanySystemRole, String> {
+public interface CompanySystemRoleRepository extends CrudRepository<CompanySystemRole, UUID> {
     @Query(
             value = "select * from company_system_role " +
                     "where company_system_role_id = :companySystemRoleId " +

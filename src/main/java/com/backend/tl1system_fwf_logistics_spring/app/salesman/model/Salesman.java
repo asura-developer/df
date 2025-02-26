@@ -2,6 +2,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.salesman.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
 import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
+import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanType.model.SalesmanType;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
@@ -38,14 +39,6 @@ public class Salesman {
     private SubCompany subCompany;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "branch_id")
-    private Branch branch;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "operation_branch_id")
-    private Branch operationBranch;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "salesman_type_id")
     private SalesmanType salesmanType;
 
@@ -54,14 +47,7 @@ public class Salesman {
     private UserAuth userAuth;
 
     private String accountNumber;
-    private String firstName;
-    private String middleName;
-    private String lastName;
-    private String fullName;
-    private String gender;
-    private String contactPhone;
-    private LocalDateTime operationActiveAt;
-    private LocalDateTime operationExpireAt;
+
     private LocalDateTime activeAt;
     private LocalDateTime expireAt;
     private Integer operationStatus;

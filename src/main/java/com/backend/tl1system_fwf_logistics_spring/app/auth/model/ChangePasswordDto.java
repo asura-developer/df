@@ -9,5 +9,7 @@ public record ChangePasswordDto(@NotBlank String refreshToken,
                                 @NotBlank
                                 String newPassword,
                                 Integer terminateTokenStatus,
-                                Integer keepLoginStatus) {
+                                Integer keepLoginStatus,
+                                Double latitude,
+                                Double longitude) {
 }

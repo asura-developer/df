@@ -1,5 +1,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.model;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companyMobileRoleAuthority.model.CompanyMobileRoleAuthority;
+import com.backend.tl1system_fwf_logistics_spring.app.companyMobileRoleSection.model.CompanyMobileRoleSection;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.model.CompanySystemAuthority;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
 import lombok.Getter;

@@ -4,11 +4,17 @@ package com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFa
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.repository.UserAuthMobileAuthorityFavoriteDao;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.repository.UserAuthMobileAuthorityFavoriteRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.model.UserAuthMobileRole;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRole.model.UserAuthSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.AuthUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

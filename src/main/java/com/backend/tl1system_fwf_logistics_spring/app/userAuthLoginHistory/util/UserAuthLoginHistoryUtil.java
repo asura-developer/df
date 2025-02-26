@@ -6,6 +6,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthLoginHistory.repos
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Component

@@ -1,6 +1,8 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.customerAddress.service;
 
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressDao;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressRepository;
@@ -30,6 +32,7 @@ public class CustomerAddressServiceImpl implements CustomerAddressService {
     private final CustomerAddressRepository customerAddressRepository;
     private final CustomerAddressMapStruct customerAddressMapStruct;
     private final JdbcTemplate jdbcTemplate;
+    private final CustomerRepository customerRepository;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -65,8 +68,13 @@ public class CustomerAddressServiceImpl implements CustomerAddressService {
     @Transactional
     public UUID save(Headers headers, CustomerAddress customerAddress) {
 
+        List<CustomerAddress> customerAddresses = customerAddressRepository.findByCustomerId(customerAddress.getCustomer().getCustomerId());
 
-        return null;
+        customerAddress.setPrimaryStatus(customerAddresses.isEmpty() ? 1 : 0);
+
+        customerAddressRepository.save(customerAddress);
+
+        return customerAddress.getCustomerAddressId();
 
     }
 
@@ -97,7 +105,7 @@ public class CustomerAddressServiceImpl implements CustomerAddressService {
                 }
                 else {
 
-                    data = customerAddressRepository.findByCustomerAddressId(customerAddress.getCustomerAddressId());
+                    data = customerAddressRepository.findByCustomerAddressIdActive(customerAddress.getCustomerAddressId());
 
                     if (data != null) {
 
@@ -118,11 +126,16 @@ public class CustomerAddressServiceImpl implements CustomerAddressService {
                 }
 
                 data.setCustomer(customerAddress.getCustomer());
+
                 data.setPrimaryStatus(customerAddress.getPrimaryStatus() != null ? customerAddress.getPrimaryStatus() : 0);
+                data.setContactName(customerAddress.getContactName());
+                data.setContactPhone(customerAddress.getContactPhone());
+                data.setContactEmail(customerAddress.getContactEmail());
                 data.setCountry(customerAddress.getCountry());
                 data.setProvince(customerAddress.getProvince());
                 data.setDistrict(customerAddress.getDistrict());
                 data.setCommune(customerAddress.getCommune());
+                data.setVillage(customerAddress.getVillage());
                 data.setAddress(customerAddress.getAddress());
 
                 data.setOperationStatus(1);
@@ -137,5 +150,46 @@ public class CustomerAddressServiceImpl implements CustomerAddressService {
         }
     }
 
+    @Override
+    @Transactional
+    public void delete(Headers headers, UUID customerId, List<UUID> customerAddressIds) {
+
+        customerAddressRepository.deleteByCustomerAddressIds(customerAddressIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+
+        List<CustomerAddress> customerAddresses = customerAddressRepository.findByCustomerId(customerId);
+
+        if (!customerAddresses.isEmpty()){
+            boolean hasPrimary = false;
+            for (CustomerAddress customerAddress : customerAddresses){
+                if (customerAddress.getPrimaryStatus() == 1){
+                    hasPrimary = true;
+                    break;
+                }
+            }
+
+            if (!hasPrimary) {
+                CustomerAddress customerAddress = Collections.min(customerAddresses, Comparator.comparing(CustomerAddress::getCreatedAt));
+                customerAddress.setPrimaryStatus(1);
+                customerAddress.setUpdatedAt(headers.getOperatedAt());
+                customerAddress.setUpdatedBy(headers.getOperatedBy());
+                customerAddressRepository.save(customerAddress);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public UUID setPrimary(Headers headers, UUID customerAddressId) {
+
+        CustomerAddress customerAddress = customerAddressRepository.findByCustomerAddressId(customerAddressId);
+        customerAddress.setPrimaryStatus(1);
+        customerAddress.setUpdatedAt(headers.getOperatedAt());
+        customerAddress.setUpdatedBy(headers.getOperatedBy());
+        customerAddressRepository.save(customerAddress);
+
+        customerAddressRepository.resetPrimaryStatus(customerAddress.getCustomer().getCustomerId(), customerAddress.getCustomerAddressId());
+
+        return customerAddressId;
+    }
 }
 

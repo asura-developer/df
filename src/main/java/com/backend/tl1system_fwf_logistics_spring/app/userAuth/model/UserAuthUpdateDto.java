@@ -28,7 +28,6 @@ public record UserAuthUpdateDto(
         String staffId,
         @NotBlank
         String firstName,
-        String middleName,
         @NotBlank
         String lastName,
         @NotBlank

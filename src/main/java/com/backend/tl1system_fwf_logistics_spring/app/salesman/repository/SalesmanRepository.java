@@ -1,6 +1,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.salesman.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;

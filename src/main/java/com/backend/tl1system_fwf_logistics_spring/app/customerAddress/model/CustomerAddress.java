@@ -6,6 +6,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,23 +30,36 @@ public class CustomerAddress {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID customerAddressId;
     private String customerAddressCode;
-    private Integer primaryStatus;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    private Integer primaryStatus;
+    private String addressTitle;
+    private String contactName;
+    private String contactPhone;
+    private String contactEmail;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id")
     private Country country;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "province_id")
     private Province province;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "district_id")
     private District district;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commune_id")
     private Commune commune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "village_id")
+    private Village village;
 
     private String address;
 

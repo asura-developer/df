@@ -17,5 +17,5 @@ public interface DistrictRepository extends CrudRepository<District, UUID> {
                  "and deleted_status = 0",
          nativeQuery = true
  )
- District findDistrictByDistrictIdActive(UUID districtId);
+ District findByDistrictIdActive(UUID districtId);
 }

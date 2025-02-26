@@ -2,6 +2,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.currency.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.currency.util.CurrencyUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
@@ -14,6 +15,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Repository
@@ -25,7 +28,8 @@ public class CurrencyDaoImpl implements CurrencyDao {
     private final CurrencyUtil currencyUtil;
     private final JdbcTemplate jdbcTemplate;
     private final MsgLocaleUtil msgLocaleUtil;
-
+    private final UserAuthUtil userAuthUtil;
+    
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
         return (rs, rowNum) -> {
@@ -34,9 +38,15 @@ public class CurrencyDaoImpl implements CurrencyDao {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
-            // DEFAULT RESPONSE
-            // objMap.put("", appUtil.hasColumn(rs, ""));
+            objMap.put("currencyId", appUtil.hasColumn(rs, "currency_id"));
+            objMap.put("currencyCode", appUtil.hasColumn(rs, "currency_code"));
+            objMap.put("currencySymbol", appUtil.hasColumn(rs, "currency_symbol"));
+            objMap.put("currencyTitle", appUtil.hasColumn(rs, "currency_title_lang"));
 
+            Map<String, Object> createdByMap = null;
+            Map<String, Object> updatedByMap = null;
+            
+            
             if (!listFields.isEmpty()) {
 
                 for (String field : listFields) {
@@ -47,12 +57,55 @@ public class CurrencyDaoImpl implements CurrencyDao {
                             break;
 
                         case "enableStatus":
-                            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+                            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
                             break;
 
-                        default:
+                        case "createdInfo":
+                            createdByMap = new LinkedHashMap<>();
+                            createdByMap.put("userAuthId", appUtil.hasColumn(rs, "ccy_created_by"));
+                            createdByMap.put("username", appUtil.hasColumn(rs, "ccy_created_by_username"));
+                            createdByMap.put("fullName", appUtil.hasColumn(rs, "ccy_created_by_full_name"));
+
+                            objMap.put("createdBy", (createdByMap.get("userAuthId") != null && createdByMap.get("username") != null && createdByMap.get("fullName") != null) ? createdByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) createdByMap.get("userAuthId"), false));
+                            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "ccy_created_at")));
+
                             break;
 
+                        case "updatedInfo":
+                            updatedByMap = new LinkedHashMap<>();
+                            updatedByMap.put("userAuthId", appUtil.hasColumn(rs, "ccy_updated_by"));
+                            updatedByMap.put("username", appUtil.hasColumn(rs, "ccy_updated_by_username"));
+                            updatedByMap.put("fullName", appUtil.hasColumn(rs, "ccy_updated_by_full_name"));
+
+                            objMap.put("updatedBy", (updatedByMap.get("userAuthId") != null && updatedByMap.get("username") != null && updatedByMap.get("fullName") != null) ? updatedByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) updatedByMap.get("userAuthId"), false));
+                            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "ccy_updated_at")));
+                            break;
+
+                        case "createdBy":
+                            createdByMap = new LinkedHashMap<>();
+                            createdByMap.put("userAuthId", appUtil.hasColumn(rs, "ccy_created_by"));
+                            createdByMap.put("username", appUtil.hasColumn(rs, "ccy_created_by_username"));
+                            createdByMap.put("fullName", appUtil.hasColumn(rs, "ccy_created_by_full_name"));
+
+                            objMap.put("createdBy", (createdByMap.get("userAuthId") != null && createdByMap.get("username") != null && createdByMap.get("fullName") != null) ? createdByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) createdByMap.get("userAuthId"), false));
+                            break;
+
+                        case "createdAt":
+                            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "ccy_created_at")));
+                            break;
+
+                        case "updatedBy":
+                            updatedByMap = new LinkedHashMap<>();
+                            updatedByMap.put("userAuthId", appUtil.hasColumn(rs, "ccy_updated_by"));
+                            updatedByMap.put("username", appUtil.hasColumn(rs, "ccy_updated_by_username"));
+                            updatedByMap.put("fullName", appUtil.hasColumn(rs, "ccy_updated_by_full_name"));
+
+                            objMap.put("updatedBy", (updatedByMap.get("userAuthId") != null && updatedByMap.get("username") != null && updatedByMap.get("fullName") != null) ? updatedByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) updatedByMap.get("userAuthId"), false));
+                            break;
+
+                        case "updatedAt":
+                            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "ccy_updated_at")));
+                            break;
                     }
                 }
             }
@@ -67,43 +120,91 @@ public class CurrencyDaoImpl implements CurrencyDao {
         List<String> aliasTables = new ArrayList<>(sqlUtil.aliasTableGenerate(fields));
 
         String search = (String) filter.get("search");
+        String currencyTitle = (String) filter.get("currencyTitle");
 
-       // List<String> currencyCodes = (List<String>) filter.get("currencyCodes");
-
+        List<String> currencyCodes = (List<String>) filter.get("currencyCodes");
+        List<UUID> currencyIds = (List<UUID>) filter.get("currencyIds");
+        
         Integer activeStatus = (Integer) filter.get("activeStatus");
         Integer enableStatus = (Integer) filter.get("enableStatus");
 
 
         SQL sql = new SQL();
 
-        sql.FROM("currency as als"); //CHANGE ALIAS TABLES
+        sql.FROM("currency as ccy");
 
+        sql.LEFT_OUTER_JOIN("currency_title as ccyt on ccyt.currency_id = ccy.currency_id and ccyt.lang = '"+ headers.getLanguage() +"' and ccyt.enable_status = 1 and ccyt.deleted_status = 0");
 
+        if (aliasTables.contains("ccycrb")) {
+
+            sql.LEFT_OUTER_JOIN("currency as ccycrb on ccycrb.currency_id = ccy.created_by");
+        }
+
+        if (aliasTables.contains("ccyupb")) {
+
+            sql.LEFT_OUTER_JOIN("currency as ccyupb on ccyupb.currency_id = ccy.updated_by");
+        }
 
         // WHERE
+        sql.WHERE("ccy.deleted_status = 0");
+        
+        if (currencyIds != null && !currencyIds.isEmpty()){
 
-
-
-        //if (!currencyCodes.isEmpty()) {
-
-
-        //}
-
-
-        if (activeStatus != null){
-
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, currencyIds, 1);
+            sql.AND();
+            sql.WHERE("ccy.currency_id"  + strCondition);
 
         }
 
+        if (!currencyCodes.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, currencyCodes);
+            sql.AND();
+            sql.WHERE("lower(ccy.currency_code)" + strCondition);
+
+        }
+
+        if (Strings.isNotBlank(currencyTitle)) {
+
+            String strCondition = sqlUtil.setQueryCondition(headers, currencyTitle.trim().toLowerCase());
+            sql.AND();
+            sql.WHERE("(" +
+                    "lower(ccy.currency_tiltle)" + strCondition +
+                    "or lower(ccyt.currency_tiltle)" + strCondition +
+                    ")"
+            );
+        }
+
+        if (activeStatus != null) {
+            sql.AND();
+            sql.WHERE("(" +
+                    "case " +
+                    "   when (ccy.active_at <= now() and (ccy.expire_at > now( ) or ccy.expire_at is null)) and ccy.enable_status = 1 and ccy.deleted_status = 0 " +
+                    "       then 1 " +
+                    "   else 0 " +
+                    "end" +
+                    ") = " + activeStatus
+            );
+        }
+
         if (enableStatus != null) {
-
-
+            sql.AND();
+            sql.WHERE("ccy.enable_status = " + enableStatus);
         }
 
         // Global Search ( Only Primary Table and Indexer )
         if (Strings.isNotBlank(search)) {
 
+            String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
+            sql.WHERE("(" +
+                    "lower(ccy.currency_code)" + strCondition +
+                    "or lower(ccy.currency_title)" + strCondition +
+                    "or lower(ccyt.currency_title)" + strCondition +
+                    ")"
+            );
         }
+
 
         return sql;
     }

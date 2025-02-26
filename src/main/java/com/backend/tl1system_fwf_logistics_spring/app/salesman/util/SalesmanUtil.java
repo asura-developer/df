@@ -4,8 +4,10 @@ import com.backend.tl1system_fwf_logistics_spring.app.salesTeam.util.SalesTeamUt
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanType.model.SalesmanType;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanType.repository.SalesmanTypeRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
@@ -22,6 +24,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -33,15 +37,11 @@ public class SalesmanUtil {
 
     private SqlUtil sqlUtil;
     private MsgLocaleUtil msgLocaleUtil;
-    private PasswordUtil passwordUtil;
-    private PasswordEncoder passwordEncoder;
     private AppUtil appUtil;
     private JdbcTemplate jdbcTemplate;
     private SalesmanRepository salesmanRepository;
     private final SalesmanMapStruct salesmanMapStruct;
-    private SalesmanTypeRepository salesmanTypeRepository;
-    private SalesTeamUtil salesTeamUtil;
-    private AuthorityUtil authorityUtil;
+    private UserAuthUtil userAuthUtil;
 
     public SalesmanUtil(SalesmanMapStruct salesmanMapStruct) {
         this.salesmanMapStruct = salesmanMapStruct;
@@ -52,15 +52,6 @@ public class SalesmanUtil {
         this.appUtil = appUtil;
     }
 
-    @Autowired
-    public void setPasswordUtil(PasswordUtil passwordUtil) {
-        this.passwordUtil = passwordUtil;
-    }
-
-    @Autowired
-    public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Autowired
     public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
@@ -76,23 +67,14 @@ public class SalesmanUtil {
     public void setSalesmanRepository(SalesmanRepository salesmanRepository) {
         this.salesmanRepository = salesmanRepository;
     }
-    @Autowired
-    public void setAuthorityUtil(AuthorityUtil authorityUtil) {
-        this.authorityUtil = authorityUtil;
-    }
-
-    @Autowired
-    public void setSalesmanTypeRepository(SalesmanTypeRepository salesmanTypeRepository) {
-        this.salesmanTypeRepository = salesmanTypeRepository;
-    }
 
     @Autowired
     public void setMsgLocaleUtil(MsgLocaleUtil msgLocaleUtil) {
         this.msgLocaleUtil = msgLocaleUtil;
     }
     @Autowired
-    public void setSalesTeamUtil(SalesTeamUtil salesTeamUtil) {
-        this.salesTeamUtil = salesTeamUtil;
+    public void setUserAuthUtil(UserAuthUtil userAuthUtil) {
+        this.userAuthUtil = userAuthUtil;
     }
 
     private String generateAccountNumber() {
@@ -114,7 +96,6 @@ public class SalesmanUtil {
 
         fields.add("slm.salesman_id");
         fields.add("slm.account_number");
-        fields.add("slm.full_name");
 
         return fields;
     }
@@ -135,11 +116,10 @@ public class SalesmanUtil {
         filter.put("search", filterDto != null ? filterDto.search() : null);
         filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
         filter.put("subCompanyIds", filterDto != null && filterDto.subCompanyIds() != null ? filterDto.subCompanyIds() : new ArrayList<>());
-        filter.put("branchIds", filterDto != null && filterDto.branchIds() != null ? filterDto.branchIds() : new ArrayList<>());
-        filter.put("operationBranchIds", filterDto != null && filterDto.operationBranchIds() != null ? filterDto.operationBranchIds() : new ArrayList<>());
         filter.put("salesTeamIds", filterDto != null && filterDto.salesTeamIds() != null ? filterDto.salesTeamIds() : new ArrayList<>());
         filter.put("salesmanTypeIds", filterDto != null && filterDto.salesmanTypeIds() != null ? filterDto.salesmanTypeIds() : new ArrayList<>());
         filter.put("accountNumbers", filterDto != null && filterDto.accountNumbers() != null ? filterDto.accountNumbers() : new ArrayList<>());
+        filter.put("userAuthIds", filterDto != null && filterDto.userAuthIds() != null ? filterDto.userAuthIds() : new ArrayList<>());
         filter.put("inAuthStatus", filterDto != null ? filterDto.inAuthStatus() : null);
         filter.put("excludeSalesmanIds", filterDto != null && filterDto.excludeSalesmanIds() != null ? filterDto.excludeSalesmanIds() : new ArrayList<>());
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -182,24 +162,16 @@ public class SalesmanUtil {
 
                     switch (requestField) {
 
-                        case "firstName":
-                            fields.add("slm.first_name");
-                            break;
-
-                        case "middleName":
-                            fields.add("slm.middle_name");
-                            break;
-
-                        case "lastName":
-                            fields.add("slm.last_name");
-                            break;
-
-                        case "gender":
-                            fields.add("slm.gender");
-                            break;
-
-                        case "contactPhone":
-                            fields.add("slm.contact_phone");
+                        case "userAuth":
+                        case "username":
+                        case "fullName":
+                            fields.add("uau.user_auth_id");
+                            fields.add("uau.username");
+                            fields.add("uau.first_name");
+                            fields.add("uau.last_name");
+                            fields.add("uau.full_name");
+                            fields.add("uau.gender");
+                            fields.add("uau.contact_phone");
                             break;
 
                         case "company":
@@ -216,42 +188,10 @@ public class SalesmanUtil {
                             fields.add("COALESCE(scpnt.sub_company_title, scpn.sub_company_title) as sub_company_title_lang");
                             break;
 
-                        case "branch":
-                            fields.add("(brn.branch_id) as brn_branch_id");
-                            fields.add("(brn.branch_code) as brn_branch_code");
-                            fields.add("COALESCE(brnt.branch_title, brn.branch_title) as brn_branch_title_lang");
-                            break;
-
-                        case "operationBranch":
-                            fields.add("(opsbrn.branch_id) as opsbrn_branch_id");
-                            fields.add("(opsbrn.branch_code) as opsbrn_branch_code");
-                            fields.add("COALESCE(opsbrnt.branch_title, opsbrn.branch_title) as opsbrn_branch_title_lang");
-                            break;
-
                         case "salesmanType":
                             fields.add("slmt.salesman_type_id");
                             fields.add("slmt.salesman_type_code");
                             fields.add("COALESCE(slmtt.salesman_type_title, slmt.salesman_type_title) as salesman_type_title_lang");
-                            break;
-
-                        case "salesTeam":
-                            fields.add("slt.sales_team_id");
-                            fields.add("slt.sales_team_code");
-                            fields.add("COALESCE(sltt.sales_team_title, slt.sales_team_title) as sales_team_title_lang");
-
-                            fields.add("slg.sales_group_id");
-                            fields.add("slg.sales_group_code");
-                            fields.add("COALESCE(slgt.sales_group_title, slg.sales_group_title) as sales_group_title_lang");
-                            break;
-
-                        case "operationActiveStatus":
-                            fields.add("(" +
-                                    "   case " +
-                                    "       when slm.operation_active_at <= now() and (slm.operation_expire_at > now() or slm.operation_expire_at is null) " +
-                                    "           then 1 " +
-                                    "       else 0" +
-                                    "   end" +
-                                    ") as operation_active_status");
                             break;
 
                         case "activeStatus":
@@ -339,12 +279,22 @@ public class SalesmanUtil {
                 switch (sort.get("field")) {
 
                     case "accountNumber":
-                        sort.put("field", "account_number");
+                        sort.put("field", "slm.account_number");
+                        sortFields.add(sort);
+                        break;
+
+                    case "username":
+                        sort.put("field", "uau.username");
                         sortFields.add(sort);
                         break;
 
                     case "fullName":
-                        sort.put("field", "full_name");
+                        sort.put("field", "uau.full_name");
+                        sortFields.add(sort);
+                        break;
+
+                    case "createdAt":
+                        sort.put("field", "slm.created_at");
                         sortFields.add(sort);
                         break;
 
@@ -369,7 +319,7 @@ public class SalesmanUtil {
 
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.full_name");
+        sql.SELECT("slm.user_auth_id");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -377,48 +327,7 @@ public class SalesmanUtil {
 
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
-
-            return objMap;
-        };
-
-        try {
-
-            return jdbcTemplate.queryForObject(sql.toString(), mapper);
-
-        } catch (Exception e) {
-
-            if (isCheckedExist) {
-
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "SALESMAN_ID_NOT_FOUND");
-            }
-        }
-
-        return null;
-    }
-    public Map<String, Object> getSelectionWithGroupAndTeamBySalesmanId(Headers headers, UUID salesmanId, Boolean isCheckedExist) {
-
-        SQL sql = new SQL();
-
-        sql.FROM("salesman as slm");
-
-        sql.WHERE("slm.salesman_id = " + appUtil.uuidToStringWithQuote(salesmanId));
-
-        sql.WHERE("slm.deleted_status = 0");
-
-        sql.SELECT("slm.sales_team_id");
-        sql.SELECT("slm.salesman_id");
-        sql.SELECT("slm.account_number");
-        sql.SELECT("slm.full_name");
-
-        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
-
-            Map<String, Object> objMap = new LinkedHashMap<>();
-
-            objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
-            objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
-            objMap.put("salesTeam", salesTeamUtil.getSelectionWithGroupBySalesTeamId(headers, (UUID) appUtil.hasColumn(rs, "sales_team_id"), false ));
+            objMap.put("userAuth", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs, "user_auth_id"), false));
 
             return objMap;
         };
@@ -537,7 +446,6 @@ public class SalesmanUtil {
 
             data.setCompany(headers.getCompany());
             data.setSubCompany(headers.getSubCompany());
-            data.setBranch(salesman.getBranch());
 
             data.setAccountNumber(generateAccountNumber());
             data.setCreatedBy(headers.getOperatedBy());
@@ -550,20 +458,8 @@ public class SalesmanUtil {
             data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        data.setFullName(salesman.getFullName().strAccept(100));
-        data.setFirstName(salesman.getFirstName().strAccept(36));
-        data.setMiddleName(salesman.getMiddleName().strAccept(36));
-        data.setLastName(salesman.getLastName().strAccept(36));
-        data.setGender(salesman.getGender());
-        data.setContactPhone(salesman.getContactPhone().strAccept(100));
-
-        data.setOperationBranch(salesman.getOperationBranch());
-
         data.setSalesmanType(salesman.getSalesmanType());
         data.setUserAuth(salesman.getUserAuth());
-
-        data.setOperationActiveAt(salesman.getOperationActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getOperationActiveAt()) : data.getOperationActiveAt());
-        data.setOperationExpireAt(salesman.getOperationExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getOperationExpireAt()) : null);
 
         data.setActiveAt(salesman.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getActiveAt()) : data.getActiveAt());
         data.setExpireAt(salesman.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), salesman.getExpireAt()) : null);
@@ -574,34 +470,5 @@ public class SalesmanUtil {
         data.setDeletedStatus(0);
 
         return data;
-    }
-
-    public List<Map<String, Object>> getSelectionListBySalesTeamId(Headers headers, UUID salesTeamId) {
-
-        SQL sql = new SQL();
-
-        sql.FROM("salesman as slm");
-
-        sql.WHERE("slm.sales_team_id = " + appUtil.uuidToStringWithQuote(salesTeamId));
-
-        sql.AND();
-        sql.WHERE("slm.enable_status = 1", "slm.deleted_status = 0");
-
-        sql.SELECT("slm.salesman_id");
-        sql.SELECT("slm.account_number");
-        sql.SELECT("slm.full_name");
-
-        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
-
-            Map<String, Object> objMap = new LinkedHashMap<>();
-
-            objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
-            objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
-
-            return objMap;
-        };
-
-        return jdbcTemplate.query(sql.toString(), mapper);
     }
 }

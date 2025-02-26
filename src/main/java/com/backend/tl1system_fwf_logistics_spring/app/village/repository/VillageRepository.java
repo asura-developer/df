@@ -17,5 +17,5 @@ public interface VillageRepository extends CrudRepository<Village, UUID> {
                     "and deleted_status = 0",
             nativeQuery = true
     )
-    Village findVillageByVillageIdActive(UUID villageId);
+    Village findByVillageIdActive(UUID villageId);
 }

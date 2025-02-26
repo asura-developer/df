@@ -1,11 +1,10 @@
 package com.backend.tl1system_fwf_logistics_spring.app.customer.model;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressCreateDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -24,19 +23,6 @@ public record CustomerUpdateDto(
         UUID companyCustomerTypeId,
         UUID companyCustomerPlatformId,
         UUID salesmanTeamId,
-        @NotBlank
-        String fullName,
-        @NotBlank
-        String firstName,
-        @NotBlank
-        String lastName,
-        @NotBlank
-        String gender,
-        @NotBlank
-        String phoneNumber,
-        String email,
-        @NotBlank
-        String address,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,
@@ -45,12 +31,36 @@ public record CustomerUpdateDto(
         Integer enableStatus,
         String remarkDescription,
 
+        // Contact
+        @NotBlank
+        String firstName,
+        @NotBlank
+        String lastName,
+        @NotBlank
+        String fullName,
+        @NotBlank
+        String gender,
+        @NotBlank
+        String phoneNumber,
+        String email,
+        @NotBlank
+        String address,
+        @NotNull
+        UUID countryId,
+        @NotNull
+        UUID provinceId,
+        @NotNull
+        UUID districtId,
+        UUID communeId,
+        UUID villageId,
+        Double mapLatitude,
+        Double mapLongitude,
+
         // Security
         @NotBlank
         String username,
         @NotBlank
         String password,
-        String authPassword,
         Integer forceChangePassword,
         Integer allowChangePassword,
         Integer passwordNeverExpire,
@@ -61,31 +71,11 @@ public record CustomerUpdateDto(
         String verifyPhoneNumber,
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime verifyPhoneNumberAt,
-
-        // Contact & Address
-        @NotNull
-        String contactPerson,
-        @NotNull
-        String contactPhone,
-        String contactEmail,
-        @NotNull
-        UUID countryId,
-        @NotNull
-        UUID provinceId,
-        @NotNull
-        UUID districtId,
-        UUID communeId,
-        @NotBlank
-        String contactAddress,
-        Double mapLatitude,
-        Double mapLongitude,
         Integer postalCode,
         Integer podAtBranchStatus,
         UUID operationBranchId,
-
-        // Address
-        List<CustomerAddressCreateDto> customerAddresses,
-        List<UUID> deletedCustomerAddressIds,
+        List<CustomerFileManagerSaveDto> customerFileManagers,
+        List<UUID> deletedCustomerFileManagerIds,
 
         // Payment & Finance
         String companyPaymentMethodId,
@@ -93,15 +83,7 @@ public record CustomerUpdateDto(
         String codEndorsedAccountNumber,
         String codEndorsedAccountRef,
         String codEndorsedAccountRemark,
-        Double codCollectedCommission,
+        Double codCollectedCommission
 
-        // Customer Personality
-        String nationalIdImageId,
-        String nationalIdNumber,
-        @JsonFormat(pattern="yyyy-MM-dd")
-        LocalDate nationalIdExpireDate,
-        String passportImageId,
-        String passportNumber,
-        @JsonFormat(pattern="yyyy-MM-dd")
-        LocalDate passportExpireDate
+        // Attach file
 ) { }

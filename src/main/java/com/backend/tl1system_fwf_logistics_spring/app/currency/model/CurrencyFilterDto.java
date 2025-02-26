@@ -8,6 +8,8 @@ import java.util.*;
 @Builder
 public record CurrencyFilterDto(
                 String search,
+                List<UUID> excludeCurrencyIds,
+                List<String> currencyIds,
                 List<String> currencyCodes,
                 Integer activeStatus,
                 Integer enableStatus,

@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.salesGroup.util;
 import com.backend.tl1system_fwf_logistics_spring.app.salesGroup.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.salesGroup.repository.SalesGroupRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.salesTeam.model.SalesTeam;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -19,6 +20,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Component

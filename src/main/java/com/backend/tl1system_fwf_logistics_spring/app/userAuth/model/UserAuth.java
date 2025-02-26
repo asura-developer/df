@@ -63,7 +63,6 @@ public class UserAuth {
     private String accountNumber;
     private String staffId;
     private String firstName;
-    private String middleName;
     private String lastName;
     private String fullName;
     private String gender;

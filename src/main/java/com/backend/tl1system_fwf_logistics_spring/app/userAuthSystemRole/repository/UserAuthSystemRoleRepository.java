@@ -42,10 +42,10 @@ public interface UserAuthSystemRoleRepository extends CrudRepository<UserAuthSys
                     "visible_status = 0, " +
                     "enable_status = 0, " +
                     "deleted_status = 1 " +
-                    "where user_auth_system_role_id in :userAuthSystemRoleId " +
+                    "where user_auth_system_role_id in :userAuthSystemRoleIds " +
                     "and enable_status = 1 " +
                     "and deleted_status = 0",
             nativeQuery = true
     )
-    Integer deleteByUserAuthSystemRoleIds(List<UUID> userAuthSystemRoleId, UUID deletedBy, LocalDateTime deletedAt);
+    Integer deleteByUserAuthSystemRoleIds(List<UUID> userAuthSystemRoleIds, UUID deletedBy, LocalDateTime deletedAt);
 }

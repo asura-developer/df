@@ -5,6 +5,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.service.Sales
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.util.SalesmanTeamUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -97,15 +99,15 @@ public class SalesmanTeamController {
         // LOGICAL VALIDATION
 
         SalesmanTeamFilterDto defaultFilter = SalesmanTeamFilterDto
-                .builder()
-                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
-                .excludeSalesmanTeamIds(filterDto.excludeSalesmanTeamIds())
-                .salesReferenceIds(filterDto.salesReferenceIds())
-                .inAuthStatus(filterDto.inAuthStatus() != null ? filterDto.inAuthStatus() : 0)
-                .activeStatus(1)
-                .enableStatus(1)
-                .sorting(sorts)
-                .build();
+               .builder()
+               .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
+               .excludeSalesmanTeamIds(filterDto.excludeSalesmanTeamIds())
+               .salesReferenceIds(filterDto.salesReferenceIds())
+               .inAuthStatus(filterDto.inAuthStatus() != null ? filterDto.inAuthStatus() : 0)
+               .activeStatus(1)
+               .enableStatus(1)
+               .sorting(sorts)
+               .build();
 
         // DATA GENERATE
         Map<String, Object> filter = salesmanTeamUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);

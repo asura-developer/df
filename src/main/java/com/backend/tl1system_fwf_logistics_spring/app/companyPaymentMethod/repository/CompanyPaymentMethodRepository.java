@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.repository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentGateway.model.CompanyPaymentGateway;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.model.CompanyPaymentMethod;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;

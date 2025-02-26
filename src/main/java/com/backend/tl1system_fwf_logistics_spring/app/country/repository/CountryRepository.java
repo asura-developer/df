@@ -17,5 +17,5 @@ public interface CountryRepository extends CrudRepository<Country, UUID> {
                  "and deleted_status = 0",
          nativeQuery = true
  )
- Country findCountryByCountryIdActive(UUID countryId);
+ Country findByCountryIdActive(UUID countryId);
 }

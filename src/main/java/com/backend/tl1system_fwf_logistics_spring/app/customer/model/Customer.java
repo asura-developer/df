@@ -5,15 +5,14 @@ import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
 import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerPlatform.model.CompanyCustomerPlatform;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerType.model.CompanyCustomerType;
-import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.model.CompanyPaymentMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddress;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManager;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
-import com.backend.tl1system_fwf_logistics_spring.app.fileManager.model.FileManager;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +20,6 @@ import lombok.Setter;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -105,10 +103,6 @@ public class Customer {
     private String email;
     private String address;
 
-    private String contactPerson;
-    private String contactPhone;
-    private String contactEmail;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id")
     private Country country;
@@ -124,38 +118,17 @@ public class Customer {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commune_id")
     private Commune commune;
-    private String contactAddress;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "national_id_image_id")
-    private FileManager nationalIdImage;
-    private String nationalIdNumber;
-    private LocalDate nationalIdExpireDate;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "passport_image_id")
-    private FileManager passportImage;
-    private String passportNumber;
-    private LocalDate passportExpireDate;
+    @JoinColumn(name = "village_id")
+    private Village village;
 
     private Double mapLatitude;
     private Double mapLongitude;
     private Integer postalCode;
     private Integer podAtBranchStatus;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_payment_method_id")
-    private CompanyPaymentMethod companyPaymentMethod;
-
-    private String paymentMethodRemark;
-    private String codEndorsedAccountNumber;
-    private String codEndorsedAccountRef;
-    private String codEndorsedAccountRemark;
-    private Double codCollectedCommission;
     private String remarkDescription;
-
-    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
-    private List<CustomerAddress> customerAddresses;
 
     private LocalDateTime activeAt;
     private LocalDateTime expireAt;
@@ -187,9 +160,10 @@ public class Customer {
     @CreationTimestamp
     private LocalDateTime rowCreatedAt;
 
+    @OneToMany(mappedBy = "customer")
+    private List<CustomerFileManager> customerFileManagers;
+
     @Transient
     private String authPassword;
 
-    @Transient
-    private List<UUID> deletedCustomerAddressIds;
 }

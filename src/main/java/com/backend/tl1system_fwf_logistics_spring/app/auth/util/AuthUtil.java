@@ -11,6 +11,7 @@ import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.JsonUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.PasswordUtil;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,9 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 @Component("auUtil")
 public class AuthUtil {

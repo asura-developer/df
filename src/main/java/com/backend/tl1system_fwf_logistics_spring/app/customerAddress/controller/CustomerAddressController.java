@@ -1,11 +1,18 @@
 package com.backend.tl1system_fwf_logistics_spring.app.customerAddress.controller;
 
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.CustomerCreateDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.CustomerUpdateDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.util.CustomerUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.service.CustomerAddressService;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.util.CustomerAddressUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -22,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +52,7 @@ public class CustomerAddressController {
     private final AuthorityUtil authorityUtil;
     private final CustomerAddressService customerAddressService;
     private final CustomerAddressUtil customerAddressUtil;
-    private final CustomerAddressMapStruct customerAddressMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -102,7 +110,7 @@ public class CustomerAddressController {
     @PostMapping("/v1/customer-address/list")
     public PayloadApi<?> getList(@RequestParam(required = false) Integer pageNum,
                                        @RequestParam(required = false) Integer pageSize,
-                                       @RequestBody CustomerAddressFilterDto filterDto,
+                                       @RequestBody @Valid CustomerAddressFilterDto filterDto,
                                        HttpServletRequest request) {
 
         // HEADER
@@ -113,7 +121,7 @@ public class CustomerAddressController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTCAD"), 1);
 
         // LOGICAL VALIDATION
 
@@ -125,6 +133,7 @@ public class CustomerAddressController {
         // DATA EXECUTE
         Map<String, Object> customerAddress = customerAddressService.getList(headers, filter, fields, sorting);
 
+
         // RESPONSE
         return PayloadApi.builder()
                 .success(true)
@@ -135,7 +144,6 @@ public class CustomerAddressController {
                 .build();
 
     }
-
     @PostMapping("/v1/customer-address/detail")
     public PayloadApi<?> getDetail(@RequestBody CustomerAddressDetailDto customerAddressDetailDto,
                                 HttpServletRequest request) {
@@ -143,7 +151,7 @@ public class CustomerAddressController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("DTLCAD"), 1);
 
         // LOGICAL VALIDATION
 
@@ -159,7 +167,6 @@ public class CustomerAddressController {
                 .build();
 
     }
-
     @PostMapping("/v1/customer-address/create")
     public PayloadApi<?> create(@RequestBody @Valid CustomerAddressCreateDto createDto,
                                 HttpServletRequest request) {
@@ -168,7 +175,7 @@ public class CustomerAddressController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("CRTCAD", "SAVCAD"), 1);
 
         // LOGICAL VALIDATION
         customerAddressUtil.createValidation(headers, createDto);
@@ -192,7 +199,6 @@ public class CustomerAddressController {
                 .error(null)
                 .payload(data)
                 .build();
-
     }
 
     @PostMapping("/v1/customer-address/update")
@@ -203,7 +209,7 @@ public class CustomerAddressController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDCAD", "SAVCAD"), 1);
 
         // LOGICAL VALIDATION
         customerAddressUtil.updateValidation(headers, updateDto);
@@ -226,6 +232,103 @@ public class CustomerAddressController {
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
                 .payload(data)
+                .build();
+
+    }
+    @PostMapping("/v1/customer-address/delete")
+    public PayloadApi<?> delete(@RequestBody @Valid CustomerAddressDeleteDto deleteDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("DELCAD"), 1);
+
+        // LOGICAL VALIDATION
+        customerAddressUtil.deleteValidation(headers, deleteDto);
+
+        // DATA MAPPING
+
+        // DATA GENERATE
+        List<UUID> customerAddressIds = deleteDto.customerAddressIds();
+
+        // DATA EXECUTE
+        customerAddressService.delete(headers, deleteDto.customerId(), customerAddressIds);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+    @PostMapping("/v1/customer-address/set-primary")
+    public PayloadApi<?> setPrimary(@RequestBody @Valid CustomerAddressSetPrimaryDto setPrimaryDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("UPDCAD", "SAVCAD"), 1);
+
+        // LOGICAL VALIDATION
+        customerAddressUtil.setPrimaryValidation(headers, setPrimaryDto);
+
+        // DATA MAPPING
+
+        // DATA GENERATE
+        UUID customerAddressId = setPrimaryDto.customerAddressId();
+
+        // DATA EXECUTE
+        customerAddressService.setPrimary(headers, customerAddressId);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(customerAddressId)
+                .build();
+
+    }
+    @PostMapping("/v1/customer-address/customer-address-title/list")
+    public PayloadApi<?> getCustomerAddressTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                               HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "customer_address_title", "customer_address_id", filterDto.parentId(), "address_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-address/customer-address-title/save")
+    public PayloadApi<?> saveCustomerAddressTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                            HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "customer_address_title", "customer_address_id", "address_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
                 .build();
 
     }

@@ -5,6 +5,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFav
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.util.UserAuthMobileAuthorityFavoriteUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

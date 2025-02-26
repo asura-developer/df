@@ -15,5 +15,5 @@ public interface CustomerService {
 
      UUID save(Headers headers, Customer customer);
 
-     Map<String, Object> getDetailBycustomerId(Headers headers, UUID customerId);
+     Map<String, Object> getDetailByCustomerId(Headers headers, UUID customerId);
 }

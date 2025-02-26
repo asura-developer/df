@@ -8,14 +8,15 @@ import com.backend.tl1system_fwf_logistics_spring.app.customer.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddress;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressCreateDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.util.CustomerAddressUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.province.repository.ProvinceRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
+import com.backend.tl1system_fwf_logistics_spring.app.village.repository.VillageRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
@@ -52,10 +53,9 @@ public class CustomerUtil {
     private ProvinceRepository provinceRepository;
     private DistrictRepository districtRepository;
     private CommuneRepository communeRepository;
+    private VillageRepository villageRepository;
     private CustomerAddressRepository customerAddressRepository;
-    private CustomerAddressUtil customerAddressUtil;
     private AuthorityUtil authorityUtil;
-    private SalesmanRepository salesmanRepository;
 
 
     public CustomerUtil(CustomerMapStruct customerMapStruct) {
@@ -97,6 +97,11 @@ public class CustomerUtil {
         this.communeRepository = communeRepository;
     }
     @Autowired
+    public void setVillageRepository(VillageRepository villageRepository) {
+        this.villageRepository = villageRepository;
+    }
+
+    @Autowired
     public void setCustomerAddressRepository(CustomerAddressRepository customerAddressRepository) {
         this.customerAddressRepository = customerAddressRepository;
     }
@@ -111,14 +116,6 @@ public class CustomerUtil {
     @Autowired
     public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
-    }
-    @Autowired
-    public void setCustomerAddressUtil(CustomerAddressUtil customerAddressUtil) {
-        this.customerAddressUtil = customerAddressUtil;
-    }
-    @Autowired
-    public void setSalesmanRepository(SalesmanRepository salesmanRepository) {
-        this.salesmanRepository = salesmanRepository;
     }
     @Autowired
     public void setAuthorityUtil(AuthorityUtil authorityUtil) {
@@ -177,18 +174,12 @@ public class CustomerUtil {
         filter.put("companyCustomerTypeIds", filterDto != null && filterDto.companyCustomerTypeIds() != null ? filterDto.companyCustomerTypeIds() : new ArrayList<>());
         filter.put("salesReferenceIds", filterDto != null && filterDto.salesReferenceIds() != null ? filterDto.salesReferenceIds() : new ArrayList<>());
 
-        filter.put("nationalIdNumbers", filterDto != null && filterDto.nationalIdNumbers() != null ? filterDto.nationalIdNumbers() : new ArrayList<>());
-        filter.put("passportNumbers", filterDto != null && filterDto.passportNumbers() != null ? filterDto.passportNumbers() : new ArrayList<>());
-
-        filter.put("customerCodes", filterDto != null && filterDto.customerCodes() != null ? filterDto.customerCodes() : new ArrayList<>());
         filter.put("accountNumbers", filterDto != null && filterDto.accountNumbers() != null ? filterDto.accountNumbers() : new ArrayList<>());
         filter.put("usernames", filterDto != null && filterDto.usernames() != null ? filterDto.usernames() : new ArrayList<>());
         filter.put("customerName", filter != null && filterDto.customerName() != null ? filterDto.customerName() : null);
+        filter.put("fullName", filter != null && filterDto.fullName() != null ? filterDto.fullName() : null);
         filter.put("phoneNumber", filter != null && filterDto.phoneNumber() != null ? filterDto.phoneNumber() : null);
         filter.put("email", filter != null && filterDto.email() != null ? filterDto.email() : null);
-
-        filter.put("contactPerson", filter != null && filterDto.contactPerson() != null ? filterDto.contactPerson() : null);
-        filter.put("contactPhone", filter != null && filterDto.contactPhone() != null ? filterDto.contactPhone() : null);
 
         filter.put("parentCustomerStatus", filter != null && filterDto.parentCustomerStatus() != null ? filterDto.parentCustomerStatus() : null);
 
@@ -235,10 +226,6 @@ public class CustomerUtil {
 
                     switch (requestField) {
 
-                        case "customerCode":
-                            fields.add("customerCode");
-                            break;
-
                         case "firstName":
                             fields.add("csm.first_name");
                             break;
@@ -261,22 +248,6 @@ public class CustomerUtil {
 
                         case "address":
                             fields.add("csm.address");
-                            break;
-
-                        case "contactPerson":
-                            fields.add("csm.contact_person");
-                            break;
-
-                        case "contactPhone":
-                            fields.add("csm.contact_phone");
-                            break;
-
-                        case "contactEmail":
-                            fields.add("csm.contact_email");
-                            break;
-
-                        case "contactAddress":
-                            fields.add("csm.contact_address");
                             break;
 
                         case "company":
@@ -318,22 +289,6 @@ public class CustomerUtil {
                             fields.add("cct.company_customer_type_id");
                             fields.add("cct.company_customer_type_code");
                             fields.add("COALESCE(cctt.customer_type_title, cct.customer_type_title) as customer_type_title_lang");
-                            break;
-
-                        case "nationalIdNumber":
-                            fields.add("csm.national_id_number");
-                            break;
-
-                        case "nationalIdImage":
-                            fields.add("csm.national_id_image_id");
-                            break;
-
-                        case "passportNumber":
-                            fields.add("csm.passport_number");
-                            break;
-
-                        case "passportImage":
-                            fields.add("csm.passport_image_id");
                             break;
 
                         case "activeStatus":
@@ -489,6 +444,7 @@ public class CustomerUtil {
         sql.SELECT("csm.account_number");
         sql.SELECT("csm.username");
         sql.SELECT("csm.full_name");
+        sql.SELECT("csm.phone_number");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -498,6 +454,7 @@ public class CustomerUtil {
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
             objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
+            objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
             return objMap;
         };
 
@@ -548,18 +505,6 @@ public class CustomerUtil {
             customer.setSalesmanTeam(null);
         }
 
-        if (createDto.companyPaymentMethodId() == null) {
-            customer.setCompanyPaymentMethod(null);
-        }
-
-        if (createDto.nationalIdImageId() == null) {
-            customer.setNationalIdImage(null);
-        }
-
-        if (createDto.passportImageId() == null) {
-            customer.setPassportImage(null);
-        }
-
         if(createDto.branchId() == null) {
             customer.setBranch(null);
         }
@@ -592,18 +537,8 @@ public class CustomerUtil {
             customer.setCommune(null);
         }
 
-        if (createDto.customerAddresses() != null && !createDto.customerAddresses().isEmpty()) {
-
-            List<CustomerAddress> customerAddresses = new ArrayList<>();
-            for (CustomerAddressCreateDto customerAddressCreateDto : createDto.customerAddresses()) {
-
-                CustomerAddress customerAddress = customerAddressUtil.customerAddressCreateDtoToCustomerAddress(customerAddressCreateDto);
-
-                customerAddress.setCustomer(customer);
-                customerAddresses.add(customerAddress);
-            }
-
-            customer.setCustomerAddresses(customerAddresses);
+        if (createDto.villageId() == null) {
+            customer.setVillage(null);
         }
 
         return customer;
@@ -642,18 +577,6 @@ public class CustomerUtil {
             customer.setSalesmanTeam(null);
         }
 
-        if (updateDto.companyPaymentMethodId() == null) {
-            customer.setCompanyPaymentMethod(null);
-        }
-
-        if (updateDto.nationalIdImageId() == null) {
-            customer.setNationalIdImage(null);
-        }
-
-        if (updateDto.passportImageId() == null) {
-            customer.setPassportImage(null);
-        }
-
         if(updateDto.branchId() == null) {
             customer.setBranch(null);
         }
@@ -686,19 +609,10 @@ public class CustomerUtil {
             customer.setCommune(null);
         }
 
-        if (updateDto.customerAddresses() != null && !updateDto.customerAddresses().isEmpty()) {
-
-            List<CustomerAddress> customerAddresses = new ArrayList<>();
-            for (CustomerAddressCreateDto customerAddressCreateDto : updateDto.customerAddresses()) {
-
-                CustomerAddress customerAddress = customerAddressUtil.customerAddressCreateDtoToCustomerAddress(customerAddressCreateDto);
-
-                customerAddress.setCustomer(customer);
-                customerAddresses.add(customerAddress);
-            }
-
-            customer.setCustomerAddresses(customerAddresses);
+        if (updateDto.villageId() == null) {
+            customer.setVillage(null);
         }
+
         return customer;
     }
 
@@ -786,69 +700,6 @@ public class CustomerUtil {
             }
         }
 
-        // CHECK CUSTOMER ADDRESS
-        if (createDto.customerAddresses() != null && !createDto.customerAddresses().isEmpty()) {
-
-            for (CustomerAddressCreateDto customerAddressCreateDto : createDto.customerAddresses()) {
-
-                if (!errStatus && customerAddressCreateDto.countryId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
-                }
-
-                Country country = countryRepository.findCountryByCountryIdActive(customerAddressCreateDto.countryId());
-                if (!errStatus && country == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_NOT_FOUND") + " :(" + customerAddressCreateDto.countryId() + ").";
-                }
-
-                if (!errStatus && customerAddressCreateDto.provinceId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
-                }
-
-                Province province = provinceRepository.findProvinceByProvinceIdActive(customerAddressCreateDto.provinceId());
-                if (!errStatus && province == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_NOT_FOUND") + " :(" + customerAddressCreateDto.provinceId() + ").";
-                }
-
-                if (!errStatus && customerAddressCreateDto.districtId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
-                }
-
-                District district = districtRepository.findDistrictByDistrictIdActive(customerAddressCreateDto.districtId());
-                if (!errStatus && district == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_NOT_FOUND") + " :(" + customerAddressCreateDto.districtId() + ").";
-                }
-
-                // NOT REQUIRED BUT IF EXIST MUST BE VALID
-                if (customerAddressCreateDto.communeId() != null){
-
-                    Commune commune = communeRepository.findCommuneByCommuneIdActive(customerAddressCreateDto.communeId());
-                    if (!errStatus && commune == null) {
-
-                        errStatus = true;
-                        errCode = HttpStatus.BAD_REQUEST;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_ID_NOT_FOUND") + " :(" + customerAddressCreateDto.communeId() + ").";
-                    }
-                }
-            }
-        }
         if (errStatus) {
 
             throw new ResponseStatusException(errCode, errMessage);
@@ -864,7 +715,7 @@ public class CustomerUtil {
         Customer customer = customerRepository.findByCustomerId(updateDto.customerId());
 
         // CHECK USER AUTH ID VALID
-        if (!errStatus && customer == null) {
+        if (customer == null) {
 
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
@@ -935,100 +786,16 @@ public class CustomerUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + updateDto.username() + ").";
         }
 
-        // CHECK CUSTOMER ADDRESS ID VALID
-        if (updateDto.customerAddresses() != null && !updateDto.customerAddresses().isEmpty()) {
+        if (updateDto.customerFileManagers() != null && !updateDto.customerFileManagers().isEmpty()){
 
-            for (CustomerAddressCreateDto customerAddressDto : updateDto.customerAddresses()) {
+            for (CustomerFileManagerSaveDto customerFileManagerSaveDto : updateDto.customerFileManagers()){
 
-                if (!errStatus && customerAddressDto.countryId() == null) {
-
+                if (customerFileManagerSaveDto.fileManagerId() == null){
                     errStatus = true;
                     errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FILE_MANAGER_ID_REQUIRED");
                 }
 
-                Country country = countryRepository.findCountryByCountryIdActive(customerAddressDto.countryId());
-                if (!errStatus && country == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_NOT_FOUND") + " :(" + customerAddressDto.countryId() + ").";
-                }
-
-                if (!errStatus && customerAddressDto.provinceId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
-                }
-
-                Province province = provinceRepository.findProvinceByProvinceIdActive(customerAddressDto.provinceId());
-                if (!errStatus && province == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_NOT_FOUND") + " :(" + customerAddressDto.provinceId() + ").";
-                }
-
-                if (!errStatus && customerAddressDto.districtId() == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
-                }
-
-                District district = districtRepository.findDistrictByDistrictIdActive(customerAddressDto.districtId());
-                if (!errStatus && district == null) {
-
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_NOT_FOUND") + " :(" + customerAddressDto.districtId() + ").";
-                }
-
-                // NOT REQUIRED BUT IF EXIST MUST BE VALID
-                if (customerAddressDto.communeId() != null) {
-
-                    Commune commune = communeRepository.findCommuneByCommuneIdActive(customerAddressDto.communeId());
-                    if (!errStatus && commune == null) {
-
-                        errStatus = true;
-                        errCode = HttpStatus.BAD_REQUEST;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_ID_NOT_FOUND") + " :(" + customerAddressDto.communeId() + ").";
-                    }
-                }
-
-                // VERIFY CUSTOMER AND CUSTOMER ADDRESS
-                if ( customerAddressDto.customerAddressId() != null){
-
-                    CustomerAddress customerAddress = customerAddressRepository.findCustomerAddressByCustomerAddressId(customerAddressDto.customerAddressId());
-
-                    if (customerAddress != null){
-
-                        if (!errStatus && !customerAddress.getCustomer().getCustomerId().equals(updateDto.customerId())){
-
-                            errStatus = true;
-                            errCode = HttpStatus.NOT_FOUND;
-                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ADDRESS_ID_NOT_FOUND") + " :(" + customerAddressDto.customerAddressId() + ").";
-                        }
-                    }
-
-                }
-            }
-        }
-
-        // VERIFY CUSTOMER ADDRESS DELETE
-        if (!errStatus && updateDto.deletedCustomerAddressIds()!=null){
-
-            for (UUID customerAddressId : updateDto.deletedCustomerAddressIds()){
-
-                CustomerAddress customerAddress = customerAddressRepository.findCustomerAddressByCustomerAddressId(customerAddressId);
-
-                if (customerAddress == null){
-
-                    errStatus = true;
-                    errCode = HttpStatus.NOT_FOUND;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ADDRESS_ID_NOT_FOUND") + " :(" + customerAddressId + ").";
-                }
             }
         }
 
@@ -1036,6 +803,133 @@ public class CustomerUtil {
 
             throw new ResponseStatusException(errCode, errMessage);
         }
+    }
+
+    public void customerSaveAddressValidation(Headers headers, CustomerSaveAddressDto saveDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Customer customer = customerRepository.findByCustomerId(saveDto.customerId());
+
+        // CHECK CUSTOMER ID VALID
+        if (customer == null) {
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + saveDto.customerId() + ").";
+        }
+
+        int countPrimaryStatus = 0;
+
+        if (!errStatus && saveDto.customerAddresses() != null) {
+
+            for (CustomerAddressSaveDto customerAddressSaveDto : saveDto.customerAddresses()) {
+
+                countPrimaryStatus = customerAddressSaveDto.primaryStatus() == 1 ? countPrimaryStatus + 1 : countPrimaryStatus;
+
+                if (!errStatus && customerAddressSaveDto.customerAddressId() != null) {
+
+                    CustomerAddress customerAddress = customerAddressRepository.findByCustomerAddressIdActive(customerAddressSaveDto.customerAddressId());
+                    if (customerAddress == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.NOT_FOUND;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ADDRESS_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.customerAddressId() + ").";
+                    }
+                }
+
+                if (!errStatus && customerAddressSaveDto.contactName() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTACT_NAME_REQUIRED");
+                }
+
+                if (!errStatus && customerAddressSaveDto.contactPhone() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTACT_PHONE_REQUIRED");
+                }
+
+                if (!errStatus && customerAddressSaveDto.countryId() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
+                }
+
+                Country country = countryRepository.findByCountryIdActive(customerAddressSaveDto.countryId());
+                if (!errStatus && country == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.NOT_FOUND;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.countryId() + ").";
+                }
+
+                if (!errStatus && customerAddressSaveDto.provinceId() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
+                }
+
+                Province province = provinceRepository.findByProvinceIdActive(customerAddressSaveDto.provinceId());
+                if (!errStatus && province == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.NOT_FOUND;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.provinceId() + ").";
+                }
+
+                if (!errStatus && customerAddressSaveDto.districtId() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
+                }
+
+                if (!errStatus) {
+                    District district = districtRepository.findByDistrictIdActive(customerAddressSaveDto.districtId());
+                    if (district == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.NOT_FOUND;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.districtId() + ").";
+                    }
+                }
+
+                // NOT REQUIRED BUT IF EXIST MUST BE VALID
+                if (!errStatus && customerAddressSaveDto.communeId() != null) {
+                    Commune commune = communeRepository.findByCommuneIdActive(customerAddressSaveDto.communeId());
+                    if (commune == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.NOT_FOUND;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.communeId() + ").";
+                    }
+                }
+
+                if (!errStatus && customerAddressSaveDto.villageId() != null) {
+                    Village village = villageRepository.findByVillageIdActive(customerAddressSaveDto.villageId());
+                    if (village == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.NOT_FOUND;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "VILLAGE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.villageId() + ").";
+                    }
+                }
+
+                if (!errStatus && Strings.isBlank(customerAddressSaveDto.address())) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ADDRESS_REQUIRED");
+                }
+            }
+        }
+
+        if (!errStatus && countPrimaryStatus > 1){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
     }
 
     public Customer data(Headers headers, Customer customer, Integer updateStatus){
@@ -1077,9 +971,18 @@ public class CustomerUtil {
         data.setLastName(customer.getLastName().strAccept(36));
         data.setFullName(customer.getFullName().strAccept(120));
         data.setGender(customer.getGender());
-        data.setPhoneNumber(customer.getPhoneNumber().strAccept(100));
-        data.setEmail(customer.getEmail().strAccept(100));
+        data.setPhoneNumber(Strings.isNotBlank(customer.getPhoneNumber()) ? customer.getPhoneNumber().replace(" ", "").strAccept(100) : null);
+        data.setEmail(Strings.isNotBlank(customer.getEmail()) ? customer.getEmail().replace(" ", "").strAccept(100) : null);
         data.setAddress(customer.getAddress().strAccept(250));
+        data.setCountry(customer.getCountry());
+        data.setProvince(customer.getProvince());
+        data.setDistrict(customer.getDistrict());
+        data.setCommune(customer.getCommune());
+        data.setVillage(customer.getVillage());
+
+        data.setMapLatitude(customer.getMapLatitude());
+        data.setMapLongitude(customer.getMapLongitude());
+        data.setPostalCode(customer.getPostalCode());
 
         data.setForceChangePassword(customer.getForceChangePassword() != null ? customer.getForceChangePassword() : 0);
         data.setAllowChangePassword(customer.getAllowChangePassword() != null ? customer.getAllowChangePassword() : 0 );
@@ -1088,11 +991,11 @@ public class CustomerUtil {
 
         if (updateStatus == 0){
             if (Strings.isNotBlank(customer.getVerifyEmail())) {
-                data.setVerifyEmail(customer.getVerifyEmail().trim().replace(" ", "").strAccept(100));
+                data.setVerifyEmail(customer.getVerifyEmail().replace(" ", "").strAccept(100));
                 data.setVerifyEmailAt(headers.getOperatedAt());
             }
             if (Strings.isNotBlank(customer.getVerifyPhoneNumber())) {
-                data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().trim().replace(" ", "").strAccept(50));
+                data.setVerifyPhoneNumber(customer.getVerifyPhoneNumber().replace(" ", "").strAccept(50));
                 data.setVerifyPhoneNumberAt(headers.getOperatedAt());
             }
 
@@ -1131,37 +1034,10 @@ public class CustomerUtil {
             }
         }
 
-
-        data.setContactPerson(customer.getContactPerson().strAccept(100));
-        data.setContactPhone(customer.getContactPhone().strAccept(100));
-        data.setContactEmail(customer.getContactEmail().strAccept(100));
-        data.setCountry(customer.getCountry());
-        data.setProvince(customer.getProvince());
-        data.setDistrict(customer.getDistrict());
-        data.setCommune(customer.getCommune());
-        data.setContactAddress(customer.getContactAddress().strAccept(250));
-
-        data.setNationalIdNumber(customer.getNationalIdNumber());
-        data.setNationalIdExpireDate(customer.getNationalIdExpireDate());
-        data.setNationalIdImage(customer.getNationalIdImage());
-        data.setPassportNumber(customer.getPassportNumber());
-        data.setPassportExpireDate(customer.getPassportExpireDate());
-        data.setPassportImage(customer.getPassportImage());
-
-        data.setMapLatitude(customer.getMapLatitude());
-        data.setMapLongitude(customer.getMapLongitude());
-        data.setPostalCode(customer.getPostalCode());
         data.setPodAtBranchStatus(customer.getPodAtBranchStatus() != null ? customer.getPodAtBranchStatus() : 0);
 
         data.setBranch(customer.getBranch());
         data.setOperationBranch(customer.getOperationBranch());
-
-        data.setCompanyPaymentMethod(customer.getCompanyPaymentMethod());
-        data.setPaymentMethodRemark(customer.getPaymentMethodRemark());
-        data.setCodEndorsedAccountNumber(customer.getCodEndorsedAccountNumber());
-        data.setCodEndorsedAccountRef(customer.getCodEndorsedAccountRef());
-        data.setCodEndorsedAccountRemark(customer.getCodEndorsedAccountRemark());
-        data.setCodCollectedCommission(customer.getCodCollectedCommission());
 
         if (authorityUtil.verify(headers, List.of("APCCSM"), 0)) {
             data.setParentCustomer(customer.getParentCustomer());
@@ -1170,6 +1046,7 @@ public class CustomerUtil {
         data.setCompanyCustomerType(customer.getCompanyCustomerType());
         data.setSalesmanTeam(customer.getSalesmanTeam());
 
+        // END DOCUMENT
         data.setRemarkDescription(customer.getRemarkDescription().strAccept(1000));
 
         data.setActiveAt(customer.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), customer.getActiveAt()) : data.getActiveAt());
@@ -1179,85 +1056,6 @@ public class CustomerUtil {
         data.setVisibleStatus(1);
         data.setEnableStatus(customer.getEnableStatus() != null ? customer.getEnableStatus() : 0);
         data.setDeletedStatus(0);
-
-        // CUSTOMER ADDRESS DATA
-        List<UUID> deletedCustomerAddressIds = customer.getDeletedCustomerAddressIds() != null ? appUtil.excludeUUIDBlank(customer.getDeletedCustomerAddressIds()) : new ArrayList<>();
-
-        List<CustomerAddress> customerAddresses = customer.getCustomerAddresses() != null ? customer.getCustomerAddresses() : new ArrayList<>();
-
-        // REMOVE CUSTOMER ADDRESS DUPLICATE VALUE
-        List<CustomerAddress> newCustomerAddresses = new ArrayList<>();
-
-        for (CustomerAddress customerAddress : customerAddresses) {
-
-            boolean exist = false;
-
-            for (int j = 0; j <= newCustomerAddresses.size() - 1; j++) {
-
-                boolean sameCountry = customerAddress.getCountry().getCountryId().equals(newCustomerAddresses.get(j).getCountry().getCountryId());
-                boolean sameProvince = customerAddress.getProvince().getProvinceId().equals(newCustomerAddresses.get(j).getProvince().getProvinceId());
-                boolean sameDistrict = customerAddress.getDistrict().getDistrictId().equals(newCustomerAddresses.get(j).getDistrict().getDistrictId());
-                boolean sameCommune = Objects.equals(
-                        customerAddress.getCommune() != null ? customerAddress.getCommune().getCommuneId() : null,
-                        newCustomerAddresses.get(j).getCommune() != null ? newCustomerAddresses.get(j).getCommune().getCommuneId() : null
-                );
-                boolean sameAddress = customerAddress.getAddress().equals(newCustomerAddresses.get(j).getAddress());
-
-                if (sameCountry && sameProvince && sameDistrict && sameAddress && sameCommune) {
-                    exist = true;
-                    break;
-                }
-            }
-
-            if (!exist) {
-                newCustomerAddresses.add(customerAddress);
-            }
-
-        }
-
-        customerAddresses = newCustomerAddresses;
-
-        for (CustomerAddress customerAddress : customerAddresses) {
-
-            if (customer.getCustomerId() != null){
-
-                CustomerAddress customerAddressExist = customerAddressRepository.findCustomerAddressByExistInCustomer(customerAddress.getCustomerAddressId(), customer.getCustomerId());
-
-                // REPLACE CUSTOMER ADDRESS ID IF EXIST IN CUSTOMER
-                if (customerAddressExist != null){
-
-                    customerAddress.setCustomerAddressId(customerAddressExist.getCustomerAddressId());
-
-                }
-
-                // REMOVE CUSTOMER ADDRESS ID IF EXIST IN DELETED
-
-                boolean deleteExist = false;
-                for (UUID deletedCustomerAddressId : deletedCustomerAddressIds) {
-
-                    if (customerAddress.getCustomerAddressId().equals(deletedCustomerAddressId)){
-
-                        deleteExist = true;
-                        break;
-                    }
-                }
-
-                if (!deleteExist){
-
-                    deletedCustomerAddressIds = appUtil.removeArrayElement(deletedCustomerAddressIds, customerAddress.getCustomerAddressId());
-
-                }
-
-            }
-            else {
-
-                customerAddress.setCustomerAddressId(null);
-            }
-
-        }
-
-        data.setCustomerAddresses(customerAddresses);
-        data.setDeletedCustomerAddressIds(deletedCustomerAddressIds);
 
         return data;
     }

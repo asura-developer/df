@@ -264,18 +264,21 @@ public class AppUtil {
     }
 
     public boolean isNumber(String strNum) {
+
         if (strNum == null) {
             return false;
         }
+
         try {
 
-            if (strNum.charAt(0) == '0' && !strNum.contains(".")){
-                return false;
-            }
             double d = Double.parseDouble(strNum);
+
         } catch (NumberFormatException nfe) {
+
             return false;
+
         }
+
         return true;
     }
     public <T> T mapToModel(Map<String, Object> map, Class<T> valueType){

@@ -22,7 +22,7 @@ repositories {
 }
 
 dependencies {
-
+    implementation group: 'org.apache.tika', name: 'tika-core', version: '3.1.0'
     implementation group: 'org.springdoc', name: 'springdoc-openapi-ui', version: '1.8.0'
 
     // COMPRESS IMAGE
@@ -79,9 +79,12 @@ dependencies {
     implementation group: 'org.springframework.boot', name: 'spring-boot-starter-data-mongodb', version: '3.4.2'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3'
+
     compileOnly 'org.projectlombok:lombok'
-    runtimeOnly 'org.postgresql:postgresql'
     annotationProcessor 'org.projectlombok:lombok'
+
+    runtimeOnly 'org.postgresql:postgresql'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:3.0.3'
     testImplementation 'org.springframework.security:spring-security-test'

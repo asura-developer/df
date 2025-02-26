@@ -498,6 +498,10 @@ public class BranchUtil {
         HttpStatusCode errCode = null;
         String errMessage = "";
 
+        int countBranchCurrencyPrimaryStatus = 0;
+        int countBranchPaymentMethodPrimaryStatus = 0;
+        int countBranchPaymentGatewayPrimaryStatus = 0;
+
         // BRANCH CODE FORMAT
 
         // BRANCH CODE
@@ -512,6 +516,8 @@ public class BranchUtil {
         // CHECK COMPANY CURRENCY ID VALID
         if (createDto.branchCurrencies() != null && !createDto.branchCurrencies().isEmpty()) {
             for (BranchCurrencySaveDto branchCurrencyDto : createDto.branchCurrencies()) {
+
+                countBranchCurrencyPrimaryStatus = branchCurrencyDto.primaryStatus() == 1 ? countBranchCurrencyPrimaryStatus + 1 : countBranchCurrencyPrimaryStatus;
 
                 if (!errStatus && branchCurrencyDto.currencyId() == null) {
 
@@ -535,6 +541,8 @@ public class BranchUtil {
         if (createDto.branchPaymentMethods() != null && !createDto.branchPaymentMethods().isEmpty()) {
             for (BranchPaymentMethodSaveDto branchPaymentMethodDto : createDto.branchPaymentMethods()) {
 
+                countBranchPaymentMethodPrimaryStatus = branchPaymentMethodDto.primaryStatus() == 1 ? countBranchPaymentMethodPrimaryStatus + 1 : countBranchPaymentMethodPrimaryStatus;
+
                 if (!errStatus && branchPaymentMethodDto.companyPaymentMethodId() == null) {
 
                     errStatus = true;
@@ -557,6 +565,8 @@ public class BranchUtil {
         if (createDto.branchPaymentGateways() != null && !createDto.branchPaymentGateways().isEmpty()) {
             for (BranchPaymentGatewaySaveDto branchPaymentGatewayDto : createDto.branchPaymentGateways()) {
 
+                countBranchPaymentGatewayPrimaryStatus = branchPaymentGatewayDto.primaryStatus() == 1 ? countBranchPaymentGatewayPrimaryStatus + 1 : countBranchPaymentGatewayPrimaryStatus;
+
                 if (!errStatus && branchPaymentGatewayDto.companyPaymentGatewayId() == null) {
 
                     errStatus = true;
@@ -575,6 +585,18 @@ public class BranchUtil {
             }
         }
 
+        if (!errStatus && (countBranchCurrencyPrimaryStatus > 1 || countBranchPaymentMethodPrimaryStatus > 1 || countBranchPaymentGatewayPrimaryStatus > 1)){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
+        }
+
+        if (!errStatus && (countBranchCurrencyPrimaryStatus == 0 || countBranchPaymentMethodPrimaryStatus == 0 || countBranchPaymentGatewayPrimaryStatus == 0)){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_REQUIRED");
+        }
+
         if(errStatus){
 
             throw new ResponseStatusException(errCode, errMessage);
@@ -585,6 +607,10 @@ public class BranchUtil {
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
+
+        int countBranchCurrencyPrimaryStatus = 0;
+        int countBranchPaymentMethodPrimaryStatus = 0;
+        int countBranchPaymentGatewayPrimaryStatus = 0;
 
         Branch branch = branchRepository.findByBranchId(updateDto.branchId());
 
@@ -610,6 +636,8 @@ public class BranchUtil {
         if (updateDto.branchCurrencies() != null && !updateDto.branchCurrencies().isEmpty()) {
 
             for (BranchCurrencySaveDto branchCurrencyDto : updateDto.branchCurrencies()) {
+
+                countBranchCurrencyPrimaryStatus = branchCurrencyDto.primaryStatus() == 1 ? countBranchCurrencyPrimaryStatus + 1 : countBranchCurrencyPrimaryStatus;
 
                 if (!errStatus && branchCurrencyDto.currencyId() == null) {
 
@@ -651,6 +679,8 @@ public class BranchUtil {
 
             for (BranchPaymentMethodSaveDto branchPaymentMethodDto : updateDto.branchPaymentMethods()) {
 
+                countBranchPaymentMethodPrimaryStatus = branchPaymentMethodDto.primaryStatus() == 1 ? countBranchPaymentMethodPrimaryStatus + 1 : countBranchPaymentMethodPrimaryStatus;
+
                 if (!errStatus && branchPaymentMethodDto.companyPaymentMethodId() == null) {
 
                     errStatus = true;
@@ -690,6 +720,8 @@ public class BranchUtil {
         if (updateDto.branchPaymentGateways() != null && !updateDto.branchPaymentGateways().isEmpty()) {
 
             for (BranchPaymentGatewaySaveDto branchPaymentGatewayDto : updateDto.branchPaymentGateways()) {
+
+                countBranchPaymentGatewayPrimaryStatus = branchPaymentGatewayDto.primaryStatus() == 1 ? countBranchPaymentGatewayPrimaryStatus + 1 : countBranchPaymentGatewayPrimaryStatus;
 
                 if (!errStatus && branchPaymentGatewayDto.companyPaymentGatewayId() == null) {
 
@@ -783,6 +815,18 @@ public class BranchUtil {
                     }
                 }
             }
+        }
+
+        if (!errStatus && (countBranchCurrencyPrimaryStatus > 1 || countBranchPaymentMethodPrimaryStatus > 1 || countBranchPaymentGatewayPrimaryStatus > 1)){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
+        }
+
+        if (!errStatus && (countBranchCurrencyPrimaryStatus == 0 || countBranchPaymentMethodPrimaryStatus == 0 || countBranchPaymentGatewayPrimaryStatus == 0)){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_REQUIRED");
         }
 
         if (errStatus){

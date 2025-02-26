@@ -2,6 +2,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.salesTeam.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
 import com.backend.tl1system_fwf_logistics_spring.app.salesGroup.model.SalesGroup;
+import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
 import lombok.Getter;

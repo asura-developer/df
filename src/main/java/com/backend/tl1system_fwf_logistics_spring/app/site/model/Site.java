@@ -6,6 +6,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
 import com.backend.tl1system_fwf_logistics_spring.app.companySiteType.model.CompanySiteType;
 import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
+import com.backend.tl1system_fwf_logistics_spring.app.fileManager.model.FileManager;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;

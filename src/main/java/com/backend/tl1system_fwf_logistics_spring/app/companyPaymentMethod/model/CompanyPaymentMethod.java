@@ -1,6 +1,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
+import com.backend.tl1system_fwf_logistics_spring.app.paymentMethod.model.PaymentMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.systemPaymentMethod.model.SystemPaymentMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
 import lombok.Getter;

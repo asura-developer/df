@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.userAuth.controller;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.Service.UserAuthService;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
+import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
@@ -44,7 +45,14 @@ public class UserAuthController {
 
         // HEADER
         Headers headers = headerUtil.initHeader(request);
-        headers.setRequestFields(List.of("fullName", "branch"));
+        headers.setRequestFields(List.of(
+                "firstName",
+                "lastName",
+                "fullName",
+                "gender",
+                "contactPhone",
+                "branch"
+        ));
 
         List<String> requestFields =headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
@@ -314,8 +322,8 @@ public class UserAuthController {
     }
     @PostMapping("/v1/user-auth/mobile-role/list")
     public PayloadApi<?> mobileRoleList(@RequestParam(required = false) Integer pageNum,
-                                        @RequestParam(required = false) Integer pageSize,
-                                        HttpServletRequest request) {
+                                                     @RequestParam(required = false) Integer pageSize,
+                                                     HttpServletRequest request) {
 
         // HEADER
         Headers headers = headerUtil.initHeader(request);

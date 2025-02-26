@@ -20,6 +20,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import javax.swing.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Repository
@@ -58,14 +61,7 @@ public class SalesmanTeamDaoImpl implements SalesmanTeamDao {
                     switch (field) {
 
                         case "salesman":
-
-                            Map<String, Object> salesmanMap = new LinkedHashMap<>();
-                            salesmanMap.put("salesmanId", appUtil.hasColumn(rs, "slm_salesman_id"));
-                            salesmanMap.put("accountNumber", appUtil.hasColumn(rs, "slm_account_number"));
-                            salesmanMap.put("username", appUtil.hasColumn(rs, "slm_username"));
-                            salesmanMap.put("fullName", appUtil.hasColumn(rs, "slm_full_name"));
-
-                            objMap.put("salesman", (salesmanMap.get("salesmanId") != null && salesmanMap.get("accountNumber") != null && salesmanMap.get("username") != null) ? salesmanMap : salesmanUtil.getSelectionBySalesmanId(headers, (UUID) salesmanMap.get("salesmanId"), false));
+                            objMap.put("salesman", salesmanUtil.getSelectionBySalesmanId(headers, (UUID) appUtil.hasColumn(rs, "slm_salesman_id"), false));
 
                             break;
 
@@ -174,6 +170,7 @@ public class SalesmanTeamDaoImpl implements SalesmanTeamDao {
         sql.LEFT_OUTER_JOIN("sales_team_title as sltt on sltt.sales_team_id = slt.sales_team_id and sltt.lang = '"+ headers.getLanguage() +"' and sltt.enable_status = 1 and sltt.deleted_status = 0");
 
         sql.JOIN("salesman as slm on slm.salesman_id = smt.salesman_id");
+        sql.JOIN("user_auth as uau on uau.user_auth_id = slm.user_auth_id");
 
         if (aliasTables.contains("slg")) {
 
@@ -286,9 +283,9 @@ public class SalesmanTeamDaoImpl implements SalesmanTeamDao {
             sql.WHERE("(" +
                     "lower(smt.sales_reference_id)" + strCondition +
                     "or lower(slm.account_number)" + strCondition +
-                    "or lower(slm.full_name)" + strCondition +
-                    "or lower(slm.first_name)" + strCondition +
-                    "or lower(slm.last_name)" + strCondition +
+                    "or lower(uau.full_name)" + strCondition +
+                    "or lower(uau.first_name)" + strCondition +
+                    "or lower(uau.last_name)" + strCondition +
                     ")"
             );
         }

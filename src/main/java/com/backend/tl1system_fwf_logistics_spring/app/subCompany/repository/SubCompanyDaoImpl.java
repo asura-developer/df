@@ -2,8 +2,10 @@
 package com.backend.tl1system_fwf_logistics_spring.app.subCompany.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.company.util.CompanyUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.subCompany.util.SubCompanyUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.jdbc.SQL;
@@ -12,6 +14,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Repository

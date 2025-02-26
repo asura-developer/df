@@ -18,5 +18,5 @@ public interface ProvinceRepository extends CrudRepository<Province, UUID> {
 
          nativeQuery = true
  )
- Province findProvinceByProvinceIdActive(UUID provinceId);
+ Province findByProvinceIdActive(UUID provinceId);
 }

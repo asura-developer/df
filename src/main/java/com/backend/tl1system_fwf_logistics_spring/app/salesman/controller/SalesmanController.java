@@ -62,12 +62,11 @@ public class SalesmanController {
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
-        if (filterDto.showTeamStatus() != null && filterDto.showTeamStatus() == 1){
-            headers.setRequestFields(List.of("salesTeam"));
-        }
-        else {
-            headers.setRequestFields(List.of(""));
-        }
+        List<String> reqFields = new ArrayList<>();
+
+        reqFields.add("userAuth");
+
+        headers.setRequestFields(reqFields);
 
         List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();

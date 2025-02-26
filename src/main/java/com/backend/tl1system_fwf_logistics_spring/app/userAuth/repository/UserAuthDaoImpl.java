@@ -12,6 +12,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.util.Us
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRoleAuthorityExtend.util.UserAuthMobileRoleAuthorityExtendUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRole.util.UserAuthSystemRoleUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRoleAuthorityExtend.util.UserAuthSystemRoleAuthorityExtendUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.userType.repository.UserTypeDao;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
 import lombok.RequiredArgsConstructor;
@@ -77,10 +78,6 @@ public class UserAuthDaoImpl implements UserAuthDao {
 
                         case "firstName":
                             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-                            break;
-
-                        case "middleName":
-                            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
                             break;
 
                         case "lastName":
@@ -743,7 +740,6 @@ public class UserAuthDaoImpl implements UserAuthDao {
         sql.SELECT("uau.staff_id");
         sql.SELECT("uau.username");
         sql.SELECT("uau.first_name");
-        sql.SELECT("uau.middle_name");
         sql.SELECT("uau.last_name");
         sql.SELECT("uau.full_name");
         sql.SELECT("uau.gender");
@@ -780,7 +776,6 @@ public class UserAuthDaoImpl implements UserAuthDao {
             objMap.put("staffId", appUtil.hasColumn(rs, "staff_id"));
             objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("gender", appUtil.hasColumn(rs, "gender"));
@@ -854,7 +849,6 @@ public class UserAuthDaoImpl implements UserAuthDao {
             objMap.put("username", appUtil.hasColumn(rs,"username"));
             objMap.put("fullName", appUtil.hasColumn(rs,"full_name"));
             objMap.put("firstName", appUtil.hasColumn(rs,"first_name"));
-            objMap.put("middleName", appUtil.hasColumn(rs,"middle_name"));
             objMap.put("lastName", appUtil.hasColumn(rs,"last_name"));
             objMap.put("gender", appUtil.hasColumn(rs,"gender"));
             objMap.put("contactPhone", appUtil.hasColumn(rs,"contact_phone"));
@@ -918,7 +912,6 @@ public class UserAuthDaoImpl implements UserAuthDao {
                 objMap.put("username", appUtil.hasColumn(rs, "username"));
                 objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
                 objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-                objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
                 objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
                 objMap.put("gender", appUtil.hasColumn(rs, "gender"));
                 objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));

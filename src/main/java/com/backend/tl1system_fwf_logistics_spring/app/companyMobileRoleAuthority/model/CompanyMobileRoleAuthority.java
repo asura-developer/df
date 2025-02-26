@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.companyMobileRoleAuthorit
 import com.backend.tl1system_fwf_logistics_spring.app.companyMobileRoleSection.model.CompanyMobileRoleSection;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.model.CompanySystemAuthority;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.model.UserAuthMobileAuthorityFavorite;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

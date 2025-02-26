@@ -1,7 +1,6 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.salesman.repository;
 
-import com.backend.tl1system_fwf_logistics_spring.app.branch.util.BranchUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.company.util.CompanyUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.salesGroup.util.SalesGroupUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.salesTeam.util.SalesTeamUtil;
@@ -32,7 +31,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
     private final SalesGroupUtil salesGroupUtil;
     private final CompanyUtil companyUtil;
     private final SubCompanyUtil subCompanyUtil;
-    private final BranchUtil branchUtil;
     private final AuthorityUtil authorityUtil;
     private final JdbcTemplate jdbcTemplate;
     private final UserAuthUtil userAuthUtil;
@@ -50,7 +48,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             // DEFAULT RESPONSE
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
-            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
 
             Map<String, Object> createdByMap;
             Map<String, Object> updatedByMap;
@@ -59,24 +56,18 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
                 for (String field : listFields) {
                     switch (field) {
-                        case "firstName":
-                            objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-                            break;
 
-                        case "middleName":
-                            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
-                            break;
+                        case "userAuth":
+                            Map<String, Object> userAuthMap = new LinkedHashMap<>();
+                            userAuthMap.put("userAuthId", appUtil.hasColumn(rs, "user_auth_id"));
+                            userAuthMap.put("username", appUtil.hasColumn(rs, "username"));
+                            userAuthMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
+                            userAuthMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
+                            userAuthMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
+                            userAuthMap.put("gender", appUtil.hasColumn(rs, "gender"));
+                            userAuthMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
 
-                        case "lastName":
-                            objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
-                            break;
-
-                        case "gender":
-                            objMap.put("gender", appUtil.hasColumn(rs, "gender"));
-                            break;
-
-                        case "contactPhone":
-                            objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
+                            objMap.put("userAuth", userAuthMap);
                             break;
 
                         case "company":
@@ -98,24 +89,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
                             objMap.put("subCompany", (subCompanyMap.get("subCompanyId") != null && subCompanyMap.get("subCompanyCode") != null && subCompanyMap.get("subCompanyTitle") != null) ? subCompanyMap : subCompanyUtil.getSelectionBySubCompanyId(headers, (UUID) subCompanyMap.get("subCompanyId"), false));
                             break;
 
-                        case "branch":
-                            Map<String, Object> branchMap = new LinkedHashMap<>();
-                            branchMap.put("branchId", appUtil.hasColumn(rs, "brn_branch_id"));
-                            branchMap.put("branchCode", appUtil.hasColumn(rs, "brn_branch_code"));
-                            branchMap.put("branchTitle", appUtil.hasColumn(rs, "brn_branch_title_lang"));
-
-                            objMap.put("branch", (branchMap.get("branchId") != null && branchMap.get("branchCode") != null && branchMap.get("branchTitle") != null) ? branchMap : branchUtil.getSelectionByBranchId(headers, (UUID) branchMap.get("branchId"), false));
-                            break;
-
-                        case "operationBranch":
-                            Map<String, Object> operationBranchMap = new LinkedHashMap<>();
-                            operationBranchMap.put("branchId", appUtil.hasColumn(rs, "opsbrn_branch_id"));
-                            operationBranchMap.put("branchCode", appUtil.hasColumn(rs, "opsbrn_branch_code"));
-                            operationBranchMap.put("branchTitle", appUtil.hasColumn(rs, "opsbrn_branch_title_lang"));
-
-                            objMap.put("operationBranch", (operationBranchMap.get("branchId") != null && operationBranchMap.get("branchCode") != null && operationBranchMap.get("branchTitle") != null) ? operationBranchMap : branchUtil.getSelectionByBranchId(headers, (UUID) operationBranchMap.get("branchId"), false));
-                            break;
-
                         case "salesmanType":
                             Map<String, Object> salesmanTypeMap = new LinkedHashMap<>();
                             salesmanTypeMap.put("salesmanTypeId", appUtil.hasColumn(rs, "salesman_type_id"));
@@ -123,27 +96,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
                             salesmanTypeMap.put("salesmanTypeTitle", appUtil.hasColumn(rs, "salesman_type_title_lang"));
 
                             objMap.put("salesmanType", (salesmanTypeMap.get("salesmanTypeId") != null && salesmanTypeMap.get("salesmanTypeCode") != null && salesmanTypeMap.get("salesmanTypeTitle") != null) ? salesmanTypeMap : salesmanTypeUtil.getSelectionBySalesmanTypeId(headers, (UUID) salesmanTypeMap.get("salesmanTypeId"), false));
-                            break;
-
-                        case "salesTeam":
-
-                            Map<String, Object> salesGroupMap = new LinkedHashMap<>();
-                            salesGroupMap.put("salesGroupId", appUtil.hasColumn(rs, "sales_group_id"));
-                            salesGroupMap.put("salesGroupCode", appUtil.hasColumn(rs, "sales_group_code"));
-                            salesGroupMap.put("salesGroupTitle", appUtil.hasColumn(rs, "sales_group_title_lang"));
-
-                            Map<String, Object> salesTeamMap = new LinkedHashMap<>();
-                            salesTeamMap.put("salesTeamId", appUtil.hasColumn(rs, "sales_team_id"));
-                            salesTeamMap.put("salesTeamCode", appUtil.hasColumn(rs, "sales_team_code"));
-                            salesTeamMap.put("salesTeamTitle", appUtil.hasColumn(rs, "sales_team_title_lang"));
-                            salesTeamMap.put("salesGroup", (salesGroupMap.get("salesGroupId") != null && salesGroupMap.get("salesGroupCode") != null && salesGroupMap.get("salesGroupTitle") != null) ? salesGroupMap : salesGroupUtil.getSelectionBySalesGroupId(headers, (UUID) salesGroupMap.get("salesGroupId"), false));
-
-                            objMap.put("salesTeams", getSalesTeamsBySalesmanId(headers, (UUID) appUtil.hasColumn(rs, "salesman_id")));
-
-                            break;
-
-                        case "operationActiveStatus":
-                            objMap.put("operationActiveStatus", appUtil.hasColumn(rs, "operation_active_status"));
                             break;
 
                         case "activeStatus":
@@ -216,17 +168,15 @@ public class SalesmanDaoImpl implements SalesmanDao {
         List<String> aliasTables = new ArrayList<>(sqlUtil.aliasTableGenerate(fields));
 
         String search = (String) filter.get("search");
-
+        
         List<UUID> companyIds = (List<UUID>) filter.get("companyIds");
         List<UUID> subCompanyIds = (List<UUID>) filter.get("subCompanyIds");
-        List<UUID> branchIds = (List<UUID>) filter.get("branchIds");
-        List<UUID> operationBranchIds = (List<UUID>) filter.get("operationBranchIds");
         List<UUID> salesTeamIds = (List<UUID>) filter.get("salesTeamIds");
         List<UUID> salesmanTypeIds = (List<UUID>) filter.get("salesmanTypeIds");
         List<String> accountNumbers = (List<String>) filter.get("accountNumbers");
+        List<UUID> userAuthIds = (List<UUID>) filter.get("userAuthIds");
 
         Integer inAuthStatus = (Integer) filter.get("inAuthStatus");
-        Integer operationActiveStatus = (Integer) filter.get("operationActiveStatus");
         Integer activeStatus = (Integer) filter.get("activeStatus");
         Integer enableStatus = (Integer) filter.get("enableStatus");
         List<UUID> excludeSalesmanIds = (List<UUID>) filter.get("excludeSalesmanIds");
@@ -235,6 +185,11 @@ public class SalesmanDaoImpl implements SalesmanDao {
         SQL sql = new SQL();
 
         sql.FROM("salesman as slm");
+
+        if (aliasTables.contains("uau")){
+
+            sql.JOIN("user_auth as uau on uau.user_auth_id = slm.user_auth_id");
+        }
 
         if (aliasTables.contains("slmcrb")){
 
@@ -265,32 +220,10 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
         }
 
-        if (aliasTables.contains("brn")) {
-
-            sql.LEFT_OUTER_JOIN("branch as brn on brn.branch_id = slm.branch_id");
-            sql.LEFT_OUTER_JOIN("branch_title as brnt on brnt.branch_id = brn.branch_id and brnt.lang = '"+ headers.getLanguage() +"' and brnt.enable_status = 1 and brnt.deleted_status = 0");
-        }
-
-        if (aliasTables.contains("opsbrn")) {
-
-            sql.LEFT_OUTER_JOIN("branch as opsbrn on opsbrn.branch_id = slm.operation_branch_id");
-            sql.LEFT_OUTER_JOIN("branch_title as opsbrnt on opsbrnt.branch_id = opsbrn.branch_id and opsbrnt.lang = '"+ headers.getLanguage() +"' and opsbrnt.enable_status = 1 and opsbrnt.deleted_status = 0");
-        }
-
         if (aliasTables.contains("slmt")) {
 
             sql.JOIN("salesman_type as slmt on slmt.salesman_type_id = slm.salesman_type_id");
             sql.LEFT_OUTER_JOIN("salesman_type_title as slmtt on slmtt.salesman_type_id = slmt.salesman_type_id and slmtt.lang = '"+ headers.getLanguage() +"' and slmtt.enable_status = 1 and slmtt.deleted_status = 0");
-        }
-
-        if (aliasTables.contains("slt")){
-
-            sql.LEFT_OUTER_JOIN("sales_team as slt on slt.sales_team_id = slm.sales_team_id");
-            sql.LEFT_OUTER_JOIN("sales_team_title as sltt on sltt.sales_team_id = slt.sales_team_id and sltt.lang = '"+ headers.getLanguage() +"' and sltt.enable_status = 1 and sltt.deleted_status = 0");
-
-            sql.LEFT_OUTER_JOIN("sales_group as slg on slg.sales_group_id = slt.sales_group_id");
-            sql.LEFT_OUTER_JOIN("sales_group_title as slgt on slgt.sales_group_id = slg.sales_group_id and slgt.lang = '"+ headers.getLanguage() +"' and slgt.enable_status = 1 and slgt.deleted_status = 0");
-
         }
 
         // WHERE
@@ -305,24 +238,18 @@ public class SalesmanDaoImpl implements SalesmanDao {
             sql.WHERE("slm.user_auth_id = " + appUtil.uuidToStringWithQuote(headers.getOperatedBy().getUserAuthId()));
         }
 
+        if (userAuthIds != null && !userAuthIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, userAuthIds, 1);
+            sql.AND();
+            sql.WHERE("slm.user_auth_id" + strCondition);
+        }
+
         if (subCompanyIds != null && !subCompanyIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, subCompanyIds,1);
             sql.AND();
             sql.WHERE("slm.sub_company_id" + strCondition);
-        }
-        if (branchIds != null && !branchIds.isEmpty()) {
-
-            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, branchIds, 1);
-            sql.AND();
-            sql.WHERE("slm.branch_id" + strCondition);
-        }
-
-        if (operationBranchIds != null && !operationBranchIds.isEmpty()) {
-
-            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, operationBranchIds, 1);
-            sql.AND();
-            sql.WHERE("slm.operation_branch_id" + strCondition);
         }
         if (salesTeamIds != null && !salesTeamIds.isEmpty()) {
 
@@ -341,18 +268,6 @@ public class SalesmanDaoImpl implements SalesmanDao {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, accountNumbers);
             sql.AND();
             sql.WHERE("lower(slm.account_number)" + strCondition);
-        }
-
-        if (operationActiveStatus != null) {
-            sql.AND();
-            sql.WHERE("(" +
-                    "case " +
-                    "   when (slm.operation_active_at <= now() and (slm.operation_expire_at > now( ) or slm.operation_expire_at is null)) " +
-                    "       then 1 " +
-                    "   else 0 " +
-                    "end" +
-                    ") = " + operationActiveStatus
-            );
         }
 
         if ((excludeSalesmanIds != null) && !excludeSalesmanIds.isEmpty()) {
@@ -386,9 +301,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
             sql.AND();
             sql.WHERE("(" +
                     "lower(slm.account_number)" + strCondition +
-                    "or lower(slm.full_name)" + strCondition +
-                    "or lower(slm.first_name)" + strCondition +
-                    "or lower(slm.last_name)" + strCondition +
+                    (aliasTables.contains("uau") ? "or lower(uau.full_name)" + strCondition + "or lower(uau.first_name)" + strCondition + "or lower(uau.last_name)" + strCondition  : "") +
                     ")"
             );
         }
@@ -440,9 +353,9 @@ public class SalesmanDaoImpl implements SalesmanDao {
 
         //SAMPLE LEFT_OUTER_JOIN CREATED INTO
 
-        //    sql.LEFT_OUTER_JOIN("user_auth as cslm on brn.created_by = cslm.user_auth_id");
-        //    queryFields.add("(cslm.username) as branch_created_by");
-        //    queryFields.add("(cslm.full_name) as branch_created_by_full_name");
+    //    sql.LEFT_OUTER_JOIN("user_auth as cslm on brn.created_by = cslm.user_auth_id");
+    //    queryFields.add("(cslm.username) as branch_created_by");
+    //    queryFields.add("(cslm.full_name) as branch_created_by_full_name");
 
         // SELECT
         sql.SELECT(String.join(",", queryFields));
@@ -451,7 +364,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql = sqlUtil.groupBy(sql);
 
         // SORTING (SAMPLE)
-        //    sql = sqlUtil.orderBy(sql, sorting, "brn.branch_id");
+    //    sql = sqlUtil.orderBy(sql, sorting, "brn.branch_id");
 
         return sql;
     }
@@ -471,7 +384,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql = !isCount ? sqlUtil.groupBy(sql) : sql;
 
         // SORTING (SAMPLE)
-        //    sql = !isCount ? sqlUtil.orderBy(sql, sorting, "brn.branch_id") : sql;
+    //    sql = !isCount ? sqlUtil.orderBy(sql, sorting, "brn.branch_id") : sql;
 
 
         return sql;
@@ -554,29 +467,22 @@ public class SalesmanDaoImpl implements SalesmanDao {
         SQL sql = new SQL();
 
         sql.FROM("salesman as slm");
-        sql.LEFT_OUTER_JOIN("sales_team as slt on slt.sales_team_id = slm.sales_team_id and slt.enable_status = 1 and slt.deleted_status = 0");
+        sql.JOIN("user_auth as uau on uau.user_auth_id = slm.user_auth_id");
         sql.WHERE("slm.salesman_id = " + appUtil.uuidToStringWithQuote(salesmanId));
 
         sql.WHERE("slm.deleted_status = 0");
 
         sql.SELECT("slm.salesman_id");
         sql.SELECT("slm.account_number");
-        sql.SELECT("slm.first_name");
-        sql.SELECT("slm.middle_name");
-        sql.SELECT("slm.last_name");
-        sql.SELECT("slm.full_name");
-        sql.SELECT("slm.gender");
-        sql.SELECT("slm.contact_phone");
-        sql.SELECT("slm.operation_active_at");
-        sql.SELECT("slm.operation_expire_at");
+        sql.SELECT("uau.first_name");
+        sql.SELECT("uau.last_name");
+        sql.SELECT("uau.full_name");
+        sql.SELECT("uau.gender");
+        sql.SELECT("uau.contact_phone");
         sql.SELECT("slm.active_at");
         sql.SELECT("slm.expire_at");
         sql.SELECT("slm.enable_status");
         sql.SELECT("slm.sub_company_id");
-        sql.SELECT("slm.branch_id");
-        sql.SELECT("slm.operation_branch_id");
-        sql.SELECT("slt.sales_group_id");
-        sql.SELECT("slm.sales_team_id");
         sql.SELECT("slm.salesman_type_id");
         sql.SELECT("slm.user_auth_id");
         sql.SELECT("slm.created_by");
@@ -591,21 +497,17 @@ public class SalesmanDaoImpl implements SalesmanDao {
             objMap.put("salesmanId", appUtil.hasColumn(rs, "salesman_id"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
-            objMap.put("middleName", appUtil.hasColumn(rs, "middle_name"));
             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("gender", appUtil.hasColumn(rs, "gender"));
             objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
-            objMap.put("operationActiveAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "operation_active_at")));
-            objMap.put("operationExpireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "operation_expire_at")));
             objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
             objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
             objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
 
             objMap.put("subCompany", subCompanyUtil.getSelectionBySubCompanyId(headers, (UUID) appUtil.hasColumn(rs, "sub_company_id"), false));
-            objMap.put("branch", branchUtil.getSelectionByBranchId(headers, (UUID) appUtil.hasColumn(rs, "branch_id"), false));
-            objMap.put("operationBranch", branchUtil.getSelectionByBranchId(headers, (UUID) appUtil.hasColumn(rs, "operation_branch_id"), false));
             objMap.put("salesmanType", salesmanTypeUtil.getSelectionBySalesmanTypeId(headers, (UUID) appUtil.hasColumn(rs, "salesman_type_id"), false));
+
             objMap.put("userAuth", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs, "user_auth_id"), false));
 
             if (authorityUtil.verify(headers, List.of("LSTSLT"), 0)) {

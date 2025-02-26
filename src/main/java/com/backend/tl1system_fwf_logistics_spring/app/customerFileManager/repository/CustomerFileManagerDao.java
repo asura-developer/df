@@ -1,5 +1,5 @@
 
-package com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatement.repository;
+package com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 
@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public interface ShipmentInvoiceStatementDao {
+public interface CustomerFileManagerDao {
 
     Integer countListing(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
@@ -15,7 +15,7 @@ public interface ShipmentInvoiceStatementDao {
 
     List<Map<String, Object>> export(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
-    Map<String, Object> getDetailByShipmentInvoiceStatementId(Headers headers,UUID shipmentInvoiceStatementId);
+    Map<String, Object> getDetailByCustomerFileManagerId(Headers headers,UUID customerFileManagerId);
 
 }
 

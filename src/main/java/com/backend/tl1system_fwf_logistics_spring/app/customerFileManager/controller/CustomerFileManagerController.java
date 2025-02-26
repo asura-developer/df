@@ -1,11 +1,15 @@
-package com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatementType.controller;
+package com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.controller;
 
-import com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatementType.model.*;
-import com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatementType.service.ShipmentInvoiceStatementTypeService;
-import com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatementType.util.ShipmentInvoiceStatementTypeUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
+import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressDeleteDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.*;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.service.CustomerFileManagerService;
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.util.CustomerFileManagerUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -36,15 +40,14 @@ import java.util.*;
 @RequiredArgsConstructor
 @RequestMapping("/api/rest")
 @Slf4j
-public class ShipmentInvoiceStatementTypeController {
+public class CustomerFileManagerController {
 
-    private final AppUtil appUtil;
     private final HeaderUtil headerUtil;
     private final MsgLocaleUtil msgLocaleUtil;
     private final AuthorityUtil authorityUtil;
-    private final ShipmentInvoiceStatementTypeService shipmentInvoiceStatementTypeService;
-    private final ShipmentInvoiceStatementTypeUtil shipmentInvoiceStatementTypeUtil;
-    private final ShipmentInvoiceStatementTypeMapStruct shipmentInvoiceStatementTypeMapStruct;
+    private final CustomerFileManagerService customerFileManagerService;
+    private final CustomerFileManagerUtil customerFileManagerUtil;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -54,10 +57,10 @@ public class ShipmentInvoiceStatementTypeController {
     @Value("${file.path.localDirectory}")
     String directoryPath;
 
-    @PostMapping("/v1/shipment-invoice-statement-type/selection/list")
+    @PostMapping("/v1/customer-file-manager/selection/list")
     public PayloadApi<?> getSelectionList(@RequestParam(required = false) Integer pageNum,
                                               @RequestParam(required = false) Integer pageSize,
-                                              @RequestBody ShipmentInvoiceStatementTypeFilterDto filterDto,
+                                              @RequestBody CustomerFileManagerFilterDto filterDto,
                                               HttpServletRequest request) {
 
         // HEADER
@@ -73,7 +76,7 @@ public class ShipmentInvoiceStatementTypeController {
 
         // LOGICAL VALIDATION
 
-        ShipmentInvoiceStatementTypeFilterDto defaultFilter = ShipmentInvoiceStatementTypeFilterDto
+        CustomerFileManagerFilterDto defaultFilter = CustomerFileManagerFilterDto
                .builder()
                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
                .activeStatus(1)
@@ -82,27 +85,27 @@ public class ShipmentInvoiceStatementTypeController {
                .build();
 
         // DATA GENERATE
-        Map<String, Object> filter = shipmentInvoiceStatementTypeUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
-        List<String> fields = shipmentInvoiceStatementTypeUtil.generateListingFields(headers, requestFields, defaultFilter.sorting(), 0);
-        List<Map<String, String>> sorting = shipmentInvoiceStatementTypeUtil.generateListingSorting(defaultFilter.sorting());
+        Map<String, Object> filter = customerFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
+        List<String> fields = customerFileManagerUtil.generateListingFields(headers, requestFields, defaultFilter.sorting(), 0);
+        List<Map<String, String>> sorting = customerFileManagerUtil.generateListingSorting(defaultFilter.sorting());
 
         // DATA EXECUTE
-        Map<String, Object> shipmentInvoiceStatementType = shipmentInvoiceStatementTypeService.getList(headers, filter, fields, sorting);
+        Map<String, Object> customerFileManager = customerFileManagerService.getList(headers, filter, fields, sorting);
 
         return PayloadApi.builder()
                 .success(true)
                 .code(200)
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
-                .payload(shipmentInvoiceStatementType)
+                .payload(customerFileManager)
                 .build();
 
     }
 
-    @PostMapping("/v1/shipment-invoice-statement-type/list")
+    @PostMapping("/v1/customer-file-manager/list")
     public PayloadApi<?> getList(@RequestParam(required = false) Integer pageNum,
                                        @RequestParam(required = false) Integer pageSize,
-                                       @RequestBody ShipmentInvoiceStatementTypeFilterDto filterDto,
+                                       @RequestBody @Valid CustomerFileManagerFilterDto filterDto,
                                        HttpServletRequest request) {
 
         // HEADER
@@ -113,17 +116,17 @@ public class ShipmentInvoiceStatementTypeController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTCDC"), 1);
 
         // LOGICAL VALIDATION
 
         // DATA GENERATE
-        Map<String, Object> filter = shipmentInvoiceStatementTypeUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
-        List<String> fields = shipmentInvoiceStatementTypeUtil.generateListingFields(headers, requestFields, sorts, 0);
-        List<Map<String, String>> sorting = shipmentInvoiceStatementTypeUtil.generateListingSorting(sorts);
+        Map<String, Object> filter = customerFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
+        List<String> fields = customerFileManagerUtil.generateListingFields(headers, requestFields, sorts, 0);
+        List<Map<String, String>> sorting = customerFileManagerUtil.generateListingSorting(sorts);
 
         // DATA EXECUTE
-        Map<String, Object> shipmentInvoiceStatementType = shipmentInvoiceStatementTypeService.getList(headers, filter, fields, sorting);
+        Map<String, Object> customerFileManager = customerFileManagerService.getList(headers, filter, fields, sorting);
 
         // RESPONSE
         return PayloadApi.builder()
@@ -131,13 +134,13 @@ public class ShipmentInvoiceStatementTypeController {
                 .code(200)
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
-                .payload(shipmentInvoiceStatementType)
+                .payload(customerFileManager)
                 .build();
 
     }
 
-    @PostMapping("/v1/shipment-invoice-statement-type/detail")
-    public PayloadApi<?> getDetail(@RequestBody ShipmentInvoiceStatementTypeDetailDto shipmentInvoiceStatementTypeDetailDto,
+    @PostMapping("/v1/customer-file-manager/detail")
+    public PayloadApi<?> getDetail(@RequestBody CustomerFileManagerDetailDto customerFileManagerDetailDto,
                                 HttpServletRequest request) {
 
         Headers headers = headerUtil.initHeader(request);
@@ -148,42 +151,74 @@ public class ShipmentInvoiceStatementTypeController {
         // LOGICAL VALIDATION
 
         // DATA EXECUTE
-        Map<String, Object> shipmentInvoiceStatementType = shipmentInvoiceStatementTypeService.getDetailByShipmentInvoiceStatementTypeId(headers, shipmentInvoiceStatementTypeDetailDto.shipmentInvoiceStatementTypeId());
+        Map<String, Object> customerFileManager = customerFileManagerService.getDetailByCustomerFileManagerId(headers, customerFileManagerDetailDto.customerFileManagerId());
 
         return PayloadApi.builder()
                 .success(true)
                 .code(200)
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
-                .payload(shipmentInvoiceStatementType)
+                .payload(customerFileManager)
                 .build();
 
     }
 
-    @PostMapping("/v1/shipment-invoice-statement-type/create")
-    public PayloadApi<?> create(@RequestBody @Valid ShipmentInvoiceStatementTypeCreateDto createDto,
+    @PostMapping("/v1/customer-file-manager/create")
+    public PayloadApi<?> create(@RequestBody @Valid CustomerFileManagerCreateDto createDto,
                                 HttpServletRequest request) {
 
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("CRTCDC", "SAVCDC"), 1);
 
         // LOGICAL VALIDATION
-        shipmentInvoiceStatementTypeUtil.createValidation(headers, createDto);
+        customerFileManagerUtil.createValidation(headers, createDto);
 
         // DATA MAPPING
-        ShipmentInvoiceStatementType shipmentInvoiceStatementType = shipmentInvoiceStatementTypeUtil.shipmentInvoiceStatementTypeCreateDtoToShipmentInvoiceStatementType(createDto);
+        Customer customer = customerFileManagerUtil.customerFileManagerCreateDtoToCustomerFileManager(createDto);
 
         // DATA GENERATE
-        ShipmentInvoiceStatementType shipmentInvoiceStatementTypeData = shipmentInvoiceStatementTypeUtil.data(headers, shipmentInvoiceStatementType, 0);
+        List<CustomerFileManager> customerFileManagerData = customerFileManagerUtil.createMultiData(headers, customer);
 
         // DATA EXECUTE
-        UUID shipmentInvoiceStatementTypeId = shipmentInvoiceStatementTypeService.save(headers, shipmentInvoiceStatementTypeData);
+        customerFileManagerService.saveAll(headers, customerFileManagerData);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-file-manager/update")
+    public PayloadApi<?> update(@RequestBody @Valid CustomerFileManagerUpdateDto updateDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+         authorityUtil.verify(headers, List.of("UPDCDC", "SAVCDC"), 1);
+
+        // LOGICAL VALIDATION
+        customerFileManagerUtil.updateValidation(headers, updateDto);
+
+        // DATA MAPPING
+        CustomerFileManager customerFileManager = customerFileManagerUtil.customerFileManagerUpdateDtoToCustomerFileManager(updateDto);
+
+        // DATA GENERATE
+        CustomerFileManager customerFileManagerData = customerFileManagerUtil.data(headers, customerFileManager, 1);
+
+        // DATA EXECUTE
+        UUID customerFileManagerId = customerFileManagerService.save(headers, customerFileManagerData);
 
         Map<String, UUID> data = new LinkedHashMap<>();
-        data.put("shipmentInvoiceStatementTypeId", shipmentInvoiceStatementTypeId);
+        data.put("customerFileManagerId", customerFileManagerId);
 
         return PayloadApi.builder()
                 .success(true)
@@ -195,30 +230,45 @@ public class ShipmentInvoiceStatementTypeController {
 
     }
 
-    @PostMapping("/v1/shipment-invoice-statement-type/update")
-    public PayloadApi<?> update(@RequestBody @Valid ShipmentInvoiceStatementTypeUpdateDto updateDto,
+    @PostMapping("/v1/customer-file-manager/delete")
+    public PayloadApi<?> delete(@RequestBody @Valid CustomerFileManagerDeleteDto deleteDto,
                                 HttpServletRequest request) {
 
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("DELCDC"), 1);
 
         // LOGICAL VALIDATION
-        shipmentInvoiceStatementTypeUtil.updateValidation(headers, updateDto);
+        customerFileManagerUtil.deleteValidation(headers, deleteDto);
 
         // DATA MAPPING
-        ShipmentInvoiceStatementType shipmentInvoiceStatementType = shipmentInvoiceStatementTypeUtil.shipmentInvoiceStatementTypeUpdateDtoToShipmentInvoiceStatementType(updateDto);
 
         // DATA GENERATE
-        ShipmentInvoiceStatementType shipmentInvoiceStatementTypeData = shipmentInvoiceStatementTypeUtil.data(headers, shipmentInvoiceStatementType, 1);
+        List<UUID> customerFileManagerIds = deleteDto.customerFileManagerIds();
 
         // DATA EXECUTE
-        UUID shipmentInvoiceStatementTypeId = shipmentInvoiceStatementTypeService.save(headers, shipmentInvoiceStatementTypeData);
+        customerFileManagerService.delete(headers, customerFileManagerIds);
 
-        Map<String, UUID> data = new LinkedHashMap<>();
-        data.put("shipmentInvoiceStatementTypeId", shipmentInvoiceStatementTypeId);
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-file-manager/customer-file-manager-file-title/list")
+    public PayloadApi<?> getCustomerFileManagerFileTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                                     HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "customer_file_manager_file_title", "customer_file_manager_id", filterDto.parentId(), "file_title");
 
         return PayloadApi.builder()
                 .success(true)
@@ -230,8 +280,26 @@ public class ShipmentInvoiceStatementTypeController {
 
     }
 
-    @PostMapping("/v1/shipment-invoice-statement-type/report-excel/list")
-    public void getReportList(@RequestBody ShipmentInvoiceStatementTypeFilterDto filterDto,
+    @PostMapping("/v1/customer-file-manager/customer-file-manager-file-title/save")
+    public PayloadApi<?> saveCustomerFileManagerFileTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                                  HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "customer_file_manager_file_title", "customer_file_manager_id", "file_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+    @PostMapping("/v1/customer-file-manager/report-excel/list")
+    public void getReportList(@RequestBody CustomerFileManagerFilterDto filterDto,
                                     HttpServletRequest request,
                                     HttpServletResponse response) throws IOException, MessagingException {
 
@@ -252,15 +320,15 @@ public class ShipmentInvoiceStatementTypeController {
 
 
         // DATA GENERATE
-        Map<String, Object> filter = shipmentInvoiceStatementTypeUtil.generateListingFilter(headers, null, null, true, filterDto);
-        List<String> fields = shipmentInvoiceStatementTypeUtil.generateListingFields(headers, headers.getRequestFields(), filterDto.sorting(), 0);
-        List<Map<String, String>> sorting = shipmentInvoiceStatementTypeUtil.generateListingSorting(filterDto.sorting());
+        Map<String, Object> filter = customerFileManagerUtil.generateListingFilter(headers, null, null, true, filterDto);
+        List<String> fields = customerFileManagerUtil.generateListingFields(headers, headers.getRequestFields(), filterDto.sorting(), 0);
+        List<Map<String, String>> sorting = customerFileManagerUtil.generateListingSorting(filterDto.sorting());
 
         // DATA EXECUTE
         List<ColumnUtil> columnData = new ArrayList<>();
 
 
-        Map<String, Object> exportData = shipmentInvoiceStatementTypeService.getListExport(headers, filter, fields, sorting, columnData);
+        Map<String, Object> exportData = customerFileManagerService.getListExport(headers, filter, fields, sorting, columnData);
 
         List<SheetWorkBookUtil> workBookList = new ArrayList<>();
 
@@ -306,8 +374,8 @@ public class ShipmentInvoiceStatementTypeController {
 
 
     // EXPORT DPF
-    @PostMapping("/v1/shipment-invoice-statement-type/report-pdf/list")
-    public ResponseEntity<?> generatePDF(@RequestBody ShipmentInvoiceStatementTypeFilterDto filterDto,
+    @PostMapping("/v1/customer-file-manager/report-pdf/list")
+    public ResponseEntity<?> generatePDF(@RequestBody CustomerFileManagerFilterDto filterDto,
                                                HttpServletRequest request) throws IOException, MessagingException {
 
         // HEADER
@@ -323,9 +391,9 @@ public class ShipmentInvoiceStatementTypeController {
         fileName = Strings.isNotBlank(fileName) ? (fileName + "_" + timeStamp) : timeStamp;
 
         // DATA GENERATE
-        Map<String, Object> filter = shipmentInvoiceStatementTypeUtil.generateListingFilter(headers, null, null, true, filterDto);
-        List<String> fields = shipmentInvoiceStatementTypeUtil.generateListingFields(headers, headers.getRequestFields(), filterDto.sorting(), 0);
-        List<Map<String, String>> sorting = shipmentInvoiceStatementTypeUtil.generateListingSorting(filterDto.sorting());
+        Map<String, Object> filter = customerFileManagerUtil.generateListingFilter(headers, null, null, true, filterDto);
+        List<String> fields = customerFileManagerUtil.generateListingFields(headers, headers.getRequestFields(), filterDto.sorting(), 0);
+        List<Map<String, String>> sorting = customerFileManagerUtil.generateListingSorting(filterDto.sorting());
 
         // DATA EXECUTE
         List<ColumnUtil> columnData = new ArrayList<>();
@@ -333,24 +401,24 @@ public class ShipmentInvoiceStatementTypeController {
         List<Map<String, Object>> rowData = new ArrayList<>();
 
 
-        Map<String, Object> exportData = shipmentInvoiceStatementTypeService.getListExport(headers, filter, fields, sorting, columnData);
+        Map<String, Object> exportData = customerFileManagerService.getListExport(headers, filter, fields, sorting, columnData);
 
         // Adding the rowData list to the exportData map
         exportData.put("rowData", rowData);
         exportData.put("columnData", columnData);
 
-        SheetWorkBookUtil shipmentInvoiceStatementTypeListWorkBook = new SheetWorkBookUtil(null,null,null,null);
+        SheetWorkBookUtil customerFileManagerListWorkBook = new SheetWorkBookUtil(null,null,null,null);
 
         List<SheetWorkBookUtil> workBookList = new ArrayList<>();
-        workBookList.add(shipmentInvoiceStatementTypeListWorkBook);
+        workBookList.add(customerFileManagerListWorkBook);
 
-//        ByteArrayOutputStream outputStream = PDFGeneratorUtil.generatePDF(shipmentInvoiceStatementTypeListWorkBook);
+//        ByteArrayOutputStream outputStream = PDFGeneratorUtil.generatePDF(customerFileManagerListWorkBook);
 //        byte[] bytes = outputStream.toByteArray();
 
         // Generate PDF bytes
         String ownerpass = "";
         String userpass = "";
-        byte[] pdfBytes = PDFGeneratorUtil.generatePDF(shipmentInvoiceStatementTypeListWorkBook, ownerpass, userpass);
+        byte[] pdfBytes = PDFGeneratorUtil.generatePDF(customerFileManagerListWorkBook, ownerpass, userpass);
 
 
         String pathToAttachment = directoryPath + fileName + ".pdf";

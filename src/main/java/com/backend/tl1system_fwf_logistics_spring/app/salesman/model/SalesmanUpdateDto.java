@@ -12,28 +12,10 @@ public record SalesmanUpdateDto(
         @NotNull
         UUID salesmanId,
         @NotNull
-        UUID branchId,
-        @NotNull
-        UUID operationBranchId,
-        @NotNull
         UUID salesmanTypeId,
-        UUID userAuthId,
-        String firstName,
-        String middleName,
-        @NotBlank
-        String lastName,
-        @NotBlank
-        String fullName,
-        @NotBlank
-        String gender,
-        @NotBlank
-        String contactPhone,
-        Integer enableStatus,
         @NotNull
-        @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
-        LocalDateTime operationActiveAt,
-        @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
-        LocalDateTime operationExpireAt,
+        UUID userAuthId,
+        Integer enableStatus,
         @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,

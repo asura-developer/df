@@ -20,6 +20,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -335,15 +336,58 @@ public class FileUtil {
         }
     }
 
+    private String getOriginalFilename(MultipartFile file, boolean withExtension) {
+
+        String originalFilename = file.getOriginalFilename();
+
+        if (!withExtension) {
+
+            if (originalFilename == null || originalFilename.isEmpty()) {
+                return "";
+            }
+
+            int lastDotIndex = originalFilename.lastIndexOf(".");
+
+            // If there's no dot or it's the first character (hidden files), return the whole filename
+            if (lastDotIndex == -1 || lastDotIndex == 0) {
+                return originalFilename;
+            }
+
+            originalFilename = originalFilename.substring(0, lastDotIndex);
+        }
+
+        return originalFilename;
+    }
+
     public String getExtension(String name) {
 
         int dotLastIndex = name.lastIndexOf(".");
         return name.substring(dotLastIndex + 1);
 
     }
-    public String getFileType(String name) {
-        String[] mimeTypes = name.split("/");
-        return mimeTypes[0];
+//    public String getFileType(String name) {
+//
+//        if (Strings.isNotBlank(name)) {
+//            String[] mimeTypes = name.split("/");
+//            return mimeTypes[0];
+//        }
+//        return null;
+//    }
+    public String getFileType(MultipartFile file) {
+
+        Tika tika = new Tika();
+        String fileType;
+        try {
+            fileType = tika.detect(file.getInputStream());
+            if (Strings.isNotBlank(fileType)) {
+                String[] mimeTypes = fileType.split("/");
+                fileType = mimeTypes[0];
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            return "application/octet-stream"; // Default fallback
+        }
+        return fileType;
     }
 
     public void exportToExcel(String fileName,
@@ -550,7 +594,7 @@ public class FileUtil {
 
         initOSS(ossConfig);
 
-        String fileTitle = file.getOriginalFilename();
+        String fileTitle = getOriginalFilename(file, false);
 
         String extension = getExtension(Objects.requireNonNull(file.getOriginalFilename()));
         String fileType = null;
@@ -576,7 +620,8 @@ public class FileUtil {
 
             Path path = Paths.get(fileName);
             String mimeType = Files.probeContentType(path);
-            fileType = getFileType(mimeType);
+            fileType = getFileType(file);
+            System.out.println("fileType " + fileType);
 
             var objectFileName = fileDir + fileName;
 
@@ -644,7 +689,7 @@ public class FileUtil {
 
         FileManager fileManager = null;
 
-        String fileTitle = file.getOriginalFilename();
+        String fileTitle = getOriginalFilename(file, false);
 
         String extension = getExtension(Objects.requireNonNull(file.getOriginalFilename()));
         String fileType = null;
@@ -672,7 +717,7 @@ public class FileUtil {
         try {
 
             String mimeType = Files.probeContentType(filePath);
-            fileType = getFileType(mimeType);
+            fileType = getFileType(file);
 
             Files.copy(file.getInputStream(), filePath);
 

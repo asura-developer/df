@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.site.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
 import com.backend.tl1system_fwf_logistics_spring.app.site.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.site.repository.SiteRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -8,6 +9,7 @@ import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,6 +18,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Component
@@ -468,7 +472,7 @@ public class SiteUtil {
         data.setSiteTitle(site.getSiteTitle().strAccept(100));
         data.setPostalCode(site.getPostalCode().strAccept(50));
         data.setContactPerson(site.getContactPerson().strAccept(100));
-        data.setContactPhone(site.getContactPhone().strAccept(100));
+        data.setContactPhone(Strings.isNotBlank(site.getContactPhone()) ? site.getContactPhone().replace(" ", "").strAccept(100) : null);
 
         data.setSiteAddress(site.getSiteAddress().strAccept(250));
         data.setCountry(site.getCountry());

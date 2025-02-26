@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.userAuth.Service;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.repository.UserAuthDao;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.repository.UserAuthRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.model.UserAuthMobileAuthorityFavorite;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.service.UserAuthMobileAuthorityFavoriteService;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.model.UserAuthMobileRole;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.service.UserAuthMobileRoleService;
@@ -12,10 +13,19 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRole.model.U
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRole.service.UserAuthSystemRoleService;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRoleAuthorityExtend.model.UserAuthSystemRoleAuthorityExtend;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthSystemRoleAuthorityExtend.service.UserAuthSystemRoleAuthorityExtendService;
+import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.JsonUtil;
 import lombok.RequiredArgsConstructor;
+import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +101,7 @@ public class UserAuthServiceImpl implements UserAuthService{
         return Paginate.starPage(pageNum, pageSize, (total > 0 ? total : favorites.size()), favorites);
 
     }
+
     @Override
     public Map<String, Object> mobileRoleList(Headers headers, Map<String, Object> filter) {
 

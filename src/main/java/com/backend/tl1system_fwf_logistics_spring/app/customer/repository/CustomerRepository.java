@@ -16,6 +16,14 @@ public interface CustomerRepository extends CrudRepository<Customer, UUID> {
             nativeQuery = true
     )
     Customer findByCustomerId(UUID customerId);
+    @Query(
+            value = "select * from customer " +
+                    "where customer_id = :customerId " +
+                    "and enable_status = 1 " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+    )
+    Customer findByCustomerIdActive(UUID customerId);
 
     @Query(
             value = "select * from customer " +

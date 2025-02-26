@@ -135,10 +135,9 @@ public class AuthServiceImpl implements AuthService {
         BearerTokenAuthenticationToken token = new BearerTokenAuthenticationToken(changePasswordDto.refreshToken());
 
         Authentication auth = jwtAuthenticationProvider.authenticate(token);
-
         Jwt jwt = (Jwt) auth.getCredentials();
 
-        return authTokenBuilder(headers, auth, jwt.getClaimAsString("scope"), null, null);
+        return authTokenBuilder(headers, auth, jwt.getClaimAsString("scope"), changePasswordDto.latitude(), changePasswordDto.longitude());
     }
 
     @Transactional
@@ -300,15 +299,74 @@ public class AuthServiceImpl implements AuthService {
         else if (auth instanceof JwtAuthenticationToken) {
 
             UserAuthLogin userAuthLogin = userAuthLoginRepository.findByAuthToken(appUtil.generateHmacSHA256Hex(headers.getAccessToken()));
+
+            UserAuthDevice userAuthDevice = null;
+
+            if (userAuthLogin == null){
+
+                userAuthDevice = new UserAuthDevice();
+                userAuthDevice.setUserAuth(userAuth);
+                userAuthDevice.setDevice(device);
+                userAuthDevice.setActiveAt(headers.getOperatedAt());
+                userAuthDevice.setOperationStatus(1);
+                userAuthDevice.setVisibleStatus(1);
+                userAuthDevice.setEnableStatus(1);
+                userAuthDevice.setDeletedStatus(0);
+                userAuthDeviceRepository.save(userAuthDevice);
+
+                userAuthLogin = new UserAuthLogin();
+
+                userAuthLogin.setUserAuthDevice(userAuthDevice);
+                userAuthLogin.setActiveAt(headers.getOperatedAt());
+                userAuthLogin.setOperationStatus(1);
+                userAuthLogin.setVisibleStatus(1);
+                userAuthLogin.setEnableStatus(1);
+                userAuthLogin.setDeletedStatus(0);
+            }
+            else {
+                userAuthLogin.setUpdatedAt(headers.getOperatedAt());
+                userAuthLogin.setUpdatedBy(headers.getOperatedBy());
+            }
+            userAuthLogin.setUserAuth(userAuth);
+            userAuthLogin.setAuthTokenType("Bearer");
             userAuthLogin.setAuthToken(appUtil.generateHmacSHA256Hex(accessToken));
-            userAuthLogin.setUpdatedAt(headers.getOperatedAt());
-            userAuthLogin.setUpdatedBy(headers.getOperatedBy());
+            userAuthLogin.setAuthActiveAt(headers.getOperatedAt());
+            userAuthLogin.setLogInAt(headers.getOperatedAt());
+            userAuthLogin.setIpAddress(headers.getRequest().getRemoteAddr());
+            if (latitude != null && longitude != null) {
+                userAuthLogin.setLatitude(latitude);
+                userAuthLogin.setLongitude(longitude);
+            }
+
             userAuthLoginRepository.save(userAuthLogin);
 
             UserAuthLoginHistory userAuthLoginHistory = userAuthLoginHistoryRepository.findByAuthToken(appUtil.generateHmacSHA256Hex(headers.getAccessToken()));
+
+            if (userAuthLoginHistory == null){
+
+                userAuthLoginHistory = new UserAuthLoginHistory();
+                userAuthLoginHistory.setUserAuthDevice(userAuthDevice);
+                userAuthLoginHistory.setActiveAt(headers.getOperatedAt());
+                userAuthLoginHistory.setOperationStatus(1);
+                userAuthLoginHistory.setVisibleStatus(1);
+                userAuthLoginHistory.setEnableStatus(1);
+                userAuthLoginHistory.setDeletedStatus(0);
+            }
+            else {
+                userAuthLoginHistory.setUpdatedAt(headers.getOperatedAt());
+                userAuthLoginHistory.setUpdatedBy(headers.getOperatedBy());
+            }
+            userAuthLoginHistory.setUserAuth(userAuth);
+            userAuthLoginHistory.setAuthTokenType("Bearer");
             userAuthLoginHistory.setAuthToken(appUtil.generateHmacSHA256Hex(accessToken));
-            userAuthLoginHistory.setUpdatedAt(headers.getOperatedAt());
-            userAuthLoginHistory.setUpdatedBy(headers.getOperatedBy());
+            userAuthLoginHistory.setAuthActiveAt(headers.getOperatedAt());
+            userAuthLoginHistory.setLogInAt(headers.getOperatedAt());
+            userAuthLoginHistory.setIpAddress(headers.getRequest().getRemoteAddr());
+            if (latitude != null && longitude != null) {
+                userAuthLoginHistory.setLatitude(latitude);
+                userAuthLoginHistory.setLongitude(longitude);
+            }
+
             userAuthLoginHistoryRepository.save(userAuthLoginHistory);
         }
 

@@ -14,6 +14,8 @@ public interface CustomerAddressService {
      Map<String, Object> getListExport(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting, List<ColumnUtil> columnData);
 
      UUID save(Headers headers, CustomerAddress customerAddress);
+     void delete(Headers headers, UUID customerId, List<UUID> customerAddressIds);
+     UUID setPrimary(Headers headers, UUID customerAddressId);
 
      void saveAll(Headers headers, List<CustomerAddress> customerAddresses, List<UUID> deletedCustomerAddressIds);
 

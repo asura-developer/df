@@ -1,6 +1,10 @@
 package com.backend.tl1system_fwf_logistics_spring.app.userAuth.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companyMobileRole.model.CompanyMobileRole;
+import com.backend.tl1system_fwf_logistics_spring.app.companyMobileRole.repository.CompanyMobileRoleRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.model.CompanySystemAuthority;
+import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.repository.CompanySystemAuthorityDao;
+import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.repository.CompanySystemAuthorityDaoImpl;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.repository.CompanySystemAuthorityRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemRole.model.CompanySystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemRole.repository.CompanySystemRoleRepository;
@@ -10,6 +14,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFav
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.model.UserAuthMobileAuthorityFavoriteSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileAuthorityFavorite.repository.UserAuthMobileAuthorityFavoriteRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.model.UserAuthMobileRole;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.model.UserAuthMobileRoleSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRole.repository.UserAuthMobileRoleRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRoleAuthorityExtend.model.UserAuthMobileRoleAuthorityExtend;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuthMobileRoleAuthorityExtend.repository.UserAuthMobileRoleAuthorityExtendRepository;
@@ -24,6 +29,7 @@ import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
 import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
@@ -51,6 +57,7 @@ public class UserAuthUtil {
     private UserAuthMapStruct userAuthMapStruct;
     private UserAuthRepository userAuthRepository;
     private CompanySystemRoleRepository companySystemRoleRepository;
+    private CompanyMobileRoleRepository companyMobileRoleRepository;
     private UserAuthSystemRoleRepository userAuthSystemRoleRepository;
     private CompanySystemAuthorityRepository companySystemAuthorityRepository;
     private UserAuthSystemRoleAuthorityExtendRepository userAuthSystemRoleAuthorityExtendRepository;
@@ -102,6 +109,10 @@ public class UserAuthUtil {
     @Autowired
     public void setCompanySystemRoleRepository(CompanySystemRoleRepository companySystemRoleRepository) {
         this.companySystemRoleRepository = companySystemRoleRepository;
+    }
+    @Autowired
+    public void setCompanyMobileRoleRepository(CompanyMobileRoleRepository companyMobileRoleRepository) {
+        this.companyMobileRoleRepository = companyMobileRoleRepository;
     }
 
     @Autowired
@@ -254,10 +265,6 @@ public class UserAuthUtil {
                             fields.add("uau.first_name");
                             break;
 
-                        case "middleName":
-                            fields.add("uau.middle_name");
-                            break;
-
                         case "lastName":
                             fields.add("uau.last_name");
                             break;
@@ -322,7 +329,7 @@ public class UserAuthUtil {
                                     ") as operation_active_status");
                             break;
 
-                        case "activeStatus":
+                            case "activeStatus":
                             fields.add("(" +
                                     "   case " +
                                     "       when uau.active_at <= now() and (uau.expire_at > now() or uau.expire_at is null) " +
@@ -415,11 +422,6 @@ public class UserAuthUtil {
 
                     case "firstName":
                         sort.put("field", "uau.first_name");
-                        sortFields.add(sort);
-                        break;
-
-                    case "middleName":
-                        sort.put("field", "uau.middle_name");
                         sortFields.add(sort);
                         break;
 
@@ -613,6 +615,8 @@ public class UserAuthUtil {
         HttpStatusCode errCode = null;
         String errMessage = "";
 
+        int countMobileRolePrimaryStatus = 0;
+
         // CHECK USERNAME EXIST
         UserAuth userAuthExist = userAuthRepository.findByUsername(createDto.username().trim());
         if (!errStatus && userAuthExist != null) {
@@ -672,6 +676,31 @@ public class UserAuthUtil {
             }
         }
 
+        // CHECK COMPANY MOBILE ROLE ID VALID
+        if (createDto.userAuthMobileRoles() != null && !createDto.userAuthMobileRoles().isEmpty()) {
+            for (UserAuthMobileRoleSaveDto userAuthMobileRoleSaveDto : createDto.userAuthMobileRoles()) {
+
+                countMobileRolePrimaryStatus = userAuthMobileRoleSaveDto.primaryStatus() == 1 ? countMobileRolePrimaryStatus + 1 : countMobileRolePrimaryStatus;
+
+                if (!errStatus && userAuthMobileRoleSaveDto.companyMobileRoleId() == null) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMPANY_MOBILE_ROLE_ID_REQUIRED");
+                }
+
+                CompanyMobileRole companyMobileRole = companyMobileRoleRepository.findByCompanyMobileRoleIdActive(userAuthMobileRoleSaveDto.companyMobileRoleId());
+
+                if (!errStatus && companyMobileRole == null) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMPANY_MOBILE_ROLE_ID_NOT_FOUND") + " :(" + userAuthMobileRoleSaveDto.companyMobileRoleId() + ").";
+                }
+
+            }
+        }
+
         // CHECK COMPANY SYSTEM AUTHORITY ID VALID
         if (createDto.userAuthSystemRoleAuthorityExtends() != null && !createDto.userAuthSystemRoleAuthorityExtends().isEmpty()) {
             for (UserAuthSystemRoleAuthorityExtendSaveDto userAuthSystemRoleAuthorityExtendSaveDto : createDto.userAuthSystemRoleAuthorityExtends()) {
@@ -695,6 +724,23 @@ public class UserAuthUtil {
 
             }
         }
+
+        if (!errStatus && createDto.userAuthMobileRoles() != null && !createDto.userAuthMobileRoles().isEmpty()) {
+            if (countMobileRolePrimaryStatus > 1) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
+            }
+        }
+
+        if (!errStatus && createDto.userAuthMobileRoles() != null && !createDto.userAuthMobileRoles().isEmpty()) {
+            if (countMobileRolePrimaryStatus == 0) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_REQUIRED");
+            }
+        }
+
         if (errStatus) {
 
             throw new ResponseStatusException(errCode, errMessage);
@@ -705,6 +751,8 @@ public class UserAuthUtil {
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
+
+        int countMobileRolePrimaryStatus = 0;
 
         UserAuth userAuth = userAuthRepository.findByUserAuthId(updateDto.userAuthId());
 
@@ -801,6 +849,31 @@ public class UserAuthUtil {
             }
         }
 
+        // CHECK COMPANY MOBILE ROLE ID VALID
+        if (updateDto.userAuthMobileRoles() != null && !updateDto.userAuthMobileRoles().isEmpty()) {
+            for (UserAuthMobileRoleSaveDto userAuthMobileRoleSaveDto : updateDto.userAuthMobileRoles()) {
+
+                countMobileRolePrimaryStatus = userAuthMobileRoleSaveDto.primaryStatus() == 1 ? countMobileRolePrimaryStatus + 1 : countMobileRolePrimaryStatus;
+
+                if (!errStatus && userAuthMobileRoleSaveDto.companyMobileRoleId() == null) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMPANY_MOBILE_ROLE_ID_REQUIRED");
+                }
+
+                CompanyMobileRole companyMobileRole = companyMobileRoleRepository.findByCompanyMobileRoleIdActive(userAuthMobileRoleSaveDto.companyMobileRoleId());
+
+                if (!errStatus && companyMobileRole == null) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMPANY_MOBILE_ROLE_ID_NOT_FOUND") + " :(" + userAuthMobileRoleSaveDto.companyMobileRoleId() + ").";
+                }
+
+            }
+        }
+
         // VERIFY DELETE USER AUTH COMPANY SYSTEM ROLE
         if (updateDto.deletedUserAuthSystemRoleIds() != null && !updateDto.deletedUserAuthSystemRoleIds().isEmpty()) {
 
@@ -886,6 +959,22 @@ public class UserAuthUtil {
 
             }
 
+        }
+
+        if (!errStatus && updateDto.userAuthMobileRoles() != null && !updateDto.userAuthMobileRoles().isEmpty()) {
+            if (countMobileRolePrimaryStatus > 1) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
+            }
+        }
+
+        if (!errStatus && updateDto.userAuthMobileRoles() != null && !updateDto.userAuthMobileRoles().isEmpty()) {
+            if (countMobileRolePrimaryStatus == 0) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_REQUIRED");
+            }
         }
 
         if (errStatus) {
@@ -998,12 +1087,11 @@ public class UserAuthUtil {
 
 
         data.setStaffId(userAuth.getStaffId().strAccept(36));
-        data.setFullName(userAuth.getFullName().strAccept(100));
-        data.setFirstName(userAuth.getFirstName().strAccept(36));
-        data.setMiddleName(userAuth.getMiddleName().strAccept(36));
-        data.setLastName(userAuth.getLastName().strAccept(36));
+        data.setFullName(userAuth.getFullName().strAccept(200));
+        data.setFirstName(userAuth.getFirstName().strAccept(100));
+        data.setLastName(userAuth.getLastName().strAccept(100));
         data.setGender(userAuth.getGender());
-        data.setContactPhone(userAuth.getContactPhone().strAccept(100));
+        data.setContactPhone(Strings.isNotBlank(userAuth.getContactPhone()) ? userAuth.getContactPhone().replace(" ", "").strAccept(100) : null);
         data.setProfileImage(userAuth.getProfileImage());
 
         data.setBranch(userAuth.getBranch());

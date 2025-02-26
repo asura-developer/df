@@ -139,7 +139,7 @@ public class FileManagerUtil {
         if (thumbnailStatus == 1){
 
 
-            if (!Objects.equals(fileUtil.getFileType(Objects.requireNonNull(file.getContentType())), "image")){
+            if (!Objects.equals(fileUtil.getFileType(file), "image")){
 
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
@@ -173,7 +173,7 @@ public class FileManagerUtil {
 
             if (thumbnailStatus == 1){
 
-                if (!Objects.equals(fileUtil.getFileType(Objects.requireNonNull(file.getContentType())), "image")){
+                if (!Objects.equals(fileUtil.getFileType(file), "image")){
 
                     errStatus = true;
                     errCode = HttpStatus.BAD_REQUEST;
