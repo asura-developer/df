@@ -2,6 +2,8 @@ package com.backend.tl1system_fwf_logistics_spring.app.customer.util;
 
 import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.repository.CommuneRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.model.CompanyCustomerSystemRole;
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.repository.CompanyCustomerSystemRoleRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.app.country.repository.CountryRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.model.*;
@@ -11,6 +13,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.Cust
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
@@ -55,6 +58,7 @@ public class CustomerUtil {
     private CommuneRepository communeRepository;
     private VillageRepository villageRepository;
     private CustomerAddressRepository customerAddressRepository;
+    private CompanyCustomerSystemRoleRepository companyCustomerSystemRoleRepository;
     private AuthorityUtil authorityUtil;
 
 
@@ -105,6 +109,12 @@ public class CustomerUtil {
     public void setCustomerAddressRepository(CustomerAddressRepository customerAddressRepository) {
         this.customerAddressRepository = customerAddressRepository;
     }
+
+    @Autowired
+    public void setCompanyCustomerSystemRoleRepository(CompanyCustomerSystemRoleRepository companyCustomerSystemRoleRepository) {
+        this.companyCustomerSystemRoleRepository = companyCustomerSystemRoleRepository;
+    }
+
     @Autowired
     public void setMsgLocaleUtil(MsgLocaleUtil msgLocaleUtil) {
         this.msgLocaleUtil = msgLocaleUtil;
@@ -945,6 +955,19 @@ public class CustomerUtil {
 
             data.setAccountNumber(Strings.isNotBlank(customer.getAccountNumber()) ? customer.getAccountNumber().trim().replace(" ", "") : generateAccountNumber());
             data.setUsername(customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase());
+
+            // SET DEFAULT ROLE
+            List<CustomerSystemRole> customerSystemRoles = new ArrayList<>();
+            CompanyCustomerSystemRole companyCustomerSystemRole = companyCustomerSystemRoleRepository.findByCompanyCustomerSystemRoleCodeActive("GENERAL");
+            if (companyCustomerSystemRole != null) {
+
+                CustomerSystemRole customerSystemRole = new CustomerSystemRole();
+                customerSystemRole.setCustomer(null);
+                customerSystemRole.setCompanyCustomerSystemRole(companyCustomerSystemRole);
+
+                customerSystemRoles.add(customerSystemRole);
+            }
+            data.setCustomerSystemRoles(customerSystemRoles);
 
             data.setCreatedBy(headers.getOperatedBy());
             data.setCreatedAt(headers.getOperatedAt());

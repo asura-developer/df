@@ -6,6 +6,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.Custom
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.service.CustomerAddressService;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.service.CustomerFileManagerService;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.service.CustomerSystemRoleService;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -21,8 +23,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerDao customerDao;
     private final CustomerRepository customerRepository;
-    private final CustomerAddressService customerAddressService;
-    private final CustomerFileManagerService customerFileManagerService;
+    private final CustomerSystemRoleService customerSystemRoleService;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -72,7 +73,17 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public UUID save(Headers headers, Customer customer) {
 
+        List<CustomerSystemRole> customerSystemRoles = new ArrayList<>(customer.getCustomerSystemRoles());
+
         customerRepository.save(customer);
+
+        if (!customerSystemRoles.isEmpty()){
+            for (CustomerSystemRole customerSystemRole : customerSystemRoles){
+                customerSystemRole.setCustomer(customer);
+            }
+            customerSystemRoleService.saveAll(headers, customerSystemRoles, new ArrayList<>());
+
+        }
 
         return customer.getCustomerId();
     }

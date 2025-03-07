@@ -7,6 +7,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerPlatform.mo
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerType.model.CompanyCustomerType;
 import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManager;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
@@ -165,5 +166,11 @@ public class Customer {
 
     @Transient
     private String authPassword;
+
+    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    private List<CustomerSystemRole> customerSystemRoles;
+
+    @Transient
+    private List<UUID> deletedCustomerSystemRoleIds;
 
 }
