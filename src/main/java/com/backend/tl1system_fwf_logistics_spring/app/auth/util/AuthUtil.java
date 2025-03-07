@@ -62,7 +62,7 @@ public class AuthUtil {
         HttpStatusCode errCode = null;
         String errMessage = "";
 
-        UserAuth userAuth = userAuthRepository.findUserAuthByUserAuthId(headers.getOperatedBy().getUserAuthId());
+        UserAuth userAuth = userAuthRepository.findByUserAuthIdActive(headers.getOperatedBy().getUserAuthId());
         String userPassword = userAuth != null && userAuth.getPassword() != null ? userAuth.getPassword() : null;
         int enableStatus = userAuth != null && userAuth.getEnableStatus() != null ? userAuth.getEnableStatus() : 0;
         int deletedStatus = userAuth != null && userAuth.getDeletedStatus() != null ? userAuth.getDeletedStatus() : 1;
