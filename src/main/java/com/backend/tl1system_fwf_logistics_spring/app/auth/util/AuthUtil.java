@@ -99,7 +99,7 @@ public class AuthUtil {
 
             errStatus = true;
             errCode = HttpStatus.BAD_REQUEST;
-            errMessage =  msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_MUST_BE_CONTAIN");
+            errMessage =  msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_POLICY");
         }
 
         // 2. Check new password and current password and new password must be different

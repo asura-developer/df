@@ -61,6 +61,7 @@ public record CustomerUpdateDto(
         String username,
         @NotBlank
         String password,
+        String authPassword,
         Integer forceChangePassword,
         Integer allowChangePassword,
         Integer passwordNeverExpire,
