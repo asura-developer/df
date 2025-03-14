@@ -197,6 +197,62 @@ public class CompanyCustomerSystemAuthorityPlatformUtil {
         return null;
     }
 
+    public List<Map<String, Object>> getSelectionListByCompanyCustomerSystemAuthorityId(Headers headers, UUID companyCustomerSystemAuthorityId) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("company_customer_system_authority_platform as ccsap");
+
+        sql.LEFT_OUTER_JOIN("company_customer_system_authority_platform_title as ccsapt on ccsapt.company_customer_system_authority_platform_id = ccsap.company_customer_system_authority_platform_id and ccsapt.lang = '"+ headers.getLanguage() +"' and ccsapt.enable_status = 1 and ccsapt.deleted_status = 0");
+        sql.LEFT_OUTER_JOIN("company_customer_system_authority_platform_subtitle as ccsapst on ccsapst.company_customer_system_authority_platform_id = ccsap.company_customer_system_authority_platform_id and ccsapst.lang = '"+ headers.getLanguage() +"' and ccsapst.enable_status = 1 and ccsapst.deleted_status = 0");
+
+        sql.WHERE("ccsap.company_customer_system_authority_id = " + appUtil.uuidToStringWithQuote(companyCustomerSystemAuthorityId));
+        sql.WHERE("ccsap.deleted_status = 0");
+
+        sql.SELECT("ccsap.company_customer_system_authority_platform_id");
+        sql.SELECT("ccsap.authority_platform_code");
+        sql.SELECT("ccsap.icon");
+        sql.SELECT("ccsap.icon_url");
+        sql.SELECT("ccsap.image");
+        sql.SELECT("ccsap.image_url");
+        sql.SELECT("ccsap.title");
+        sql.SELECT("COALESCE(ccsapt.title, ccsap.title) as title_lang");
+
+        sql.SELECT("ccsap.subtitle");
+        sql.SELECT("COALESCE(ccsapst.subtitle, ccsap.subtitle) as subtitle_lang");
+        sql.SELECT("ccsap.function_code");
+        sql.SELECT("ccsap.function_data");
+        sql.SELECT("ccsap.enable_status");
+        sql.SELECT("ccsap.active_at");
+        sql.SELECT("ccsap.expire_at");
+
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("companyCustomerSystemAuthorityPlatformId", appUtil.hasColumn(rs, "company_customer_system_authority_platform_id"));
+            objMap.put("authorityPlatformCode", appUtil.hasColumn(rs, "authority_platform_code"));
+
+            objMap.put("icon", appUtil.hasColumn(rs, "icon"));
+            objMap.put("iconUrl", appUtil.hasColumn(rs, "icon_url"));
+            objMap.put("image", appUtil.hasColumn(rs, "image"));
+            objMap.put("imageUrl", appUtil.hasColumn(rs, "image_url"));
+            objMap.put("title", appUtil.hasColumn(rs, "title"));
+            objMap.put("titleLang", appUtil.hasColumn(rs, "title_lang"));
+            objMap.put("subtitle", appUtil.hasColumn(rs, "subtitle"));
+            objMap.put("subtitleLang", appUtil.hasColumn(rs, "subtitle_lang"));
+            objMap.put("functionCode", appUtil.hasColumn(rs, "function_code"));
+            objMap.put("functionData", appUtil.hasColumn(rs, "function_data"));
+            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
+
+            return objMap;
+        };
+
+        return jdbcTemplate.query(sql.toString(), mapper);
+    }
+
     public CompanyCustomerSystemAuthorityPlatform companyCustomerSystemAuthorityPlatformCreateDtoToCompanyCustomerSystemAuthorityPlatform(CompanyCustomerSystemAuthorityPlatformCreateDto createDto){
 
         return companyCustomerSystemAuthorityPlatformMapStruct.companyCustomerSystemAuthorityPlatformCreateDtoToCompanyCustomerSystemAuthorityPlatform(createDto);

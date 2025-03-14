@@ -8,7 +8,11 @@ import java.util.*;
 @Builder
 public record CompanyCustomerSystemAuthorityFilterDto(
                 String search,
-                List<String> companyCustomerSystemAuthorityCodes,
+                List<UUID> excludeCompanyCustomerSystemAuthorityIds,
+                List<UUID> companyIds,
+                List<UUID> companyCustomerSystemModuleIds,
+                List<String> systemAuthorityCodes,
+                String authorityTitle,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,

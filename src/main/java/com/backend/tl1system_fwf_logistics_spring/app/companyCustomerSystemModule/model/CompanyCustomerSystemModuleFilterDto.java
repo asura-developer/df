@@ -8,10 +8,13 @@ import java.util.*;
 @Builder
 public record CompanyCustomerSystemModuleFilterDto(
                 String search,
-                List<String> companyCustomerSystemModuleCodes,
+                Integer showAuthorityStatus,
+                List<String> systemModuleCodes,
+                String moduleTitle,
                 Integer activeStatus,
                 Integer enableStatus,
-                Integer operationStatus,
+                List<UUID> companyIds,
+                List<UUID> excludeCompanyCustomerSystemModuleIds,
                 List<String> requestFields,
                 List<Map<String, String>> sorting) {
 

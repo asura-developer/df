@@ -16,6 +16,8 @@ public interface CompanyCustomerSystemAuthorityDao {
     List<Map<String, Object>> export(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
     Map<String, Object> getDetailByCompanyCustomerSystemAuthorityId(Headers headers,UUID companyCustomerSystemAuthorityId);
+    List<Map<String, Object>> getSelectionByCompanyCustomerSystemRoleIdAndCompanyCustomerSystemModuleId(Headers headers, UUID companyCustomerSystemRoleId, UUID companyCustomerSystemModuleId, Boolean isCheckedExist);
+    List<Map<String, Object>> getSelectionByCompanyCustomerSystemModuleId(Headers headers, UUID companyCustomerSystemModuleId, Boolean isCheckedExist);
 
 }
 

@@ -7,12 +7,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAutho
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.AuthUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +17,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CompanyCustomerSystemAuthorityPlatformServiceImpl implements CompanyCustomerSystemAuthorityPlatformService {
 
-    private final AppUtil appUtil;
-    private final AuthUtil authUtil;
-    private final SqlUtil sqlUtil;
-    private final MsgLocaleUtil msgLocaleUtil;
     private final CompanyCustomerSystemAuthorityPlatformDao companyCustomerSystemAuthorityPlatformDao;
     private final CompanyCustomerSystemAuthorityPlatformRepository companyCustomerSystemAuthorityPlatformRepository;
-    private final CompanyCustomerSystemAuthorityPlatformMapStruct companyCustomerSystemAuthorityPlatformMapStruct;
-    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -70,5 +59,70 @@ public class CompanyCustomerSystemAuthorityPlatformServiceImpl implements Compan
 
     }
 
+    @Override
+    public void saveAll(Headers headers, List<CompanyCustomerSystemAuthorityPlatform> companyCustomerSystemAuthorityPlatforms, List<UUID> deletedCompanyCustomerSystemAuthorityPlatformIds) {
+
+        // DELETE RECORD
+        if (deletedCompanyCustomerSystemAuthorityPlatformIds != null && !deletedCompanyCustomerSystemAuthorityPlatformIds.isEmpty()) {
+            companyCustomerSystemAuthorityPlatformRepository.deleteByCompanyCustomerSystemAuthorityPlatformIds(deletedCompanyCustomerSystemAuthorityPlatformIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        }
+
+        if (!companyCustomerSystemAuthorityPlatforms.isEmpty()){
+
+            for (CompanyCustomerSystemAuthorityPlatform companyCustomerSystemAuthorityPlatform : companyCustomerSystemAuthorityPlatforms){
+
+                CompanyCustomerSystemAuthorityPlatform data = null;
+
+                if (companyCustomerSystemAuthorityPlatform.getCompanyCustomerSystemAuthorityPlatformId() == null){
+
+                    data = new CompanyCustomerSystemAuthorityPlatform();
+                    data.setCreatedBy(headers.getOperatedBy());
+                    data.setCreatedAt(headers.getOperatedAt());
+
+                }
+                else {
+
+                    data = companyCustomerSystemAuthorityPlatformRepository.findByCompanyCustomerSystemAuthorityPlatformId(companyCustomerSystemAuthorityPlatform.getCompanyCustomerSystemAuthorityPlatformId());
+
+                    if (data != null) {
+
+                        data.setUpdatedBy(headers.getOperatedBy());
+                        data.setUpdatedAt(headers.getOperatedAt());
+
+                    }
+                    else {
+
+                        data = new CompanyCustomerSystemAuthorityPlatform();
+                        data.setCreatedBy(headers.getOperatedBy());
+                        data.setCreatedAt(headers.getOperatedAt());
+
+                    }
+
+                }
+
+                data.setCompanyCustomerSystemAuthority(companyCustomerSystemAuthorityPlatform.getCompanyCustomerSystemAuthority());
+                data.setAuthorityPlatformCode(companyCustomerSystemAuthorityPlatform.getAuthorityPlatformCode());
+                data.setIcon(companyCustomerSystemAuthorityPlatform.getIcon());
+                data.setIconUrl(companyCustomerSystemAuthorityPlatform.getIconUrl());
+                data.setImage(companyCustomerSystemAuthorityPlatform.getImage());
+                data.setImageUrl(companyCustomerSystemAuthorityPlatform.getImageUrl());
+                data.setTitle(companyCustomerSystemAuthorityPlatform.getTitle());
+                data.setSubtitle(companyCustomerSystemAuthorityPlatform.getSubtitle());
+                data.setFunctionCode(companyCustomerSystemAuthorityPlatform.getFunctionCode());
+                data.setFunctionData(companyCustomerSystemAuthorityPlatform.getFunctionData());
+
+                data.setActiveAt(companyCustomerSystemAuthorityPlatform.getActiveAt());
+                data.setExpireAt(companyCustomerSystemAuthorityPlatform.getExpireAt());
+
+                data.setOperationStatus(1);
+                data.setVisibleStatus(1);
+                data.setEnableStatus(companyCustomerSystemAuthorityPlatform.getEnableStatus());
+                data.setDeletedStatus(0);
+
+                companyCustomerSystemAuthorityPlatformRepository.save(data);
+
+            }
+        }
+    }
 }
 

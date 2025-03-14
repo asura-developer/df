@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModule.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthority.repository.CompanyCustomerSystemAuthorityDao;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModule.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModule.repository.CompanyCustomerSystemModuleRepository;
 
@@ -25,29 +26,27 @@ public class CompanyCustomerSystemModuleUtil {
 
     private AppUtil appUtil;
     private JdbcTemplate jdbcTemplate;
-    private CompanyCustomerSystemModuleRepository companyCustomerSystemModuleRepository;
-    private MsgLocaleUtil msgLocaleUtil;
     private CompanyCustomerSystemModuleMapStruct companyCustomerSystemModuleMapStruct;
+    private CompanyCustomerSystemAuthorityDao companyCustomerSystemAuthorityDao;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
         this.appUtil = appUtil;
     }
+
     @Autowired
     public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
-    @Autowired
-    public void setCompanyCustomerSystemModuleRepository(CompanyCustomerSystemModuleRepository companyCustomerSystemModuleRepository) {
-        this.companyCustomerSystemModuleRepository = companyCustomerSystemModuleRepository;
-    }
-    @Autowired
-    public void setMsgLocaleUtil(MsgLocaleUtil msgLocaleUtil) {
-        this.msgLocaleUtil = msgLocaleUtil;
-    }
+
     @Autowired
     public void setCompanyCustomerSystemModuleMapStruct(CompanyCustomerSystemModuleMapStruct companyCustomerSystemModuleMapStruct) {
         this.companyCustomerSystemModuleMapStruct = companyCustomerSystemModuleMapStruct;
+    }
+
+    @Autowired
+    public void setCompanyCustomerSystemAuthorityDao(CompanyCustomerSystemAuthorityDao companyCustomerSystemAuthorityDao) {
+        this.companyCustomerSystemAuthorityDao = companyCustomerSystemAuthorityDao;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -56,6 +55,9 @@ public class CompanyCustomerSystemModuleUtil {
         List<String> fields = new ArrayList<>();
 
         // Default Field
+        fields.add("ccsm.company_customer_system_module_id");
+        fields.add("sm.system_module_code");
+        fields.add("COALESCE(ccsmt.module_title, ccsm.module_title) as module_title_lang");
 
         return fields;
     }
@@ -77,8 +79,10 @@ public class CompanyCustomerSystemModuleUtil {
         Map<String, Object> filter = new LinkedHashMap<>();
         filter.put("search", filterDto != null ? filterDto.search() : null);
 
-        //** SAMPLE CHECK NULL VALUE
-    //    filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
+        filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
+        filter.put("systemModuleCodes", filterDto != null && filterDto.systemModuleCodes() != null ? filterDto.systemModuleCodes() : new ArrayList<>());
+        filter.put("moduleTitle", filterDto != null ? filterDto.moduleTitle() : null);
+        filter.put("excludeCompanyCustomerSystemModuleIds", filterDto != null && filterDto.excludeCompanyCustomerSystemModuleIds() != null ? filterDto.excludeCompanyCustomerSystemModuleIds() : new ArrayList<>());
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
         filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
@@ -121,6 +125,61 @@ public class CompanyCustomerSystemModuleUtil {
 
                     switch (requestField) {
 
+                        case "company":
+                        case "companyTitle":
+                            fields.add("cpn.company_id");
+                            fields.add("cpn.company_code");
+                            fields.add("cpn.company_title");
+                            break;
+
+                        case "activeStatus":
+                            fields.add("(" +
+                                    "   case " +
+                                    "       when ccsm.active_at <= now() and (ccsm.expire_at > now() or ccsm.expire_at is null) "
+                                    +
+                                    "           then 1 " +
+                                    "       else 0" +
+                                    "   end" +
+                                    ") as active_status");
+                            break;
+
+                        case "enableStatus":
+                            fields.add("ccsm.enable_status");
+                            break;
+
+                        case "activeAt":
+                            fields.add("ccsm.active_at");
+                            break;
+
+                        case "expireAt":
+                            fields.add("ccsm.expire_at");
+                            break;
+
+                        case "createdInfo":
+                            fields.add("(ccsm.created_by) as ccsm_created_by");
+                            fields.add("(ccsm.created_at) as ccsm_created_at");
+
+                        case "createdBy":
+                            fields.add("(ccsm.created_by) as ccsm_created_by");
+                            break;
+
+                        case "createdAt":
+                            fields.add("(ccsm.created_at)  as ccsm_created_at");
+                            break;
+
+                        case "updatedInfo":
+                            fields.add("(ccsm.updated_by) as ccsm_updated_by");
+                            fields.add("(ccsm.updated_at) as ccsm_updated_at");
+                            break;
+
+                        case "updatedBy":
+                            fields.add("(ccsm.updated_by) as ccsm_updated_by");
+                            break;
+
+                        case "updatedAt":
+                            fields.add("(ccsm.updated_at) as ccsm_updated_at");
+                            break;
+
                         default:
                             break;
                     }
@@ -146,8 +205,33 @@ public class CompanyCustomerSystemModuleUtil {
 
                 switch (sort.get("field")) {
 
-                    case "":
-                        sort.put("field", "");
+                    case "systemModuleCode":
+                        sort.put("field", "sm.system_module_code");
+                        sortFields.add(sort);
+                        break;
+
+                    case "moduleTitle":
+                        sort.put("field", "ccsm.module_title");
+                        sortFields.add(sort);
+                        break;
+
+                    case "createdBy":
+                        sort.put("field", "ccsm.created_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "createdAt":
+                        sort.put("field", "ccsm.created_at");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedBy":
+                        sort.put("field", "ccsm.updated_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedAt":
+                        sort.put("field", "ccsm.updated_at");
                         sortFields.add(sort);
                         break;
 
@@ -161,6 +245,132 @@ public class CompanyCustomerSystemModuleUtil {
         return sortFields;
     }
 
+
+    public List<Map<String, Object>> getSelectionWithAuthorityByCompanyCustomerSystemRoleId(Headers headers, UUID companyCustomerSystemRoleId, Boolean isCheckedExist) {
+
+        String sql = new SQL() {{
+
+            FROM("company_customer_system_module as ccsm");
+
+            LEFT_OUTER_JOIN("company_customer_system_module_title as ccsmt on ccsmt.company_customer_system_module_id = ccsm.company_customer_system_module_id and ccsmt.lang = '"+ headers.getLanguage() +"' and ccsmt.enable_status = 1 and ccsmt.deleted_status = 0");
+            JOIN("system_module sm on sm.system_module_id = ccsm.system_module_id");
+            JOIN("company_customer_system_authority ccsa on ccsm.company_customer_system_module_id = ccsa.company_customer_system_module_id");
+            JOIN("company_customer_system_role_authority ccsrau on ccsrau.company_customer_system_authority_id = ccsa.company_customer_system_authority_id");
+
+            WHERE("ccsrau.company_customer_system_role_id = " + appUtil.uuidToStringWithQuote(companyCustomerSystemRoleId));
+
+            AND();
+            WHERE("sm.enable_status = 1", "sm.deleted_status = 0");
+
+            AND();
+            WHERE("ccsm.enable_status = 1", "ccsm.deleted_status = 0");
+
+            AND();
+            WHERE("ccsa.enable_status = 1", "ccsa.deleted_status = 0");
+
+            AND();
+            WHERE("ccsrau.enable_status = 1", "ccsrau.deleted_status = 0");
+
+            GROUP_BY(
+                    "ccsm.company_customer_system_module_id",
+                    "sm.system_module_code",
+                    "module_title_lang"
+            );
+
+            SELECT("ccsm.company_customer_system_module_id");
+            SELECT("sm.system_module_code");
+            SELECT("COALESCE(ccsmt.module_title, ccsm.module_title) as module_title_lang");
+
+            ORDER_BY("module_title_lang");
+
+        }}.toString();
+
+        var mapper = new RowMapper<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> mapRow(ResultSet rs, int rowNum) throws SQLException {
+
+                Map<String, Object> objMap = new LinkedHashMap<>();
+                objMap.put("companyCustomerSystemModuleId", appUtil.hasColumn(rs,"company_customer_system_module_id"));
+                objMap.put("systemModuleCode", appUtil.hasColumn(rs,"system_module_code"));
+                objMap.put("moduleTitle", appUtil.hasColumn(rs,"module_title_lang"));
+                objMap.put("companyCustomerSystemRoleAuthorities", companyCustomerSystemAuthorityDao.getSelectionByCompanyCustomerSystemRoleIdAndCompanyCustomerSystemModuleId(headers, companyCustomerSystemRoleId, (UUID) appUtil.hasColumn(rs, "company_customer_system_module_id"), false));
+
+                return objMap;
+            }
+        };
+
+        try {
+
+            return jdbcTemplate.query(sql, mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "COMPANY_CUSTOMER_SYSTEM_ROLE_ID_NOT_FOUND");
+            }
+
+            return null;
+        }
+    }
+
+    public List<Map<String, Object>> getSelectionByCompanyCustomerSystemRoleId(Headers headers, UUID companyCustomerSystemRoleId, Boolean isCheckedExist) {
+
+        String sql = new SQL() {{
+
+            FROM("company_customer_system_module as ccsm");
+
+            LEFT_OUTER_JOIN("company_customer_system_module_title as ccsmt on ccsmt.company_customer_system_module_id = ccsm.company_customer_system_module_id and ccsmt.lang = '"+ headers.getLanguage() +"' and ccsmt.enable_status = 1 and ccsmt.deleted_status = 0");
+
+            JOIN("system_module sm on sm.system_module_id = ccsm.system_module_id");
+            JOIN("company_customer_system_authority ccsa on ccsm.company_customer_system_module_id = ccsa.company_customer_system_module_id");
+            JOIN("company_customer_system_role_authority ccsrau on ccsrau.company_customer_system_authority_id = ccsa.company_customer_system_authority_id");
+
+            WHERE("ccsrau.company_customer_system_role_id = " + appUtil.uuidToStringWithQuote(companyCustomerSystemRoleId));
+
+            AND();
+            WHERE("sm.enable_status = 1", "sm.deleted_status = 0");
+
+            AND();
+            WHERE("ccsm.enable_status = 1", "ccsm.deleted_status = 0");
+
+            AND();
+            WHERE("ccsa.enable_status = 1", "ccsa.deleted_status = 0");
+
+            AND();
+            WHERE("ccsrau.enable_status = 1", "ccsrau.deleted_status = 0");
+
+            SELECT_DISTINCT("ccsm.company_customer_system_module_id");
+            SELECT("sm.system_module_code");
+            SELECT("COALESCE(ccsmt.module_title, ccsm.module_title) as module_title_lang");
+
+        }}.toString();
+
+        var mapper = new RowMapper<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> mapRow(ResultSet rs, int rowNum) throws SQLException {
+
+                Map<String, Object> objMap = new LinkedHashMap<>();
+                objMap.put("companyCustomerSystemModuleId", appUtil.hasColumn(rs,"company_customer_system_module_id"));
+                objMap.put("systemModuleCode", appUtil.hasColumn(rs,"system_module_code"));
+                objMap.put("moduleTitle", appUtil.hasColumn(rs,"module_title_lang"));
+
+                return objMap;
+            }
+        };
+
+        try {
+
+            return jdbcTemplate.query(sql, mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "COMPANY_CUSTOMER_SYSTEM_ROLE_ID_NOT_FOUND");
+            }
+
+            return null;
+        }
+    }
 
     public Map<String, Object> getSelectionByCompanyCustomerSystemModuleId(Headers headers, UUID companyCustomerSystemModuleId, Boolean isCheckedExist) {
 

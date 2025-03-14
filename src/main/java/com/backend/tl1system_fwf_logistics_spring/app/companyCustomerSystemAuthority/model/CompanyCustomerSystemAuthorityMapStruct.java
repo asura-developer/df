@@ -1,9 +1,11 @@
 package com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthority.model;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerPlatform.model.CompanyCustomerPlatformMapStruct;
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthorityPlatform.model.CompanyCustomerSystemAuthorityPlatformMapStruct;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {CompanyCustomerSystemAuthorityPlatformMapStruct.class})
 public interface CompanyCustomerSystemAuthorityMapStruct {
 
      CompanyCustomerSystemAuthority companyCustomerSystemAuthorityCreateDtoToCompanyCustomerSystemAuthority(CompanyCustomerSystemAuthorityCreateDto createDto);

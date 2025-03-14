@@ -14,6 +14,7 @@ public interface CompanyCustomerSystemAuthorityPlatformService {
      Map<String, Object> getListExport(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting, List<ColumnUtil> columnData);
 
      UUID save(Headers headers, CompanyCustomerSystemAuthorityPlatform companyCustomerSystemAuthorityPlatform);
+     void saveAll(Headers headers, List<CompanyCustomerSystemAuthorityPlatform> companyCustomerSystemAuthorityPlatforms, List<UUID> deletedCompanyCustomerSystemAuthorityPlatformIds);
 
      Map<String, Object> getDetailByCompanyCustomerSystemAuthorityPlatformId(Headers headers, UUID companyCustomerSystemAuthorityPlatformId);
 }

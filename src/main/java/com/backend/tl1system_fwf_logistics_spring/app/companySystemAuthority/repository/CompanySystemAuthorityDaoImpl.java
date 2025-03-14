@@ -740,7 +740,7 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
                 objMap.put("companySystemAuthorityId", appUtil.hasColumn(rs, "company_system_authority_id"));
                 objMap.put("systemAuthorityCode", appUtil.hasColumn(rs, "system_authority_code"));
                 objMap.put("authorityTitle", appUtil.hasColumn(rs, "authority_title_lang"));
-                objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
+                objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
                 objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
 
                 return objMap;

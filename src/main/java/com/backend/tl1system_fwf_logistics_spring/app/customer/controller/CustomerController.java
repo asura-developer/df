@@ -146,6 +146,7 @@ public class CustomerController {
         authorityUtil.verify(headers, List.of("VIWCSM", "DTLCSM"), 1);
 
         // LOGICAL VALIDATION
+        customerUtil.detailValidation(headers, customerDetailDto.customerId());
 
         // DATA EXECUTE
         Map<String, Object> customer = customerService.getDetailByCustomerId(headers, customerDetailDto.customerId());

@@ -70,6 +70,7 @@ public class CompanySystemModuleUtil {
         Map<String, Object> filter = new LinkedHashMap<>();
         filter.put("search", filterDto != null ? filterDto.search() : null);
         filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
+        filter.put("systemModuleCodes", filterDto != null && filterDto.systemModuleCodes() != null ? filterDto.systemModuleCodes() : new ArrayList<>());
         filter.put("moduleTitle", filterDto != null ? filterDto.moduleTitle() : null);
         filter.put("excludeCompanySystemModuleIds", filterDto != null && filterDto.excludeCompanySystemModuleIds() != null ? filterDto.excludeCompanySystemModuleIds() : new ArrayList<>());
 

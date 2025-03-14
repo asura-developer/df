@@ -1,6 +1,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.companySystemModule.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.company.util.CompanyUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.repository.CompanySystemAuthorityDao;
 import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthority.repository.CompanySystemAuthorityDaoImpl;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -28,7 +29,7 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
     private final CompanyUtil companyUtil;
     private final UserAuthUtil userAuthUtil;
     private final JdbcTemplate jdbcTemplate;
-    private final CompanySystemAuthorityDaoImpl companySystemAuthorityDao;
+    private final CompanySystemAuthorityDao companySystemAuthorityDao;
 
     @Override
     public List<Map<String, Object>> listing(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -50,6 +51,7 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
 
         String search = (String) filter.get("search");
         List<UUID> companyIds = (List<UUID>) filter.get("companyIds");
+        List<String> systemModuleCodes = (List<String>) filter.get("systemModuleCodes");
         String moduleTitle = (String) filter.get("moduleTitle");
         List<UUID> excludeCompanySystemModuleIds = (List<UUID>) filter.get("excludeCompanySystemModuleIds");
         Integer activeStatus = (Integer) filter.get("activeStatus");
@@ -74,6 +76,12 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
         }
 
         // WHERE CLAUSE
+
+        if ((systemModuleCodes != null) && !systemModuleCodes.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemModuleCodes);
+            sql.WHERE("lower(sm.system_module_code)" + strCondition);
+        }
 
         if (Strings.isNotBlank(moduleTitle)) {
 

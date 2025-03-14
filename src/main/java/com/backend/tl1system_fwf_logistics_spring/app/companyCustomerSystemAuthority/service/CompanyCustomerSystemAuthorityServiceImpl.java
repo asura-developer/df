@@ -4,6 +4,9 @@ package com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuth
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthority.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthority.repository.CompanyCustomerSystemAuthorityDao;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthority.repository.CompanyCustomerSystemAuthorityRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthorityPlatform.model.CompanyCustomerSystemAuthorityPlatform;
+import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemAuthorityPlatform.service.CompanyCustomerSystemAuthorityPlatformService;
+import com.backend.tl1system_fwf_logistics_spring.app.companySystemAuthorityPlatform.model.CompanySystemAuthorityPlatform;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -22,14 +25,9 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CompanyCustomerSystemAuthorityServiceImpl implements CompanyCustomerSystemAuthorityService {
 
-    private final AppUtil appUtil;
-    private final AuthUtil authUtil;
-    private final SqlUtil sqlUtil;
-    private final MsgLocaleUtil msgLocaleUtil;
     private final CompanyCustomerSystemAuthorityDao companyCustomerSystemAuthorityDao;
     private final CompanyCustomerSystemAuthorityRepository companyCustomerSystemAuthorityRepository;
-    private final CompanyCustomerSystemAuthorityMapStruct companyCustomerSystemAuthorityMapStruct;
-    private final JdbcTemplate jdbcTemplate;
+    private final CompanyCustomerSystemAuthorityPlatformService companyCustomerSystemAuthorityPlatformService;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -65,8 +63,18 @@ public class CompanyCustomerSystemAuthorityServiceImpl implements CompanyCustome
     @Transactional
     public UUID save(Headers headers, CompanyCustomerSystemAuthority companyCustomerSystemAuthority) {
 
+        // COMPANY SYSTEM AUTHORITY
+        List<CompanyCustomerSystemAuthorityPlatform> companyCustomerSystemAuthorityPlatforms = new ArrayList<>(companyCustomerSystemAuthority.getCompanyCustomerSystemAuthorityPlatforms());
 
-        return null;
+        companyCustomerSystemAuthorityRepository.save(companyCustomerSystemAuthority);
+
+        // COMPANY SYSTEM AUTHORITY PLATFORM
+        for (CompanyCustomerSystemAuthorityPlatform companyCustomerSystemAuthorityPlatform : companyCustomerSystemAuthorityPlatforms) {
+            companyCustomerSystemAuthorityPlatform.setCompanyCustomerSystemAuthority(companyCustomerSystemAuthority);
+        }
+        companyCustomerSystemAuthorityPlatformService.saveAll(headers, companyCustomerSystemAuthorityPlatforms, companyCustomerSystemAuthority.getDeletedCompanyCustomerSystemAuthorityPlatformIds());
+
+        return companyCustomerSystemAuthority.getCompanyCustomerSystemAuthorityId();
 
     }
 

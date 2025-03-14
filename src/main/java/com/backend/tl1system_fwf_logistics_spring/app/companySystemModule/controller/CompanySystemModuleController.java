@@ -34,16 +34,27 @@ public class CompanySystemModuleController {
 //      <<<<<< HEADERS >>>>>>
         Headers headers = headerUtil.initHeader(request);
 
+        if (filterDto.showAuthorityStatus() != null && filterDto.showAuthorityStatus() == 1){
+            headers.setRequestFields(List.of("companySystemAuthorities"));
+        }
+        else {
+            headers.setRequestFields(List.of(""));
+        }
+
+        List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
+        List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
+
         CompanySystemModuleFilterDto defaultFilter = CompanySystemModuleFilterDto.builder()
                 .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
                 .excludeCompanySystemModuleIds(filterDto.excludeCompanySystemModuleIds())
                 .activeStatus(filterDto.activeStatus())
                 .enableStatus(filterDto.enableStatus())
+                .sorting(sorts)
                 .build();
 
 //      <<<<<< DATA GENERATE >>>>>>
         Map<String, Object> filter = companySystemModuleUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
-        List<String> fields = companySystemModuleUtil.generateListingFields(headers, defaultFilter.requestFields(), defaultFilter.sorting());
+        List<String> fields = companySystemModuleUtil.generateListingFields(headers, requestFields, defaultFilter.sorting());
         List<Map<String, String>> sorting = companySystemModuleUtil.generateListingSorting(defaultFilter.sorting());
 
 //      <<<<<< DATA_EXECUTE >>>>>>

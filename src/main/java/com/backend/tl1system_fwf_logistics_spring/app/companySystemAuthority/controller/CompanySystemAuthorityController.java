@@ -147,7 +147,7 @@ public class CompanySystemAuthorityController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        authorityUtil.verify(headers, List.of("SAVBRN", "CRTBRN"), 1);
+        authorityUtil.verify(headers, List.of("SAVCSA", "CRTCSA"), 1);
 
         // LOGICAL VALIDATION
         companySystemAuthorityUtil.updateValidation(headers, updateDto);

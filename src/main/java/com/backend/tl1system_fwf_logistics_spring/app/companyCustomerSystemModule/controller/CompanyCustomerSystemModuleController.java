@@ -4,6 +4,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModul
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModule.service.CompanyCustomerSystemModuleService;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemModule.util.CompanyCustomerSystemModuleUtil;
 
+import com.backend.tl1system_fwf_logistics_spring.app.companySystemModule.model.CompanySystemModuleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
@@ -63,7 +64,12 @@ public class CompanyCustomerSystemModuleController {
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
-        headers.setRequestFields(List.of(""));
+        if (filterDto.showAuthorityStatus() != null && filterDto.showAuthorityStatus() == 1){
+            headers.setRequestFields(List.of("companyCustomerSystemAuthorities"));
+        }
+        else {
+            headers.setRequestFields(List.of(""));
+        }
 
         List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
@@ -76,6 +82,7 @@ public class CompanyCustomerSystemModuleController {
         CompanyCustomerSystemModuleFilterDto defaultFilter = CompanyCustomerSystemModuleFilterDto
                .builder()
                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
+               .excludeCompanyCustomerSystemModuleIds(filterDto.excludeCompanyCustomerSystemModuleIds())
                .activeStatus(1)
                .enableStatus(1)
                .sorting(sorts)

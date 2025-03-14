@@ -11,6 +11,8 @@ import java.util.UUID;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CompanySystemModuleFilterDto (
         String search,
+        Integer showAuthorityStatus,
+        List<String> systemModuleCodes,
         String moduleTitle,
         Integer activeStatus,
         Integer enableStatus,
