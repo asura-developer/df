@@ -32,6 +32,7 @@ public class Headers {
     private String deviceOS;
     private String deviceVersion;
     private String appVersion;
+    private Long buildNumber;
 
     private Branch operatedBranch;
     private UserAuth operatedBy;

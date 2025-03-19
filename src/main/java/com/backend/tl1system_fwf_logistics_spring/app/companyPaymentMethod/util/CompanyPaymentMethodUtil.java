@@ -86,7 +86,7 @@ public class CompanyPaymentMethodUtil {
         filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
 
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
-        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 501) ? pageSize : 25));
+        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 251) ? pageSize : 25));
         // 25, 50, 100, 250, 500
 
         return filter;

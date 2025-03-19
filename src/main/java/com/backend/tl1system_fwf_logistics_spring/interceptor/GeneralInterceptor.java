@@ -2,9 +2,11 @@ package com.backend.tl1system_fwf_logistics_spring.interceptor;
 
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.util.Strings;
+import com.fasterxml.jackson.core.type.TypeReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -12,21 +14,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.util.Set;
-import java.util.TimeZone;
+import java.util.*;
 
 @Component
 public class GeneralInterceptor implements HandlerInterceptor {
+
     private MsgLocaleUtil msgLocaleUtil;
     private AppUtil appUtil;
+
     @Autowired
     public void setMsgLocaleUtil(MsgLocaleUtil msgLocaleUtil) {
         this.msgLocaleUtil = msgLocaleUtil;
     }
+
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
         this.appUtil = appUtil;
     }
+
 
     private boolean isVersionOutdated(String clientVersion, String minVersion) {
         return compareVersions(clientVersion, minVersion) < 0;
@@ -60,7 +65,14 @@ public class GeneralInterceptor implements HandlerInterceptor {
 
         String timezone = request.getHeader("Timezone");
         String appVersion = Strings.isNotBlank(request.getHeader("App-Version")) ? request.getHeader("App-Version") : null;
-        String MIN_SUPPORTED_VERSION = "1.0.0";
+        Long buildNumber = Strings.isNotBlank(request.getHeader("Build-Number")) && appUtil.isNumber(request.getHeader("Build-Number")) ? Long.valueOf(request.getHeader("Build-Number")) : null;
+
+        String jsonString = "[" +
+                    "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 } " +
+                "]";
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<Map<String, Object>> availableVersions = objectMapper.readValue(jsonString, new TypeReference<>() {});
 
         // CHECK APP VERSION
         if (Strings.isBlank(appVersion)){
@@ -68,17 +80,41 @@ public class GeneralInterceptor implements HandlerInterceptor {
             errCode = HttpStatus.BAD_REQUEST;
             errMessage = msgLocaleUtil.setMessage(request, "APP_VERSION_REQUIRED");
         }
-        if (!errStatus && isVersionOutdated(appVersion, MIN_SUPPORTED_VERSION)){
-            errStatus = true;
-            errCode = HttpStatus.FORBIDDEN;
-            errMessage = msgLocaleUtil.setMessage(request, "APP_VERSION_OUTDATED");
-        }
 
-        // CHECK TIMEZONE VALID
-        if (!errStatus && Strings.isNotBlank(timezone) && !Set.of(TimeZone.getAvailableIDs()).contains(timezone)){
+        // CHECK APP BUILD NUMBER
+        if (!errStatus && buildNumber == null){
             errStatus = true;
             errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(request, "TIMEZONE_INVALID");
+            errMessage = msgLocaleUtil.setMessage(request, "BUILD_NUMBER_REQUIRED");
+        }
+
+        if (!errStatus) {
+
+            boolean isVersionOutdated = true;
+            for (Map<String, Object> availableVersion : availableVersions) {
+
+                String allowVersion = availableVersion.containsKey("appVersion") ? (String) availableVersion.get("appVersion") : null;
+                Long allowBuildNumber = availableVersion.containsKey("buildNumber") ? Long.valueOf(availableVersion.get("buildNumber").toString()) : null;
+
+                if (Objects.equals(allowVersion, appVersion) && Objects.equals(allowBuildNumber, buildNumber)) {
+                    isVersionOutdated = false;
+                    break;
+                }
+
+            }
+
+            if (isVersionOutdated) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(request, "VERSION_OUTDATED");
+            }
+
+            // CHECK TIMEZONE VALID
+            if (!errStatus && Strings.isNotBlank(timezone) && !Set.of(TimeZone.getAvailableIDs()).contains(timezone)) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(request, "TIMEZONE_INVALID");
+            }
         }
 
         if(errStatus){

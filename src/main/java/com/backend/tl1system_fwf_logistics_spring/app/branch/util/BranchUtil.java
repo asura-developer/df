@@ -142,7 +142,7 @@ public class BranchUtil {
         filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
 
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
-        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 1001) ? pageSize : 25));
+        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 251) ? pageSize : 25));
         // 25, 50, 100, 250, 500
 
         return filter;
@@ -338,6 +338,7 @@ public class BranchUtil {
             SELECT("brn.branch_id");
             SELECT("brn.branch_code");
             SELECT("COALESCE(brnt.branch_title, brn.branch_title) as branch_title_lang");
+            SELECT("brn.timezone");
 
         }}.toString();
 
@@ -346,6 +347,7 @@ public class BranchUtil {
             objMap.put("branchId", appUtil.hasColumn(rs, "branch_id"));
             objMap.put("branchCode", appUtil.hasColumn(rs, "branch_code"));
             objMap.put("branchTitle", appUtil.hasColumn(rs, "branch_title_lang"));
+            objMap.put("timezone", appUtil.hasColumn(rs, "timezone"));
             return objMap;
         };
         try {
@@ -377,6 +379,7 @@ public class BranchUtil {
             SELECT("brn.branch_id");
             SELECT("brn.branch_code");
             SELECT("COALESCE(brnt.branch_title, brn.branch_title) as branch_title_lang");
+            SELECT("brn.timezone");
             SELECT("brn.sub_company_id");
 
         }}.toString();
@@ -386,6 +389,7 @@ public class BranchUtil {
             objMap.put("branchId", appUtil.hasColumn(rs, "branch_id"));
             objMap.put("branchCode", appUtil.hasColumn(rs, "branch_code"));
             objMap.put("branchTitle", appUtil.hasColumn(rs, "branch_title_lang"));
+            objMap.put("timezone", appUtil.hasColumn(rs, "timezone"));
             objMap.put("subCompany", subCompanyUtil.getSelectionBySubCompanyId(headers, (UUID) appUtil.hasColumn(rs, "sub_company_id"), false));
             return objMap;
         };

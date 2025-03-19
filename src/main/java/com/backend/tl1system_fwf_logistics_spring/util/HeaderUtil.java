@@ -73,6 +73,7 @@ public class HeaderUtil {
         String deviceOS = null;
         String deviceVersion = null;
         String appVersion = null;
+        Long buildNumber = null;
         Long requestTime = null;
         String clientIp = null;
 
@@ -106,6 +107,7 @@ public class HeaderUtil {
             deviceOS = Strings.isNotBlank(request.getHeader("Device-OS")) ? request.getHeader("Device-OS") : null;
             deviceVersion = Strings.isNotBlank(request.getHeader("Device-Version")) ? request.getHeader("Device-Version") : null;
             appVersion = Strings.isNotBlank(request.getHeader("App-Version")) ? request.getHeader("App-Version") : null;
+            buildNumber = Strings.isNotBlank(request.getHeader("Build-Number")) && appUtil.isNumber(request.getHeader("Build-Number")) ? Long.valueOf(request.getHeader("Build-Number")) : null;
             requestTime = request.getHeader("Request-Time") != null && appUtil.isNumber(request.getHeader("Request-Time")) ? Long.valueOf(request.getHeader("Request-Time")) : null;
             clientIp = getClientIp(request);
 
@@ -124,6 +126,7 @@ public class HeaderUtil {
         headers.setDeviceOS(deviceOS);
         headers.setDeviceVersion(deviceVersion);
         headers.setAppVersion(appVersion);
+        headers.setBuildNumber(buildNumber);
         headers.setRequestTime(requestTime);
         headers.setClientIp(clientIp);
 

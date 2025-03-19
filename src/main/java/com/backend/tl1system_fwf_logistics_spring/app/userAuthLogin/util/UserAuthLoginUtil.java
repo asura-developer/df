@@ -13,7 +13,7 @@ public class UserAuthLoginUtil {
         Map<String , Object> filter = new LinkedHashMap<>();
         filter.put("userAuthId", headers.getOperatedBy().getUserAuthId());
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
-        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 501) ? pageSize : 25));
+        filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 251) ? pageSize : 25));
         return filter;
 
     }
