@@ -533,7 +533,7 @@ public class CompanySystemAuthorityUtil {
 
                     // REPLACE COMPANY SYSTEM AUTHORITY PLATFORM ID IF ALREADY EXIST
                     if (companySystemAuthorityPlatformExist != null){
-                        if (companySystemAuthorityPlatform.getCompanySystemAuthorityPlatformId() != null){
+                        if (companySystemAuthorityPlatform.getCompanySystemAuthorityPlatformId() == null){
                             companySystemAuthorityPlatform.setCompanySystemAuthorityPlatformId(companySystemAuthorityPlatformExist.getCompanySystemAuthorityPlatformId());
                         }
                     }

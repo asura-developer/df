@@ -96,6 +96,9 @@ tasks.named('test') {
 }
 
 jib {
+    from {
+        image = "eclipse-temurin:17-jre-alpine"
+    }
     to {
         image = "tlairexpressdev2/${project.name}"
         auth {
