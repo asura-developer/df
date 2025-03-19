@@ -31,7 +31,7 @@ public class CompanySystemModuleController {
                                                           @RequestBody CompanySystemModuleFilterDto filterDto,
                                                           HttpServletRequest request) {
 
-//      <<<<<< HEADERS >>>>>>
+        // HEADERS
         Headers headers = headerUtil.initHeader(request);
 
         if (filterDto.showAuthorityStatus() != null && filterDto.showAuthorityStatus() == 1){
@@ -52,15 +52,15 @@ public class CompanySystemModuleController {
                 .sorting(sorts)
                 .build();
 
-//      <<<<<< DATA GENERATE >>>>>>
+        // DATA GENERATE
         Map<String, Object> filter = companySystemModuleUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
         List<String> fields = companySystemModuleUtil.generateListingFields(headers, requestFields, defaultFilter.sorting());
         List<Map<String, String>> sorting = companySystemModuleUtil.generateListingSorting(defaultFilter.sorting());
 
-//      <<<<<< DATA_EXECUTE >>>>>>
+        // DATA_EXECUTE
         Map<String, Object> companySystemModules = companySystemModuleService.getCompanySystemModuleList(headers, filter, fields, sorting);
 
-//      <<<<<< DATA_RESPONSE >>>>>>
+        // DATA_RESPONSE
         return PayloadApi.builder()
                 .success(true)
                 .code(200)

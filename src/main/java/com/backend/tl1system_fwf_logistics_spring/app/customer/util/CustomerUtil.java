@@ -157,7 +157,7 @@ public class CustomerUtil {
 
         do {
 
-            accountNumber = new Random().nextInt(1000001, 9999999);
+            accountNumber = new Random().nextInt(100001, 999999);
 
         } while (sqlUtil.findRecordExistString("customer", "account_number", Integer.toString(accountNumber)));
 
@@ -653,11 +653,11 @@ public class CustomerUtil {
 
         if (Strings.isNotBlank(createDto.accountNumber())){
 
-            if (createDto.accountNumber().trim().replace(" ", "").length() != 7){
+            if (createDto.accountNumber().trim().replace(" ", "").length() != 6){
 
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ACCOUNT_NUMBER_MUSE_BE_7_CHARACTERS") + " :(" + createDto.accountNumber() + ").";
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ACCOUNT_NUMBER_MUSE_BE_6_CHARACTERS") + " :(" + createDto.accountNumber() + ").";
             }
             else {
 

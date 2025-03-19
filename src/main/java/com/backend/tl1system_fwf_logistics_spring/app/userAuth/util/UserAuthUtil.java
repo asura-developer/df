@@ -155,7 +155,7 @@ public class UserAuthUtil {
 
         do {
 
-            accountNumber = new Random().nextInt(1000001, 9999999);
+            accountNumber = new Random().nextInt(100001, 999999);
 
         } while (sqlUtil.findRecordExistString("user_auth", "account_number", Integer.toString(accountNumber)));
 
