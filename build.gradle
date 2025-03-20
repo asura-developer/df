@@ -107,6 +107,7 @@ jib {
         }
     }
     container {
+        workingDirectory = '/app'
         environment = [
                 'SPRING_PROFILES_ACTIVE': 'stag'
         ]
