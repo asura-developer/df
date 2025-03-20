@@ -59,7 +59,7 @@ public class CompanySystemAuthorityController {
                 .build();
 
         // DATA GENERATE
-        Map<String, Object> filter = companySystemAuthorityUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
+        Map<String, Object> filter = companySystemAuthorityUtil.generateListingFilter(headers, pageNum, pageSize, true, defaultFilter);
         List<String> fields = companySystemAuthorityUtil.generateListingFields(headers, requestFields, sorts, 0);
         List<Map<String, String>> sorting = companySystemAuthorityUtil.generateListingSorting(sorts);
 

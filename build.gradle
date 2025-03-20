@@ -112,3 +112,9 @@ jib {
         ]
     }
 }
+
+// Build and Push Image to Docker Hub
+// ./gradlew jib --parallel --info
+
+// Build Image Only
+// ./gradlew jibDockerBuild

@@ -53,7 +53,7 @@ public class CompanySystemModuleController {
                 .build();
 
         // DATA GENERATE
-        Map<String, Object> filter = companySystemModuleUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
+        Map<String, Object> filter = companySystemModuleUtil.generateListingFilter(headers, pageNum, pageSize, true, defaultFilter);
         List<String> fields = companySystemModuleUtil.generateListingFields(headers, requestFields, defaultFilter.sorting());
         List<Map<String, String>> sorting = companySystemModuleUtil.generateListingSorting(defaultFilter.sorting());
 
