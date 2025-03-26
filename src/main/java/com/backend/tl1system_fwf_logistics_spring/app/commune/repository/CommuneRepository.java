@@ -17,4 +17,14 @@ public interface CommuneRepository extends CrudRepository<Commune, UUID> {
          nativeQuery = true
  )
  Commune findByCommuneIdActive(UUID communeId);
+
+ @Query(
+         value = "select count(commune_id) from commune " +
+                 "where district_id = :districtId " +
+                 "and enable_status = 1 " +
+                 "and deleted_status = 0",
+
+         nativeQuery = true
+ )
+ Integer countByDistrictId(UUID districtId);
 }

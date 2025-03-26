@@ -1,6 +1,7 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.district.repository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.commune.repository.CommuneRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -29,7 +30,7 @@ public class DistrictDaoImpl implements DistrictDao {
     private final JdbcTemplate jdbcTemplate;
     private final MsgLocaleUtil msgLocaleUtil;
     private final UserAuthUtil userAuthUtil;
-
+    private final CommuneRepository communeRepository;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -50,6 +51,10 @@ public class DistrictDaoImpl implements DistrictDao {
 
                 for (String field : listFields) {
                     switch (field) {
+
+                        case "showNextLocationStatus":
+                            objMap.put("nextLocationStatus", communeRepository.countByDistrictId((UUID) objMap.get("districtId") ) > 0 ? 1 : 0);
+                            break;
 
                         case "province":
                         case "provinceTitle":

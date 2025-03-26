@@ -12,6 +12,7 @@ public record VillageFilterDto(
                 List<String> villageCodes,
                 List<String> villageShortCodes,
                 List<UUID> communeIds,
+                Integer showNextLocationStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,
