@@ -19,4 +19,13 @@ public interface ProvinceRepository extends CrudRepository<Province, UUID> {
          nativeQuery = true
  )
  Province findByProvinceIdActive(UUID provinceId);
+ @Query(
+         value = "select count(province_id) from province " +
+                 "where country_id = :countryId " +
+                 "and enable_status = 1 " +
+                 "and deleted_status = 0",
+
+         nativeQuery = true
+ )
+ Integer countByCountryId(UUID countryId);
 }

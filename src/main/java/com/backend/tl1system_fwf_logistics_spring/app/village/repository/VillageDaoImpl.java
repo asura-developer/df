@@ -54,6 +54,10 @@ public class VillageDaoImpl implements VillageDao {
                 for (String field : listFields) {
                     switch (field) {
 
+                        case "showNextLocationStatus":
+                            objMap.put("nextLocationStatus", 0);
+                            break;
+                            
                         case "commune":
                         case "communeTitle":
                             Map<String, Object> communeMap = new LinkedHashMap<>();

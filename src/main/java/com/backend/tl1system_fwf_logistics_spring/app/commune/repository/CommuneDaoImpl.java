@@ -2,6 +2,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.commune.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.village.repository.VillageRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
@@ -28,6 +29,7 @@ public class CommuneDaoImpl implements CommuneDao {
     private final MsgLocaleUtil msgLocaleUtil;
     private final DistrictUtil districtUtil;
     private final UserAuthUtil userAuthUtil;
+    private final VillageRepository villageRepository;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -48,6 +50,10 @@ public class CommuneDaoImpl implements CommuneDao {
 
                 for (String field : listFields) {
                     switch (field) {
+
+                        case "showNextLocationStatus":
+                            objMap.put("nextLocationStatus", villageRepository.countByCommuneId((UUID) objMap.get("communeId") ) > 0 ? 1 : 0);
+                            break;
 
                         case "district":
                         case "districtTitle":

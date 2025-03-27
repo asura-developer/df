@@ -65,7 +65,12 @@ public class VillageController {
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
-        headers.setRequestFields(List.of(""));
+        if (filterDto.showNextLocationStatus() != null && filterDto.showNextLocationStatus() == 1){
+            headers.setRequestFields(List.of("showNextLocationStatus"));
+        }
+        else {
+            headers.setRequestFields(List.of(""));
+        }
 
         List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();

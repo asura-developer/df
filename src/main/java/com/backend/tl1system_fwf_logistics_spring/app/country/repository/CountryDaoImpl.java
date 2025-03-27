@@ -1,6 +1,7 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.country.repository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.province.repository.ProvinceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -27,6 +28,7 @@ public class CountryDaoImpl implements CountryDao {
     private final JdbcTemplate jdbcTemplate;
     private final MsgLocaleUtil msgLocaleUtil;
     private final UserAuthUtil userAuthUtil;
+    private final ProvinceRepository provinceRepository;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -47,6 +49,10 @@ public class CountryDaoImpl implements CountryDao {
 
                 for (String field : listFields) {
                     switch (field) {
+
+                        case "showNextLocationStatus":
+                            objMap.put("nextLocationStatus", provinceRepository.countByCountryId((UUID) objMap.get("countryId") ) > 0 ? 1 : 0);
+                            break;
 
                         case "countryTitleNative":
                             objMap.put("countryTitleNative", appUtil.hasColumn(rs, "country_title_native"));

@@ -11,6 +11,7 @@ public record ProvinceFilterDto(
                 String provinceTitle,
                 List<String> provinceCodes,
                 List<UUID> countryIds,
+                Integer showNextLocationStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 List<String> requestFields,

@@ -2,6 +2,7 @@
 package com.backend.tl1system_fwf_logistics_spring.app.province.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -29,6 +30,7 @@ public class ProvinceDaoImpl implements ProvinceDao {
     private final MsgLocaleUtil msgLocaleUtil;
     private final UserAuthUtil userAuthUtil;
     private final CountryUtil countryUtil;
+    private final DistrictRepository districtRepository;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -49,6 +51,10 @@ public class ProvinceDaoImpl implements ProvinceDao {
 
                 for (String field : listFields) {
                     switch (field) {
+
+                        case "showNextLocationStatus":
+                            objMap.put("nextLocationStatus", districtRepository.countByProvinceId((UUID) objMap.get("provinceId") ) > 0 ? 1 : 0);
+                            break;
 
                         case "country":
                         case "countryTitle":

@@ -10,6 +10,7 @@ public record CountryFilterDto(
                 String search,
                 List<String> countryCodes,
                 List<String> countryShortCodes,
+                Integer showNextLocationStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,
