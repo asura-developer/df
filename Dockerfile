@@ -28,7 +28,8 @@ WORKDIR /app
 # Copy the built JAR from the builder stage
 COPY --from=builder /app/build/libs/*1.0.0.jar app.jar
 
-ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=stag", "app.jar"]
+#ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=stag", "app.jar"]
+ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=prod", "app.jar"]
 
 
 # Optionally: Tag and push the image to Docker Hub or a registry
@@ -45,4 +46,9 @@ ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=stag", "app.jar"]
 # To run the container and map ports
 # docker run -d -p <host-port>:<container-port> --name <container-name> <your-dockerhub-username>/<repository-name>:<tag>
 
+
+# Staging
 # Example: docker run -d -p 8484:8484 --network=host -v /root/apps/rsa-keys/tl1system_fwf_logistics_spring/staging/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring
+
+# Production
+# Example: docker run -d -p 8484:8484 --network=host -v /root/apps/rsa-keys/tl1system_fwf_logistics_spring/production/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring

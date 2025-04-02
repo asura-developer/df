@@ -78,6 +78,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     implementation group: 'org.springframework.boot', name: 'spring-boot-starter-data-mongodb', version: '3.4.2'
+
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3'
 
@@ -109,8 +110,9 @@ jib {
     container {
         workingDirectory = '/app'
         environment = [
-                'SPRING_PROFILES_ACTIVE': 'stag'
+                'SPRING_PROFILES_ACTIVE': 'prod'
         ]
+        creationTime = "USE_CURRENT_TIMESTAMP"
     }
 }
 
