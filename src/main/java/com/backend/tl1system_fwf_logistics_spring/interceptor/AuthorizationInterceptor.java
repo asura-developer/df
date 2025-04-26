@@ -49,6 +49,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         String errMessage = "";
 
         String username = null;
+        LocalDateTime now = LocalDateTime.now();
 
         username = headers.getOperatedBy() != null ? headers.getOperatedBy().getUsername() : null;
 
@@ -77,11 +78,20 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
 
                 }
 
+                // CHECK OPERATION ACTIVE
+                if (!errStatus && userActive.getOperationActiveAt().isAfter(now)) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.FORBIDDEN;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_IS_NOT_ACTIVE");
+
+                }
+
                 // CHECK FORCE CHANGE PASSWORD
                 if (!errStatus && userActive.getForceChangePassword() == 1) {
 
                     errStatus = true;
-                    errCode = HttpStatus.UNAUTHORIZED;
+                    errCode = HttpStatus.FORBIDDEN;
                     errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRED_CHANGE_PASSWORD");
 
                 }
@@ -89,13 +99,12 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
                 // CHECK PASSWORD EXPIRE
                 if (!errStatus && userActive.getPasswordExpireAt() != null) {
 
-                    LocalDateTime now = LocalDateTime.now();
                     LocalDateTime passwordExpireAt = userActive.getPasswordExpireAt();
 
                     if (passwordExpireAt.isBefore(now)) {
 
                         errStatus = true;
-                        errCode = HttpStatus.UNAUTHORIZED;
+                        errCode = HttpStatus.FORBIDDEN;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRED");
                     }
                 }
