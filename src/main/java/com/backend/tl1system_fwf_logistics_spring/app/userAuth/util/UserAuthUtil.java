@@ -1082,8 +1082,24 @@ public class UserAuthUtil {
         }
         data.setForceChangePassword(userAuth.getForceChangePassword() != null ? userAuth.getForceChangePassword() : 0);
         data.setAllowChangePassword(userAuth.getAllowChangePassword() != null ? userAuth.getAllowChangePassword() : 0 );
-        data.setPasswordExpireAt(userAuth.getPasswordExpireAt());
-        data.setPasswordExpireInSecond(userAuth.getPasswordExpireInSecond());
+
+        if (updateStatus == 0) {
+            data.setPasswordExpireInSecond(userAuth.getPasswordExpireInSecond());
+            data.setPasswordExpireAt(userAuth.getPasswordExpireAt());
+        }
+        else {
+            if (userAuth.getPasswordExpireInSecond() != null && userAuth.getPasswordExpireInSecond() > 0) {
+                if (!userAuth.getPasswordExpireInSecond().equals(data.getPasswordExpireInSecond())) {
+                    data.setPasswordExpireInSecond(userAuth.getPasswordExpireInSecond());
+                    data.setPasswordExpireAt(LocalDateTime.now().plusSeconds(userAuth.getPasswordExpireInSecond()));
+                }
+
+            }
+            else {
+                data.setPasswordExpireInSecond(null);
+                data.setPasswordExpireAt(null);
+            }
+        }
 
 
         data.setStaffId(userAuth.getStaffId().strAccept(36));

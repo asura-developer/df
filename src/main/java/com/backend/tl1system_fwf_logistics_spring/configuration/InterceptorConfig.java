@@ -53,6 +53,7 @@ public class InterceptorConfig implements WebMvcConfigurer {
         registry.addInterceptor(tokenValidInterceptor)
                 .excludePathPatterns(
                         "/api/rest/v1/auth/login",
+                        "/api/rest/v1/auth/logout",
                         "/api/rest/v1/auth/generate/secret-key",
                         "/file-manager/**"
                 );
@@ -61,6 +62,7 @@ public class InterceptorConfig implements WebMvcConfigurer {
         registry.addInterceptor(authorizationInterceptor)
                 .excludePathPatterns(
                         "/api/rest/v1/auth/login",
+                        "/api/rest/v1/auth/logout",
                         "/api/rest/v1/auth/change-password",
                         "/api/rest/v1/auth/generate/secret-key",
                         "/file-manager/**"

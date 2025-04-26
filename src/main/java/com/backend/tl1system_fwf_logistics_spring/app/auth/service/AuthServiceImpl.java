@@ -151,7 +151,7 @@ public class AuthServiceImpl implements AuthService {
         userAuth.setLastChangePasswordAt(LocalDateTime.now());
 
         if (userAuth.getPasswordExpireInSecond() != null && userAuth.getPasswordExpireInSecond() > 0) {
-            userAuth.setPasswordExpireAt(LocalDateTime.now().plusMinutes(userAuth.getPasswordExpireInSecond()));
+            userAuth.setPasswordExpireAt(LocalDateTime.now().plusSeconds(userAuth.getPasswordExpireInSecond()));
         }
         else {
             userAuth.setPasswordExpireAt(null);
