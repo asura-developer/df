@@ -894,8 +894,8 @@ public class UserAuthDaoImpl implements UserAuthDao {
 
             LocalDateTime now = LocalDateTime.now();
 
-            Integer passwordExpireIn = appUtil.hasColumn(rs, "password_expire_in") != null ? (Integer) appUtil.hasColumn(rs, "password_expire_in") : null;
-            LocalDateTime passwordExpireAt = appUtil.hasColumn(rs, "password_expire_at") != null ? (LocalDateTime) appUtil.hasColumn(rs, "password_expire_at") : null;
+            Integer passwordExpireIn = appUtil.hasColumn(rs, "password_expire_in_second") != null ? (Integer) appUtil.hasColumn(rs, "password_expire_in_second") : null;
+            LocalDateTime passwordExpireAt = appUtil.hasColumn(rs, "password_expire_at") != null ? appUtil.localDateTimePassValue(appUtil.hasColumn(rs, "password_expire_at")) : null;
 
             boolean isNeverExpire = passwordExpireAt == null && passwordExpireIn == null;
             int passwordExpired = (!isNeverExpire && (passwordExpireAt != null && passwordExpireAt.isBefore(now))) ? 1 : 0;
