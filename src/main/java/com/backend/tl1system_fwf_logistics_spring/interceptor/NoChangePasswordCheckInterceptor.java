@@ -66,7 +66,7 @@ public class NoChangePasswordCheckInterceptor implements HandlerInterceptor {
 
             }
 
-            if (!errStatus && userActive.getAllowChangePassword() == 0) {
+            if (!errStatus && userActive.getForceChangePassword() == 0 && userActive.getAllowChangePassword() != 1) {
 
                 errStatus = true;
                 errCode = HttpStatus.FORBIDDEN;

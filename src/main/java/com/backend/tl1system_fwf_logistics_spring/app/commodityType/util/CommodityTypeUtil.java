@@ -299,22 +299,40 @@ public class CommodityTypeUtil {
         return commodityTypeMapStruct.commodityTypeUpdateDtoToCommodityType(updateDto);
     }
 
-    public void createValidation(Headers headers, CommodityTypeCreateDto commodityTypeCreateDto){
-        //LOGIC HERE
-    }
-    public void updateValidation(Headers headers, CommodityTypeUpdateDto commodityTypeUpdateDto){
+    public void createValidation(Headers headers, CommodityTypeCreateDto createDto){
 
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
 
-        CommodityType commodityType = commodityTypeRepository.findByCommodityTypeId(commodityTypeUpdateDto.commodityTypeId());
+        CommodityType commodityType = commodityTypeRepository.findByCommodityTypeCode(createDto.commodityTypeCode());
+
+        if (commodityType != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMODITY_TYPE_CODE_ALREADY_EXIST") + " :(" + createDto.commodityTypeCode() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
+    }
+    public void updateValidation(Headers headers, CommodityTypeUpdateDto updateDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        CommodityType commodityType = commodityTypeRepository.findByCommodityTypeId(updateDto.commodityTypeId());
 
         if (commodityType == null){
 
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMODITY_TYPE_ID_NOT_FOUND") + " :(" + commodityTypeUpdateDto.commodityTypeId() + ").";
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMODITY_TYPE_ID_NOT_FOUND") + " :(" + updateDto.commodityTypeId() + ").";
         }
 
         if (errStatus){

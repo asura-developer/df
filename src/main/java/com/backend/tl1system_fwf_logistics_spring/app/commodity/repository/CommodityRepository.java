@@ -17,4 +17,11 @@ public interface CommodityRepository extends CrudRepository<Commodity, UUID> {
             nativeQuery = true
     )
     Commodity findByCommodityId(UUID commodityId);
+
+    @Query(
+            value = "select * from commodity " +
+                    "where commodity_code = :commodityCode ",
+            nativeQuery = true
+    )
+    Commodity findByCommodityCode(String commodityCode);
 }

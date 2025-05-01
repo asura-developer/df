@@ -1,11 +1,13 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.customer.service;
 
+import com.backend.tl1system_fwf_logistics_spring.app.approachStatus.model.ApproachStatus;
+import com.backend.tl1system_fwf_logistics_spring.app.approachStatus.repository.ApproachStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerDao;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.service.CustomerAddressService;
-import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.service.CustomerFileManagerService;
+import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.model.CustomerApproachStatus;
+import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.repository.CustomerApproachStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.service.CustomerSystemRoleService;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -24,6 +26,8 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerDao customerDao;
     private final CustomerRepository customerRepository;
     private final CustomerSystemRoleService customerSystemRoleService;
+    private final CustomerApproachStatusRepository customerApproachStatusRepository;
+    private final ApproachStatusRepository approachStatusRepository;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -73,9 +77,39 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public UUID save(Headers headers, Customer customer) {
 
+        boolean isNewCustomer = customer.getCustomerId() == null;
+
         List<CustomerSystemRole> customerSystemRoles = new ArrayList<>(customer.getCustomerSystemRoles());
 
         customerRepository.save(customer);
+
+        if (isNewCustomer) {
+
+            if (customer.getCustomerStatus() == 1) { // Approach
+
+                ApproachStatus approachStatus = approachStatusRepository.findByApproachStatusCode("APR");
+
+                CustomerApproachStatus customerApproachStatus = new CustomerApproachStatus();
+                customerApproachStatus.setCustomer(customer);
+                customerApproachStatus.setApproachStatus(approachStatus);
+
+                customerApproachStatus.setCreatedBy(headers.getOperatedBy());
+                customerApproachStatus.setCreatedAt(headers.getOperatedAt());
+
+                customerApproachStatus.setActiveAt(headers.getOperatedAt());
+                customerApproachStatus.setOperationStatus(1);
+                customerApproachStatus.setVisibleStatus(1);
+                customerApproachStatus.setEnableStatus(1);
+                customerApproachStatus.setDeletedStatus(0);
+
+                customerApproachStatusRepository.save(customerApproachStatus);
+
+                Customer customerUpdate = customerRepository.findByCustomerId(customer.getCustomerId());
+                customerUpdate.setCustomerApproachStatus(customerApproachStatus);
+                customerRepository.save(customerUpdate);
+
+            }
+        }
 
         if (!customerSystemRoles.isEmpty()){
             for (CustomerSystemRole customerSystemRole : customerSystemRoles){

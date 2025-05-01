@@ -20,10 +20,13 @@ public record CustomerUpdateDto(
         UUID branchId,
         UUID parentCustomerId,
         @NotNull
+        UUID customerCategoryId,
         UUID companyCustomerTypeId,
+        @NotNull
+        UUID customerSectorId,
+        Integer awardedRequiredStatus,
         UUID companyCustomerPlatformId,
         UUID salesmanTeamId,
-        @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
@@ -32,24 +35,17 @@ public record CustomerUpdateDto(
         String remarkDescription,
 
         // Contact
-        @NotBlank
         String firstName,
-        @NotBlank
         String lastName,
-        @NotBlank
         String fullName,
         @NotBlank
         String gender,
         @NotBlank
         String phoneNumber,
         String email,
-        @NotBlank
         String address,
-        @NotNull
         UUID countryId,
-        @NotNull
         UUID provinceId,
-        @NotNull
         UUID districtId,
         UUID communeId,
         UUID villageId,
@@ -57,9 +53,7 @@ public record CustomerUpdateDto(
         Double mapLongitude,
 
         // Security
-        @NotBlank
         String username,
-        @NotBlank
         String password,
         String authPassword,
         Integer forceChangePassword,

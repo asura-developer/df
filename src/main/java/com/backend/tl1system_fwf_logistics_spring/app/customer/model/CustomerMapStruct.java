@@ -9,7 +9,9 @@ import org.mapstruct.Mapping;
 public interface CustomerMapStruct {
 
      @Mapping(target = "companyCustomerPlatform.companyCustomerPlatformId", source = "companyCustomerPlatformId")
+     @Mapping(target = "customerCategory.customerCategoryId", source = "customerCategoryId")
      @Mapping(target = "companyCustomerType.companyCustomerTypeId", source = "companyCustomerTypeId")
+     @Mapping(target = "customerSector.customerSectorId", source = "customerSectorId")
      @Mapping(target = "branch.branchId", source = "branchId")
      @Mapping(target = "operationBranch.branchId", source = "operationBranchId")
      @Mapping(target = "country.countryId", source = "countryId")
@@ -22,7 +24,9 @@ public interface CustomerMapStruct {
      Customer customerCreateDtoToCustomer(CustomerCreateDto customerCreateDto);
 
      @Mapping(target = "companyCustomerPlatform.companyCustomerPlatformId", source = "companyCustomerPlatformId")
+     @Mapping(target = "customerCategory.customerCategoryId", source = "customerCategoryId")
      @Mapping(target = "companyCustomerType.companyCustomerTypeId", source = "companyCustomerTypeId")
+     @Mapping(target = "customerSector.customerSectorId", source = "customerSectorId")
      @Mapping(target = "branch.branchId", source = "branchId")
      @Mapping(target = "operationBranch.branchId", source = "operationBranchId")
      @Mapping(target = "country.countryId", source = "countryId")

@@ -23,6 +23,12 @@ public interface CommodityTypeRepository extends CrudRepository<CommodityType, U
                    "and deleted_status = 0",
            nativeQuery = true
    )
-   CommodityType findCommodityTypeByCommodityTypeIdActive(UUID commodityTypeId);
+   CommodityType findByCommodityTypeIdActive(UUID commodityTypeId);
 
+   @Query(
+           value = "select * from commodity_type " +
+                   "where commodity_type_code = :commodityTypeCode ",
+           nativeQuery = true
+   )
+   CommodityType findByCommodityTypeCode(String commodityTypeCode);
 }

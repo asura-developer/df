@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.commodity.util;
 import com.backend.tl1system_fwf_logistics_spring.app.commodity.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.commodity.repository.CommodityRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.commodityType.model.CommodityType;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -13,6 +14,7 @@ import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -301,11 +303,48 @@ public class CommodityUtil {
         return commodityMapStruct.commodityUpdateDtoToCommodity(updateDto);
     }
 
-    public void createValidation(Headers headers, CommodityCreateDto commodityCreateDto){
-        //LOGIC HERE
+    public void createValidation(Headers headers, CommodityCreateDto createDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Commodity commodity = commodityRepository.findByCommodityCode(createDto.commodityCode());
+
+        if (commodity != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMODITY_CODE_ALREADY_EXIST") + " :(" + createDto.commodityCode() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
     }
-    public void updateValidation(Headers headers, CommodityUpdateDto commodityUpdateDto){
-        //LOGIC HERE
+    public void updateValidation(Headers headers, CommodityUpdateDto updateDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Commodity commodity = commodityRepository.findByCommodityId(updateDto.commodityTypeId());
+
+        if (commodity == null){
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMODITY_ID_NOT_FOUND") + " :(" + updateDto.commodityId() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
+
     }
     public Commodity data(Headers headers, Commodity commodity, Integer updateStatus){
 

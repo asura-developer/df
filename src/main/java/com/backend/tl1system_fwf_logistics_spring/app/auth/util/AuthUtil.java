@@ -110,11 +110,14 @@ public class AuthUtil {
             errMessage =  msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_MUST_BE_DEFERENCE");
         }
 
-        if(!errStatus && allowChangePassword != 1){
+        if(!errStatus) {
+            assert userAuth != null;
+            if (userAuth.getForceChangePassword() == 0 && allowChangePassword != 1) {
 
-            errStatus = true;
-            errCode = HttpStatus.FORBIDDEN;
-            errMessage =  msgLocaleUtil.setMessage(headers.getRequest(), "NO_PERMISSION_CHANGE_PASSWORD");
+                errStatus = true;
+                errCode = HttpStatus.FORBIDDEN;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "NO_PERMISSION_CHANGE_PASSWORD");
+            }
         }
 
         if(!errStatus && !(enableStatus == 1 && deletedStatus == 0 && Strings.isNotBlank(password) && Strings.isNotBlank(changePasswordDto.currentPassword()) && BCrypt.checkpw(changePasswordDto.currentPassword(), password))){

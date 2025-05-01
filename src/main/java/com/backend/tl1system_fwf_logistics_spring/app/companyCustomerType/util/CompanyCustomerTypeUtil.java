@@ -286,7 +286,7 @@ public class CompanyCustomerTypeUtil {
 
             if (isCheckedExist) {
 
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "BRAND_ID_NOT_FOUND");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ID_NOT_FOUND");
             }
         }
 

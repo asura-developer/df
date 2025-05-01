@@ -20,10 +20,15 @@ public record CustomerCreateDto(
         UUID branchId,
         UUID parentCustomerId,
         @NotNull
+        UUID customerCategoryId,
         UUID companyCustomerTypeId,
+        @NotNull
+        UUID customerSectorId,
+        @NotNull
+        Integer customerStatus, // 1=Approach, 2=Awarded
+        Integer awardedRequiredStatus,
         UUID companyCustomerPlatformId,
         UUID salesmanTeamId,
-        @NotNull
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
         LocalDateTime activeAt,
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
@@ -32,24 +37,17 @@ public record CustomerCreateDto(
         String remarkDescription,
 
         // Contact
-        @NotBlank
         String firstName,
-        @NotBlank
         String lastName,
-        @NotBlank
         String fullName,
         @NotBlank
         String gender,
         @NotBlank
         String phoneNumber,
         String email,
-        @NotBlank
         String address,
-        @NotNull
         UUID countryId,
-        @NotNull
         UUID provinceId,
-        @NotNull
         UUID districtId,
         UUID communeId,
         UUID villageId,
@@ -57,9 +55,7 @@ public record CustomerCreateDto(
         Double mapLongitude,
 
         // Security
-        @NotBlank
         String username,
-        @NotBlank
         String password,
         Integer forceChangePassword,
         Integer allowChangePassword,

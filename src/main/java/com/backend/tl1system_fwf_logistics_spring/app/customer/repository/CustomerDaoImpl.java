@@ -7,8 +7,9 @@ import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerPlatform.ut
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerType.util.CompanyCustomerTypeUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.util.CustomerUtil;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.util.CustomerAddressUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.customerCategory.util.CustomerCategoryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.util.CustomerFileManagerUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSector.util.CustomerSectorUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.util.SalesmanTeamUtil;
@@ -49,8 +50,9 @@ public class CustomerDaoImpl implements CustomerDao {
     private final DistrictUtil districtUtil;
     private final CommuneUtil communeUtil;
     private final VillageUtil villageUtil;
-    private final CustomerAddressUtil customerAddressUtil;
     private final SalesmanTeamUtil salesmanTeamUtil;
+    private final CustomerCategoryUtil customerCategoryUtil;
+    private final CustomerSectorUtil customerSectorUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -235,10 +237,6 @@ public class CustomerDaoImpl implements CustomerDao {
         List<UUID> companyCustomerPlatformIds = (List<UUID>) filter.get("companyCustomerPlatformIds");
         List<UUID> companyCustomerTypeIds = (List<UUID>) filter.get("companyCustomerTypeIds");
         List<String> salesReferenceIds = (List<String>) filter.get("salesReferenceIds");
-
-        List<String> nationalIdNumbers = (List<String>) filter.get("nationalIdNumbers");
-        List<String> passportNumbers = (List<String>) filter.get("passportNumbers");
-
         List<String> accountNumbers = (List<String>) filter.get("accountNumbers");
         List<String> usernames = (List<String>) filter.get("usernames");
         String customerName = (String) filter.get("customerName");
@@ -259,8 +257,8 @@ public class CustomerDaoImpl implements CustomerDao {
 
         sql.FROM("customer as csm");
 
-        sql.JOIN("company_customer_type as cct on cct.company_customer_type_id = csm.company_customer_type_id");
-        sql.JOIN("system_customer_type as sct on sct.system_customer_type_id = cct.system_customer_type_id");
+        sql.LEFT_OUTER_JOIN("company_customer_type as cct on cct.company_customer_type_id = csm.company_customer_type_id");
+        sql.LEFT_OUTER_JOIN("system_customer_type as sct on sct.system_customer_type_id = cct.system_customer_type_id");
         sql.LEFT_OUTER_JOIN("company_customer_type_title as cctt on cctt.company_customer_type_id = cct.company_customer_type_id and cctt.lang = '"+ headers.getLanguage() +"' and cctt.enable_status = 1 and cctt.deleted_status = 0");
 
         if(aliasTables.contains("scpn")){
@@ -369,7 +367,7 @@ public class CustomerDaoImpl implements CustomerDao {
         else {
 
             sql.AND();
-            sql.WHERE("sct.system_customer_type_code != 'WLK'");
+            sql.WHERE("sct.system_customer_type_code != 'WLK' or csm.company_customer_type_id is null");
         }
 
         if (salesReferenceIds != null && !salesReferenceIds.isEmpty()){
@@ -622,6 +620,10 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.customer_id");
         sql.SELECT("csm.customer_code");
         sql.SELECT("csm.account_number");
+        sql.SELECT("csm.customer_category_id");
+        sql.SELECT("csm.company_customer_type_id");
+        sql.SELECT("csm.customer_sector_id");
+        sql.SELECT("csm.customer_status");
         sql.SELECT("csm.customer_name");
         sql.SELECT("csm.username");
         sql.SELECT("csm.first_name");
@@ -658,10 +660,9 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.map_longitude");
         sql.SELECT("csm.postal_code");
         sql.SELECT("csm.pod_at_branch_status");
-        sql.SELECT("csm.company_customer_platform_id");
-        sql.SELECT("csm.company_customer_type_id");
-        sql.SELECT("csm.salesman_team_id");
         sql.SELECT("csm.parent_customer_id");
+        sql.SELECT("csm.company_customer_platform_id");
+        sql.SELECT("csm.salesman_team_id");
 
         sql.SELECT("csm.remark_description");
 
@@ -677,6 +678,10 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("customerId", appUtil.hasColumn(rs, "customer_id"));
             objMap.put("customerCode", appUtil.hasColumn(rs, "customer_code"));
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
+            objMap.put("customerCategory", customerCategoryUtil.getSelectionByCustomerCategoryId(headers, (UUID) appUtil.hasColumn(rs, "customer_category_id"), false));
+            objMap.put("companyCustomerType", companyCustomerTypeUtil.getSelectionByCompanyCustomerTypeId(headers, (UUID) appUtil.hasColumn(rs, "company_customer_type_id"), false));
+            objMap.put("customerSector", customerSectorUtil.getSelectionByCustomerSectorId(headers, (UUID) appUtil.hasColumn(rs, "customer_sector_id"), false));
+            objMap.put("customerStatus", appUtil.hasColumn(rs, "customer_status"));
             objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
             objMap.put("firstName", appUtil.hasColumn(rs, "first_name"));
             objMap.put("lastName", appUtil.hasColumn(rs, "last_name"));
@@ -693,7 +698,7 @@ public class CustomerDaoImpl implements CustomerDao {
 
             objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("forceChangePassword", appUtil.hasColumn(rs, "force_change_password") != null ? appUtil.hasColumn(rs, "force_change_password") : 0);
-            objMap.put("passwordNeverExpire", appUtil.hasColumn(rs, "password_expire_at") != null ? 0 : 1);
+            objMap.put("passwordNeverExpire", (appUtil.hasColumn(rs, "password_expire_at") == null && appUtil.hasColumn(rs, "username") != null ) ? 1 : 0);
             objMap.put("passwordExpireInSecond", appUtil.hasColumn(rs, "password_expire_in_second"));
             objMap.put("passwordExpireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "password_expire_at")));
             objMap.put("allowChangePassword", appUtil.hasColumn(rs, "allow_change_password") != null ? appUtil.hasColumn(rs, "allow_change_password") : 0);
@@ -713,10 +718,9 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("postalCode", appUtil.hasColumn(rs, "postal_code"));
             objMap.put("podAtBranchStatus", appUtil.hasColumn(rs, "pod_at_branch_status"));
 
-            objMap.put("companyCustomerPlatform", companyCustomerPlatformUtil.getSelectionByCompanyCustomerPlatformId(headers, (UUID) appUtil.hasColumn(rs, "company_customer_platform_id"), false));
-            objMap.put("companyCustomerType", companyCustomerTypeUtil.getSelectionByCompanyCustomerTypeId(headers, (UUID) appUtil.hasColumn(rs, "company_customer_type_id"), false));
-            objMap.put("salesmanTeam", salesmanTeamUtil.getSelectionBySalesmanTeamId(headers, (UUID) appUtil.hasColumn(rs, "salesman_team_id"), false));
             objMap.put("parentCustomer", customerUtil.getSelectionByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "parent_customer_id"), false));
+            objMap.put("companyCustomerPlatform", companyCustomerPlatformUtil.getSelectionByCompanyCustomerPlatformId(headers, (UUID) appUtil.hasColumn(rs, "company_customer_platform_id"), false));
+            objMap.put("salesmanTeam", salesmanTeamUtil.getSelectionBySalesmanTeamId(headers, (UUID) appUtil.hasColumn(rs, "salesman_team_id"), false));
 
             objMap.put("remarkDescription", appUtil.hasColumn(rs, "remark_description"));
 

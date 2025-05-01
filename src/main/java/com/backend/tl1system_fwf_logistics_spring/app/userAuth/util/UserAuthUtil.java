@@ -627,7 +627,7 @@ public class UserAuthUtil {
         }
 
         // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidPassword(createDto.password())) {
+        if (!errStatus && (createDto.forceChangePassword() == 0 ? !passwordUtil.isValidPassword(createDto.password()) : !passwordUtil.isValidLength(createDto.password())) ) {
 
             errStatus = true;
             errCode = HttpStatus.BAD_REQUEST;
@@ -774,7 +774,7 @@ public class UserAuthUtil {
         }
 
         // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidPassword(updateDto.password())) {
+        if (!errStatus && (updateDto.forceChangePassword() == 0 ? !passwordUtil.isValidPassword(updateDto.password()) : !passwordUtil.isValidLength(updateDto.password())) ) {
 
             errStatus = true;
             errCode = HttpStatus.BAD_REQUEST;

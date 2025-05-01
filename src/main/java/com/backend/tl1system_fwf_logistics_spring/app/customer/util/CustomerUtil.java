@@ -1,28 +1,22 @@
 package com.backend.tl1system_fwf_logistics_spring.app.customer.util;
 
-import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.repository.CommuneRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.model.CompanyCustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.repository.CompanyCustomerSystemRoleRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.app.country.repository.CountryRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
-
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddress;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.model.CustomerAddressSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.model.CustomerApproachStatus;
+import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.repository.CustomerApproachStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
-import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.province.repository.ProvinceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.repository.SalesmanTeamRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import com.backend.tl1system_fwf_logistics_spring.app.village.repository.VillageRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
@@ -56,16 +50,11 @@ public class CustomerUtil {
     private final CustomerMapStruct customerMapStruct;
     private PasswordUtil passwordUtil;
     private PasswordEncoder passwordEncoder;
-    private CountryRepository countryRepository;
-    private ProvinceRepository provinceRepository;
-    private DistrictRepository districtRepository;
-    private CommuneRepository communeRepository;
-    private VillageRepository villageRepository;
-    private CustomerAddressRepository customerAddressRepository;
     private CompanyCustomerSystemRoleRepository companyCustomerSystemRoleRepository;
     private AuthorityUtil authorityUtil;
     private SalesmanRepository salesmanRepository;
     private SalesmanTeamRepository salesmanTeamRepository;
+    private CustomerApproachStatusRepository customerApproachStatusRepository;
 
 
     public CustomerUtil(CustomerMapStruct customerMapStruct) {
@@ -88,67 +77,36 @@ public class CustomerUtil {
         this.customerRepository = customerRepository;
     }
     @Autowired
-    public void setCountryRepository(CountryRepository countryRepository) {
-        this.countryRepository = countryRepository;
-    }
-
-    @Autowired
-    public void setProvinceRepository(ProvinceRepository provinceRepository) {
-        this.provinceRepository = provinceRepository;
-    }
-
-    @Autowired
-    public void setDistrictRepository(DistrictRepository districtRepository) {
-        this.districtRepository = districtRepository;
-    }
-
-    @Autowired
-    public void setCommuneRepository(CommuneRepository communeRepository) {
-        this.communeRepository = communeRepository;
-    }
-    @Autowired
-    public void setVillageRepository(VillageRepository villageRepository) {
-        this.villageRepository = villageRepository;
-    }
-
-    @Autowired
-    public void setCustomerAddressRepository(CustomerAddressRepository customerAddressRepository) {
-        this.customerAddressRepository = customerAddressRepository;
-    }
-
-    @Autowired
     public void setCompanyCustomerSystemRoleRepository(CompanyCustomerSystemRoleRepository companyCustomerSystemRoleRepository) {
         this.companyCustomerSystemRoleRepository = companyCustomerSystemRoleRepository;
     }
-
     @Autowired
     public void setMsgLocaleUtil(MsgLocaleUtil msgLocaleUtil) {
         this.msgLocaleUtil = msgLocaleUtil;
     }
-
     @Autowired
     public void setPasswordUtil(PasswordUtil passwordUtil) {
         this.passwordUtil = passwordUtil;
     }
-
     @Autowired
     public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
     }
-
     @Autowired
     public void setAuthorityUtil(AuthorityUtil authorityUtil) {
         this.authorityUtil = authorityUtil;
     }
-
     @Autowired
     public void setSalesmanRepository(SalesmanRepository salesmanRepository) {
         this.salesmanRepository = salesmanRepository;
     }
-
     @Autowired
     public void setSalesmanTeamRepository(SalesmanTeamRepository salesmanTeamRepository) {
         this.salesmanTeamRepository = salesmanTeamRepository;
+    }
+    @Autowired
+    public void setCustomerApproachStatusRepository(CustomerApproachStatusRepository customerApproachStatusRepository) {
+        this.customerApproachStatusRepository = customerApproachStatusRepository;
     }
 
     private String generateAccountNumber() {
@@ -473,6 +431,7 @@ public class CustomerUtil {
         sql.SELECT("csm.account_number");
         sql.SELECT("csm.username");
         sql.SELECT("csm.full_name");
+        sql.SELECT("csm.customer_name");
         sql.SELECT("csm.phone_number");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
@@ -483,6 +442,7 @@ public class CustomerUtil {
             objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
             objMap.put("username", appUtil.hasColumn(rs, "username"));
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
+            objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
             objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
             return objMap;
         };
@@ -546,8 +506,16 @@ public class CustomerUtil {
             customer.setCompanyCustomerPlatform(null);
         }
 
+        if (createDto.customerCategoryId() == null) {
+            customer.setCustomerCategory(null);
+        }
+
         if (createDto.companyCustomerTypeId() == null) {
             customer.setCompanyCustomerType(null);
+        }
+
+        if (createDto.customerSectorId() == null) {
+            customer.setCustomerSector(null);
         }
 
         if (createDto.countryId() == null) {
@@ -618,8 +586,16 @@ public class CustomerUtil {
             customer.setCompanyCustomerPlatform(null);
         }
 
+        if (updateDto.customerCategoryId() == null) {
+            customer.setCustomerCategory(null);
+        }
+
         if (updateDto.companyCustomerTypeId() == null) {
             customer.setCompanyCustomerType(null);
+        }
+
+        if (updateDto.customerSectorId() == null) {
+            customer.setCustomerSector(null);
         }
 
         if (updateDto.countryId() == null) {
@@ -674,13 +650,126 @@ public class CustomerUtil {
             }
         }
 
-        // CHECK USERNAME EXIST
-        Customer customerExist = customerRepository.findByUsername(createDto.username().trim());
-        if (!errStatus && customerExist != null) {
+        if (!errStatus && (createDto.awardedRequiredStatus() == 1 || createDto.customerStatus() == 2)){
 
+            // CHECK FIELDS REQUIRED
+            if (Strings.isBlank(createDto.username())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.password())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_REQUIRED");
+            }
+            if (!errStatus && createDto.companyCustomerTypeId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_TYPE_ID_REQUIRED");
+            }
+            if (!errStatus && createDto.activeAt() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ACTIVE_AT_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.firstName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FIRST_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.lastName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "LAST_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.fullName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FULL_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.gender())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "GENDER_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.phoneNumber())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PHONE_NUMBER_REQUIRED");
+            }
+            if (!errStatus && createDto.countryId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
+            }
+            if (!errStatus && createDto.provinceId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
+            }
+            if (!errStatus && createDto.districtId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
+            }
+            if (!errStatus && createDto.operationBranchId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_BRANCH_ID_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(createDto.address())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ADDRESS_REQUIRED");
+            }
+        }
+
+        // CHECK USERNAME EXIST
+        if (!errStatus && Strings.isNotBlank(createDto.username())) {
+            Customer customerExist = customerRepository.findByUsername(createDto.username().trim());
+            if (customerExist != null) {
+
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + createDto.username() + ").";
+            }
+        }
+
+        // PASSWORD POLICY
+        if (!errStatus && Strings.isNotBlank(createDto.password())) {
+
+            if (!passwordUtil.isValidLength(createDto.password())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_LENGTH_REQUIRED");
+            }
+
+            //CHECK PASSWORD NEVER EXPIRE
+            if (!errStatus) {
+
+                int passwordNeverExpire = createDto.passwordNeverExpire() != null ? createDto.passwordNeverExpire() : 0;
+
+                if (passwordNeverExpire == 0) {
+
+                    Integer expireInMinutes = createDto.passwordExpireInSecond() != null ? createDto.passwordExpireInSecond() : null;
+                    if (expireInMinutes == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
+                    } else if (createDto.passwordExpireInSecond() <= 0) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
+                    }
+                }
+            }
+        }
+
+        if (!errStatus && Strings.isBlank(createDto.username()) && Strings.isNotBlank(createDto.password())) {
             errStatus = true;
             errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + createDto.username() + ").";
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_REQUIRED");
         }
 
         if (!errStatus && Strings.isNotBlank(createDto.verifyPhoneNumber())) {
@@ -700,32 +789,6 @@ public class CustomerUtil {
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "VERIFY_EMAIL_ALREADY_EXIST") + " :(" + createDto.verifyEmail() + ").";
-            }
-        }
-
-        // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidLength(createDto.password())) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_INVALID");
-        }
-
-        //CHECK PASSWORD NEVER EXPIRE
-        int passwordNeverExpire = createDto.passwordNeverExpire() != null ? createDto.passwordNeverExpire() : 0;
-
-        if (passwordNeverExpire == 0) {
-
-            Integer expireInMinutes = createDto.passwordExpireInSecond() != null ? createDto.passwordExpireInSecond() : null;
-            if (expireInMinutes == null) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
-            }
-            else if (createDto.passwordExpireInSecond() <= 0){
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
             }
         }
 
@@ -751,49 +814,80 @@ public class CustomerUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + updateDto.customerId() + ").";
         }
 
-        // VERIFY SALESMAN PERMISSION
-        // update cross customer
-//        if (!errStatus && customer.getSalesmanTeam() != null) {
-//
-//            if (!authorityUtil.verify(headers, List.of("UPCCSM"), 0)) {
-//
-//                Salesman salesman = salesmanRepository.findByUserAuthId(headers.getOperatedBy().getUserAuthId());
-//
-//                if (salesman == null) {
-//                    errStatus = true;
-//                    errCode = HttpStatus.BAD_REQUEST;
-//                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-//                }
-//
-//                if (!errStatus) {
-//
-//                    List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
-//
-//                    if (salesmanTeams.isEmpty()) {
-//                        errStatus = true;
-//                        errCode = HttpStatus.BAD_REQUEST;
-//                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-//                    }
-//
-//                    if (!errStatus) {
-//
-//                        boolean exist = false;
-//                        for (SalesmanTeam salesmanTeam : salesmanTeams) {
-//                            if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
-//                                exist = true;
-//                                break;
-//                            }
-//                        }
-//                        if (!exist) {
-//                            errStatus = true;
-//                            errCode = HttpStatus.BAD_REQUEST;
-//                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-//                        }
-//                    }
-//                }
-//            }
-//        }
+        if (!errStatus && updateDto.awardedRequiredStatus() == 1){
 
+            // CHECK FIELDS REQUIRED
+            if (Strings.isBlank(updateDto.username())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.password())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_REQUIRED");
+            }
+            if (!errStatus && updateDto.companyCustomerTypeId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_TYPE_ID_REQUIRED");
+            }
+            if (!errStatus && updateDto.activeAt() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ACTIVE_AT_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.firstName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FIRST_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.lastName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "LAST_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.fullName())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FULL_NAME_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.gender())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "GENDER_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.phoneNumber())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PHONE_NUMBER_REQUIRED");
+            }
+            if (!errStatus && updateDto.countryId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
+            }
+            if (!errStatus && updateDto.provinceId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
+            }
+            if (!errStatus && updateDto.districtId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
+            }
+            if (!errStatus && updateDto.operationBranchId() == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_BRANCH_ID_REQUIRED");
+            }
+            if (!errStatus && Strings.isBlank(updateDto.address())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ADDRESS_REQUIRED");
+            }
+        }
 
         // CHECK PARENT CUSTOMER ID IS VALID
         if (!errStatus && updateDto.customerId().equals(updateDto.parentCustomerId())) {
@@ -801,6 +895,46 @@ public class CustomerUtil {
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PARENT_CUSTOMER_ID_INVALID") + " :(" + updateDto.customerId() + ").";
+        }
+
+        // CHECK USERNAME EXIST
+        if (!errStatus && Strings.isNotBlank(updateDto.username())) {
+            Customer customerExist = customerRepository.findByUsername(updateDto.username().trim(), updateDto.customerId());
+            if (customerExist != null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + updateDto.username() + ").";
+            }
+        }
+
+        // PASSWORD POLICY
+        if (!errStatus && Strings.isNotBlank(updateDto.password())) {
+
+            if (!passwordUtil.isValidLength(updateDto.password())) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_LENGTH_REQUIRED");
+            }
+
+            //CHECK PASSWORD NEVER EXPIRE
+            if(!errStatus) {
+
+                int passwordNeverExpire = updateDto.passwordNeverExpire() != null ? updateDto.passwordNeverExpire() : 0;
+
+                if (passwordNeverExpire == 0) {
+
+                    Integer expireInMinutes = updateDto.passwordExpireInSecond() != null ? updateDto.passwordExpireInSecond() : null;
+                    if (expireInMinutes == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
+                    } else if (updateDto.passwordExpireInSecond() <= 0) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
+                    }
+                }
+            }
         }
 
         if (!errStatus && Strings.isNotBlank(updateDto.verifyPhoneNumber())) {
@@ -823,43 +957,7 @@ public class CustomerUtil {
             }
         }
 
-        // PASSWORD POLICY
-        if (!errStatus && !passwordUtil.isValidLength(updateDto.password())) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_INVALID");
-        }
-
-        //CHECK PASSWORD NEVER EXPIRE
-        int passwordNeverExpire = updateDto.passwordNeverExpire() != null ? updateDto.passwordNeverExpire() : 0;
-
-        if (passwordNeverExpire == 0) {
-
-            Integer expireInMinutes = updateDto.passwordExpireInSecond() != null ? updateDto.passwordExpireInSecond() : null;
-            if (expireInMinutes == null) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_EXPIRE_IN_REQUIRED");
-            }
-            else if (updateDto.passwordExpireInSecond() <= 0){
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "REQUIRE_PASSWORD_EXPIRE_IN_GREATER_THAN_0");
-            }
-        }
-
-        // CHECK USERNAME EXIST
-        Customer customerExist = customerRepository.findByUsername(updateDto.username().trim(), updateDto.customerId());
-
-        if (!errStatus && customerExist != null) {
-
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_ALREADY_EXIST") + " :(" + updateDto.username() + ").";
-        }
-
-        if (updateDto.customerFileManagers() != null && !updateDto.customerFileManagers().isEmpty()){
+        if (!errStatus && updateDto.customerFileManagers() != null && !updateDto.customerFileManagers().isEmpty()){
 
             for (CustomerFileManagerSaveDto customerFileManagerSaveDto : updateDto.customerFileManagers()){
 
@@ -897,7 +995,7 @@ public class CustomerUtil {
 
                     if (salesman == null) {
                         errStatus = true;
-                        errCode = HttpStatus.BAD_REQUEST;
+                        errCode = HttpStatus.FORBIDDEN;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
                     }
 
@@ -907,7 +1005,7 @@ public class CustomerUtil {
 
                         if (salesmanTeams.isEmpty()) {
                             errStatus = true;
-                            errCode = HttpStatus.BAD_REQUEST;
+                            errCode = HttpStatus.FORBIDDEN;
                             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
                         }
 
@@ -935,7 +1033,7 @@ public class CustomerUtil {
 
                             if (!isAuthorized) {
                                 errStatus = true;
-                                errCode = HttpStatus.BAD_REQUEST;
+                                errCode = HttpStatus.FORBIDDEN;
                                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
                             }
                         }
@@ -951,133 +1049,6 @@ public class CustomerUtil {
         }
     }
 
-    public void customerSaveAddressValidation(Headers headers, CustomerSaveAddressDto saveDto){
-
-        boolean errStatus = false;
-        HttpStatusCode errCode = null;
-        String errMessage = "";
-
-        Customer customer = customerRepository.findByCustomerId(saveDto.customerId());
-
-        // CHECK CUSTOMER ID VALID
-        if (customer == null) {
-
-            errStatus = true;
-            errCode = HttpStatus.NOT_FOUND;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + saveDto.customerId() + ").";
-        }
-
-        int countPrimaryStatus = 0;
-
-        if (!errStatus && saveDto.customerAddresses() != null) {
-
-            for (CustomerAddressSaveDto customerAddressSaveDto : saveDto.customerAddresses()) {
-
-                countPrimaryStatus = customerAddressSaveDto.primaryStatus() == 1 ? countPrimaryStatus + 1 : countPrimaryStatus;
-
-                if (!errStatus && customerAddressSaveDto.customerAddressId() != null) {
-
-                    CustomerAddress customerAddress = customerAddressRepository.findByCustomerAddressIdActive(customerAddressSaveDto.customerAddressId());
-                    if (customerAddress == null) {
-                        errStatus = true;
-                        errCode = HttpStatus.NOT_FOUND;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ADDRESS_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.customerAddressId() + ").";
-                    }
-                }
-
-                if (!errStatus && customerAddressSaveDto.contactName() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTACT_NAME_REQUIRED");
-                }
-
-                if (!errStatus && customerAddressSaveDto.contactPhone() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTACT_PHONE_REQUIRED");
-                }
-
-                if (!errStatus && customerAddressSaveDto.countryId() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_REQUIRED");
-                }
-
-                Country country = countryRepository.findByCountryIdActive(customerAddressSaveDto.countryId());
-                if (!errStatus && country == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.NOT_FOUND;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.countryId() + ").";
-                }
-
-                if (!errStatus && customerAddressSaveDto.provinceId() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_REQUIRED");
-                }
-
-                Province province = provinceRepository.findByProvinceIdActive(customerAddressSaveDto.provinceId());
-                if (!errStatus && province == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.NOT_FOUND;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.provinceId() + ").";
-                }
-
-                if (!errStatus && customerAddressSaveDto.districtId() == null) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_REQUIRED");
-                }
-
-                if (!errStatus) {
-                    District district = districtRepository.findByDistrictIdActive(customerAddressSaveDto.districtId());
-                    if (district == null) {
-                        errStatus = true;
-                        errCode = HttpStatus.NOT_FOUND;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.districtId() + ").";
-                    }
-                }
-
-                // NOT REQUIRED BUT IF EXIST MUST BE VALID
-                if (!errStatus && customerAddressSaveDto.communeId() != null) {
-                    Commune commune = communeRepository.findByCommuneIdActive(customerAddressSaveDto.communeId());
-                    if (commune == null) {
-                        errStatus = true;
-                        errCode = HttpStatus.NOT_FOUND;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.communeId() + ").";
-                    }
-                }
-
-                if (!errStatus && customerAddressSaveDto.villageId() != null) {
-                    Village village = villageRepository.findByVillageIdActive(customerAddressSaveDto.villageId());
-                    if (village == null) {
-                        errStatus = true;
-                        errCode = HttpStatus.NOT_FOUND;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "VILLAGE_ID_NOT_FOUND") + " :(" + customerAddressSaveDto.villageId() + ").";
-                    }
-                }
-
-                if (!errStatus && Strings.isBlank(customerAddressSaveDto.address())) {
-                    errStatus = true;
-                    errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ADDRESS_REQUIRED");
-                }
-            }
-        }
-
-        if (!errStatus && countPrimaryStatus > 1){
-            errStatus = true;
-            errCode = HttpStatus.BAD_REQUEST;
-            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PRIMARY_ALLOW_ONLY_1");
-        }
-
-        if (errStatus){
-
-            throw new ResponseStatusException(errCode, errMessage);
-        }
-
-    }
-
     public Customer data(Headers headers, Customer customer, Integer updateStatus){
 
         Customer data = null;
@@ -1089,8 +1060,11 @@ public class CustomerUtil {
             data.setCompany(headers.getCompany());
             data.setSubCompany(headers.getSubCompany());
 
+            data.setCustomerStatus(customer.getCustomerStatus());
+            data.setCreatedApproachStatus(customer.getCustomerStatus() == 1 ? 1 : 0);
+
             data.setAccountNumber(Strings.isNotBlank(customer.getAccountNumber()) ? customer.getAccountNumber().trim().replace(" ", "") : generateAccountNumber());
-            data.setUsername(customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase());
+            data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase() : null);
 
             // SET DEFAULT ROLE
             List<CustomerSystemRole> customerSystemRoles = new ArrayList<>();
@@ -1111,20 +1085,28 @@ public class CustomerUtil {
         } else {
 
             data = customerRepository.findByCustomerId(customer.getCustomerId());
+
+            if (Strings.isBlank(data.getUsername())) {
+                data.setUsername(customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase());
+            }
+
             data.setUpdatedBy(headers.getOperatedBy());
             data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        if (!customer.getPassword().equals(customer.getAuthPassword())) {
+        if (Strings.isNotBlank(customer.getPassword()) && !customer.getPassword().equals(customer.getAuthPassword())) {
 
-            data.setPassword(passwordEncoder.encode(customer.getPassword()));
-            data.setSecretPassword(customer.getPassword().strAccept(250));
+            data.setPassword(Strings.isNotBlank(customer.getPassword()) ? passwordEncoder.encode(customer.getPassword()) : null);
+            data.setSecretPassword(Strings.isNotBlank(customer.getPassword()) ? customer.getPassword().strAccept(250) : null);
 
             if (updateStatus == 1) {
                 data.setLastChangePasswordAt(headers.getOperatedAt());
             }
         }
 
+        data.setCustomerCategory(customer.getCustomerCategory());
+        data.setCompanyCustomerType(customer.getCompanyCustomerType());
+        data.setCustomerSector(customer.getCustomerSector());
         data.setCustomerName(customer.getCustomerName());
         data.setFirstName(customer.getFirstName().strAccept(36));
         data.setLastName(customer.getLastName().strAccept(36));
@@ -1202,7 +1184,7 @@ public class CustomerUtil {
             data.setParentCustomer(customer.getParentCustomer());
             data.setCompanyCustomerPlatform(customer.getCompanyCustomerPlatform());
         }
-        data.setCompanyCustomerType(customer.getCompanyCustomerType());
+
         data.setSalesmanTeam(customer.getSalesmanTeam());
 
         // END DOCUMENT

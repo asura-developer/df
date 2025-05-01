@@ -6,7 +6,10 @@ import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerPlatform.model.CompanyCustomerPlatform;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerType.model.CompanyCustomerType;
 import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
+import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.model.CustomerApproachStatus;
+import com.backend.tl1system_fwf_logistics_spring.app.customerCategory.model.CustomerCategory;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManager;
+import com.backend.tl1system_fwf_logistics_spring.app.customerSector.model.CustomerSector;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
@@ -44,15 +47,16 @@ public class Customer {
     @NotNull
     private Company company;
 
-    @ManyToOne(fetch = FetchType.LAZY)
     @NotNull
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sub_company_id")
     private SubCompany subCompany;
 
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "branch_id")
-    @NotNull
     private Branch branch;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "operation_branch_id")
     private Branch operationBranch;
@@ -66,8 +70,23 @@ public class Customer {
     private CompanyCustomerPlatform companyCustomerPlatform;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_category_id")
+    private CustomerCategory customerCategory;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_customer_type_id")
     private CompanyCustomerType companyCustomerType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_sector_id")
+    private CustomerSector customerSector;
+
+    private Integer customerStatus; // 1=Approach, 2=Awarded
+    private Integer createdApproachStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_approach_status_id")
+    private CustomerApproachStatus customerApproachStatus;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "salesman_team_id")
