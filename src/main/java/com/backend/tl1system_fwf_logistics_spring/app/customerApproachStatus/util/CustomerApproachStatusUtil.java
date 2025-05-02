@@ -105,6 +105,50 @@ public class CustomerApproachStatusUtil {
         return fields;
     }
 
+    private void checkCompletedCustomerInfoRequired(Headers headers, UUID customerId) {
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Customer customer = customerRepository.findByCustomerId(customerId);
+
+        if (
+                Strings.isBlank(customer.getAccountNumber()) ||
+                customer.getCompanyCustomerType() == null ||
+                        Strings.isBlank(customer.getCustomerName()) ||
+                        customer.getBranch() == null ||
+                        customer.getCustomerCategory() == null ||
+                        customer.getCompanyCustomerType() == null ||
+                        customer.getCustomerSector() == null ||
+                        customer.getCustomerStatus() == null ||
+                        customer.getActiveAt() == null ||
+                        Strings.isBlank(customer.getFirstName()) ||
+                        Strings.isBlank(customer.getLastName()) ||
+                        Strings.isBlank(customer.getFullName()) ||
+                        Strings.isBlank(customer.getGender()) ||
+                        Strings.isBlank(customer.getPhoneNumber()) ||
+                        customer.getCountry() == null ||
+                        customer.getProvince() == null ||
+                        customer.getDistrict() == null ||
+                        Strings.isBlank(customer.getAddress()) ||
+                        customer.getOperationBranch() == null ||
+                        Strings.isBlank(customer.getUsername()) ||
+                        Strings.isBlank(customer.getPassword())
+
+        ){
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "FULL_INFORMATION_REQUIRED");
+        }
+
+        if (errStatus) {
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
+    }
+
     private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
 
         // * Operation Codes:
@@ -477,6 +521,10 @@ public class CustomerApproachStatusUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_REQUIRED");
         }
 
+        if (!errStatus) {
+            checkCustomerOperationPermission(headers, filterDto.customerId(), "DTL");
+        }
+
         if (errStatus){
 
             throw new ResponseStatusException(errCode, errMessage);
@@ -529,12 +577,20 @@ public class CustomerApproachStatusUtil {
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "APPROACH_STATUS_ID_NOT_FOUND");
             }
             else {
+
                 // NOT ALLOWED DUPLICATE OPERATION FOR APPROACH AND AWARDED
                 if (approachStatus.getApproachStatusCode().equals("APR") || approachStatus.getApproachStatusCode().equals("AWD")) {
-                    if (customerApproachStatusRepository.checkOperationExist(approachStatus.getApproachStatusId()) != null){
+
+                    CustomerApproachStatus customerApproachStatus = customerApproachStatusRepository.checkOperationExist(createDto.customerId(), approachStatus.getApproachStatusId());
+
+                    if (customerApproachStatus != null){
                         errStatus = true;
                         errCode = HttpStatus.BAD_REQUEST;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_EXIST");
+                    }
+
+                    if (!errStatus && approachStatus.getApproachStatusCode().equals("AWD")){
+                        checkCompletedCustomerInfoRequired(headers, createDto.customerId());
                     }
                 }
             }

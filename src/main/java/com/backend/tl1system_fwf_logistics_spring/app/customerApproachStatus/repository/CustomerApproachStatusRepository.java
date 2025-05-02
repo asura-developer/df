@@ -20,10 +20,11 @@ public interface CustomerApproachStatusRepository extends CrudRepository<Custome
     @Query(
             value = "select * from customer_approach_status " +
                     "where approach_status_id = :approachStatusId " +
+                    "and customer_id = :customerId " +
                     "and enable_status = 1 " +
                     "and deleted_status = 0 " +
                     "limit 1",
             nativeQuery = true
     )
-    CustomerApproachStatus checkOperationExist(UUID approachStatusId);
+    CustomerApproachStatus checkOperationExist(UUID customerId, UUID approachStatusId);
 }

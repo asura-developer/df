@@ -1156,7 +1156,7 @@ public class CustomerUtil {
 
             data = customerRepository.findByCustomerId(customer.getCustomerId());
 
-            if (Strings.isNotBlank(data.getUsername())) {
+            if (Strings.isBlank(data.getUsername())) {
                 data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().replace(" ", "").strAccept(36).trim().toLowerCase() : null);
             }
 

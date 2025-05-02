@@ -34,6 +34,41 @@ public class SalesTeamDaoImpl implements SalesTeamDao {
     private final SalesmanTeamUtil salesmanTeamUtil;
     private final SalesmanUtil salesmanUtil;
 
+    private Long getTotalMember(UUID saleTeamId) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("salesman_team as smt");
+
+        sql.SELECT("count(*) AS total_member");
+
+        sql.WHERE("smt.sales_team_id = " + appUtil.uuidToStringWithQuote(saleTeamId));
+
+        sql.AND();
+        sql.WHERE("smt.enable_status = 1", "smt.deleted_status = 0");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("totalMember", appUtil.hasColumn(rs, "total_member"));
+
+            return objMap;
+        };
+
+        try {
+
+            Map<String, Object> result = jdbcTemplate.queryForObject(sql.toString(), mapper);
+
+            return result != null && result.get("totalMember") != null ? (Long) result.get("totalMember") : 0L;
+
+        } catch (Exception e) {
+
+            return 0L;
+
+        }
+
+    }
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
         return (rs, rowNum) -> {
@@ -46,6 +81,7 @@ public class SalesTeamDaoImpl implements SalesTeamDao {
             objMap.put("salesTeamId", appUtil.hasColumn(rs, "sales_team_id"));
             objMap.put("salesTeamCode", appUtil.hasColumn(rs, "sales_team_code"));
             objMap.put("salesTeamTitle", appUtil.hasColumn(rs, "sales_team_title_lang"));
+            objMap.put("totalMember", getTotalMember((UUID) appUtil.hasColumn(rs, "sales_team_id")));
 
             Map<String, Object> createdByMap;
             Map<String, Object> updatedByMap;

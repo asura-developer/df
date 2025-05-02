@@ -119,7 +119,7 @@ public class CustomerApproachStatusController {
         customerApproachStatusUtil.listingValidation(headers, filterDto);
 
         // DATA GENERATE
-        Map<String, Object> filter = customerApproachStatusUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
+        Map<String, Object> filter = customerApproachStatusUtil.generateListingFilter(headers, pageNum, pageSize, true, filterDto);
         List<String> fields = customerApproachStatusUtil.generateListingFields(headers, requestFields, sorts, 0);
         List<Map<String, String>> sorting = customerApproachStatusUtil.generateListingSorting(sorts);
 
