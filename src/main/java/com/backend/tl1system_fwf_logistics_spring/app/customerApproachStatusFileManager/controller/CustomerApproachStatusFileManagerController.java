@@ -4,9 +4,12 @@ import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatusFile
 import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatusFileManager.service.CustomerApproachStatusFileManagerService;
 import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatusFileManager.util.CustomerApproachStatusFileManagerUtil;
 
+import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerDeleteDto;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -45,6 +48,7 @@ public class CustomerApproachStatusFileManagerController {
     private final AuthorityUtil authorityUtil;
     private final CustomerApproachStatusFileManagerService customerApproachStatusFileManagerService;
     private final CustomerApproachStatusFileManagerUtil customerApproachStatusFileManagerUtil;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -54,55 +58,55 @@ public class CustomerApproachStatusFileManagerController {
     @Value("${file.path.localDirectory}")
     String directoryPath;
 
-    @PostMapping("/v1/customer-approach-status-file-manager/selection/list")
-    public PayloadApi<?> getSelectionList(@RequestParam(required = false) Integer pageNum,
-                                              @RequestParam(required = false) Integer pageSize,
-                                              @RequestBody CustomerApproachStatusFileManagerFilterDto filterDto,
-                                              HttpServletRequest request) {
-
-        // HEADER
-        Headers headers = headerUtil.initHeader(request);
-
-        headers.setRequestFields(List.of(""));
-
-        List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
-        List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
-
-        // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
-
-        // LOGICAL VALIDATION
-
-        CustomerApproachStatusFileManagerFilterDto defaultFilter = CustomerApproachStatusFileManagerFilterDto
-               .builder()
-               .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
-               .activeStatus(1)
-               .enableStatus(1)
-               .sorting(sorts)
-               .build();
-
-        // DATA GENERATE
-        Map<String, Object> filter = customerApproachStatusFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
-        List<String> fields = customerApproachStatusFileManagerUtil.generateListingFields(headers, requestFields, defaultFilter.sorting(), 0);
-        List<Map<String, String>> sorting = customerApproachStatusFileManagerUtil.generateListingSorting(defaultFilter.sorting());
-
-        // DATA EXECUTE
-        Map<String, Object> customerApproachStatusFileManager = customerApproachStatusFileManagerService.getList(headers, filter, fields, sorting);
-
-        return PayloadApi.builder()
-                .success(true)
-                .code(200)
-                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
-                .error(null)
-                .payload(customerApproachStatusFileManager)
-                .build();
-
-    }
+//    @PostMapping("/v1/customer-approach-status-file-manager/selection/list")
+//    public PayloadApi<?> getSelectionList(@RequestParam(required = false) Integer pageNum,
+//                                              @RequestParam(required = false) Integer pageSize,
+//                                              @RequestBody @Valid CustomerApproachStatusFileManagerFilterDto filterDto,
+//                                              HttpServletRequest request) {
+//
+//        // HEADER
+//        Headers headers = headerUtil.initHeader(request);
+//
+//        headers.setRequestFields(List.of(""));
+//
+//        List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
+//        List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
+//
+//        // CHECK AUTHORITY
+//        // authorityUtil.verify(headers, List.of(""), 1);
+//
+//        // LOGICAL VALIDATION
+//
+//        CustomerApproachStatusFileManagerFilterDto defaultFilter = CustomerApproachStatusFileManagerFilterDto
+//               .builder()
+//               .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
+//               .activeStatus(1)
+//               .enableStatus(1)
+//               .sorting(sorts)
+//               .build();
+//
+//        // DATA GENERATE
+//        Map<String, Object> filter = customerApproachStatusFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
+//        List<String> fields = customerApproachStatusFileManagerUtil.generateListingFields(headers, requestFields, defaultFilter.sorting(), 0);
+//        List<Map<String, String>> sorting = customerApproachStatusFileManagerUtil.generateListingSorting(defaultFilter.sorting());
+//
+//        // DATA EXECUTE
+//        Map<String, Object> customerApproachStatusFileManager = customerApproachStatusFileManagerService.getList(headers, filter, fields, sorting);
+//
+//        return PayloadApi.builder()
+//                .success(true)
+//                .code(200)
+//                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+//                .error(null)
+//                .payload(customerApproachStatusFileManager)
+//                .build();
+//
+//    }
 
     @PostMapping("/v1/customer-approach-status-file-manager/list")
     public PayloadApi<?> getList(@RequestParam(required = false) Integer pageNum,
                                        @RequestParam(required = false) Integer pageSize,
-                                       @RequestBody CustomerApproachStatusFileManagerFilterDto filterDto,
+                                       @RequestBody @Valid CustomerApproachStatusFileManagerFilterDto filterDto,
                                        HttpServletRequest request) {
 
         // HEADER
@@ -113,9 +117,10 @@ public class CustomerApproachStatusFileManagerController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("VIWCSM", "DTLCSM"), 1);
 
         // LOGICAL VALIDATION
+        customerApproachStatusFileManagerUtil.listingValidation(headers, filterDto.customerApproachStatusId());
 
         // DATA GENERATE
         Map<String, Object> filter = customerApproachStatusFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
@@ -137,13 +142,13 @@ public class CustomerApproachStatusFileManagerController {
     }
 
     @PostMapping("/v1/customer-approach-status-file-manager/detail")
-    public PayloadApi<?> getDetail(@RequestBody CustomerApproachStatusFileManagerDetailDto customerApproachStatusFileManagerDetailDto,
+    public PayloadApi<?> getDetail(@RequestBody @Valid CustomerApproachStatusFileManagerDetailDto customerApproachStatusFileManagerDetailDto,
                                 HttpServletRequest request) {
 
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("VIWCSM", "DTLCSM"), 1);
 
         // LOGICAL VALIDATION
 
@@ -203,7 +208,7 @@ public class CustomerApproachStatusFileManagerController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDCSM", "SAVCSM"), 1);
 
         // LOGICAL VALIDATION
         customerApproachStatusFileManagerUtil.updateValidation(headers, updateDto);
@@ -226,6 +231,75 @@ public class CustomerApproachStatusFileManagerController {
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
                 .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-approach-status-file-manager/delete")
+    public PayloadApi<?> delete(@RequestBody @Valid CustomerApproachStatusFileManagerDeleteDto deleteDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("UPDCSM", "SAVCSM"), 1);
+
+        // LOGICAL VALIDATION
+        customerApproachStatusFileManagerUtil.deleteValidation(headers, deleteDto);
+
+        // DATA MAPPING
+
+        // DATA GENERATE
+        List<UUID> customerApproachStatusFileManagerIds = deleteDto.customerApproachStatusFileManagerIds();
+
+        // DATA EXECUTE
+        customerApproachStatusFileManagerService.delete(headers, customerApproachStatusFileManagerIds);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-approach-status-file-manager/customer-approach-status-file-manager-file-title/list")
+    public PayloadApi<?> getCustomerApproachStatusFileManagerFileTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                                             HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "customer_approach_status_file_manager_title", "customer_approach_status_file_manager_id", filterDto.parentId(), "file_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/customer-approach-status-file-manager/customer-approach-status-file-manager-title/save")
+    public PayloadApi<?> saveCustomerApproachStatusFileManagerFileTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                                          HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "customer_approach_status_file_manager_title", "customer_approach_status_file_manager_id", "file_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
                 .build();
 
     }

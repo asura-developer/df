@@ -11,7 +11,7 @@ import java.util.*;
 public record CustomerApproachStatusFilterDto(
                 String search,
                 @NotNull
-                List<UUID> customerIds,
+                UUID customerId,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,

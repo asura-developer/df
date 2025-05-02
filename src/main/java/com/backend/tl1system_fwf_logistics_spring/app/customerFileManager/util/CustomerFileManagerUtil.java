@@ -8,13 +8,19 @@ import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.
 
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.repository.CustomerFileManagerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.fileManager.util.FileManagerUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
+import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
+import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.repository.SalesmanTeamRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 
+import com.backend.tl1system_fwf_logistics_spring.util.AuthorityUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -36,6 +42,9 @@ public class CustomerFileManagerUtil {
     private MsgLocaleUtil msgLocaleUtil;
     private CustomerFileManagerMapStruct customerFileManagerMapStruct;
     private FileManagerUtil fileManagerUtil;
+    private AuthorityUtil authorityUtil;
+    private SalesmanRepository salesmanRepository;
+    private SalesmanTeamRepository salesmanTeamRepository;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -66,6 +75,18 @@ public class CustomerFileManagerUtil {
     public void setFileManagerUtil(FileManagerUtil fileManagerUtil) {
         this.fileManagerUtil = fileManagerUtil;
     }
+    @Autowired
+    public void setAuthorityUtil(AuthorityUtil authorityUtil) {
+        this.authorityUtil = authorityUtil;
+    }
+    @Autowired
+    public void setSalesmanRepository(SalesmanRepository salesmanRepository) {
+        this.salesmanRepository = salesmanRepository;
+    }
+    @Autowired
+    public void setSalesmanTeamRepository(SalesmanTeamRepository salesmanTeamRepository) {
+        this.salesmanTeamRepository = salesmanTeamRepository;
+    }
 
     private List<String> listingDefaultFields(Headers headers){
 
@@ -92,6 +113,145 @@ public class CustomerFileManagerUtil {
         fields = listingDefaultFields(headers);
 
         return fields;
+    }
+
+    private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
+
+        // * Operation Codes:
+        // - DTL = Detail
+        // - UPD = Update
+
+        if (Strings.isNotBlank(operationCode)) {
+
+            boolean errStatus = false;
+            HttpStatusCode errCode = null;
+            String errMessage = "";
+
+            Customer customer = customerRepository.findByCustomerId(customerId);
+
+            if (customer == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND");
+            }
+
+            if (!errStatus) {
+
+                // VERIFY SALESMAN PERMISSION
+                if (customer.getSalesmanTeam() != null) {
+
+                    Salesman salesman = salesmanRepository.findByUserAuthId(headers.getOperatedBy().getUserAuthId());
+
+                    if (Objects.equals(operationCode, "DTL")) {
+
+                        // 1. View cross customer
+                        if (!authorityUtil.verify(headers, List.of("VICCSM"), 0)) {
+
+                            if (salesman == null) {
+                                errStatus = true;
+                                errCode = HttpStatus.FORBIDDEN;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                            }
+
+                            if (!errStatus) {
+
+                                List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
+
+                                if (salesmanTeams.isEmpty()) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.FORBIDDEN;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                }
+
+                                if (!errStatus) {
+
+                                    boolean isAuthorized = false;
+                                    boolean isViewUnderTeam = authorityUtil.verify(headers, List.of("VCTCSM"), 0);
+
+                                    for (SalesmanTeam salesmanTeam : salesmanTeams) {
+
+                                        // 2. Must be same salesman
+                                        if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
+                                            isAuthorized = true;
+                                            break;
+                                        }
+
+                                        // 3. Check permission for allow view same under team
+                                        if (isViewUnderTeam) {
+                                            if (salesmanTeam.getSalesTeam().getSalesTeamId().equals(customer.getSalesmanTeam().getSalesTeam().getSalesTeamId())) {
+                                                isAuthorized = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (!isAuthorized) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.FORBIDDEN;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                    }
+                                }
+                            }
+                        }
+                    } else if (Objects.equals(operationCode, "UPD")) {
+                        // 1. Update cross customer
+                        if (!authorityUtil.verify(headers, List.of("UPCCSM"), 0)) {
+
+                            if (salesman == null) {
+                                errStatus = true;
+                                errCode = HttpStatus.FORBIDDEN;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                            }
+
+                            if (!errStatus) {
+
+                                List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
+
+                                if (salesmanTeams.isEmpty()) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.FORBIDDEN;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                }
+
+                                if (!errStatus) {
+
+                                    boolean isAuthorized = false;
+                                    boolean isUpdateUnderTeam = authorityUtil.verify(headers, List.of("UCTCSM"), 0);
+
+                                    for (SalesmanTeam salesmanTeam : salesmanTeams) {
+
+                                        // 2. Must be same salesman
+                                        if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
+                                            isAuthorized = true;
+                                            break;
+                                        }
+
+                                        // 3. Check permission for allow view same under team
+                                        if (isUpdateUnderTeam) {
+                                            if (salesmanTeam.getSalesTeam().getSalesTeamId().equals(customer.getSalesmanTeam().getSalesTeam().getSalesTeamId())) {
+                                                isAuthorized = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (!isAuthorized) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.FORBIDDEN;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (errStatus) {
+
+                throw new ResponseStatusException(errCode, errMessage);
+            }
+        }
     }
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, CustomerFileManagerFilterDto filterDto){
@@ -204,6 +364,7 @@ public class CustomerFileManagerUtil {
                         case "updatedAt":
                             fields.add("(cfm.updated_at) as cfm_updated_at");
                             break;
+
                         default:
                             break;
                     }
@@ -336,18 +497,45 @@ public class CustomerFileManagerUtil {
         return customerFileManagerMapStruct.customerFileManagerUpdateDtoToCustomerFileManager(updateDto);
     }
 
+    public void listingValidation(Headers headers, CustomerFileManagerFilterDto filterDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        if (filterDto != null) {
+
+            checkCustomerOperationPermission(headers, filterDto.customerId(), "DTL");
+
+        }
+        else {
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_REQUIRED");
+        }
+
+        if (errStatus) {
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+    }
+
     public void createValidation(Headers headers, CustomerFileManagerCreateDto createDto){
 
         boolean errStatus = false;
         HttpStatusCode errCode = null;
         String errMessage = "";
 
-        Customer customer = customerRepository.findByCustomerIdActive(createDto.customerId());
+        Customer customer = customerRepository.findByCustomerId(createDto.customerId());
 
         if (customer == null){
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + createDto.customerId() + ").";
+        }
+
+        if (!errStatus) {
+            checkCustomerOperationPermission(headers, createDto.customerId(), "UPD");
         }
 
         if (!errStatus) {
@@ -387,12 +575,16 @@ public class CustomerFileManagerUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_FILE_MANAGER_ID_NOT_FOUND") + " :(" + updateDto.customerFileManagerId() + ").";
         }
 
-        Customer customer = customerRepository.findByCustomerIdActive(updateDto.customerId());
+        Customer customer = customerRepository.findByCustomerId(updateDto.customerId());
 
         if (!errStatus && customer == null){
             errStatus = true;
             errCode = HttpStatus.NOT_FOUND;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + updateDto.customerId() + ").";
+        }
+
+        if (!errStatus) {
+            checkCustomerOperationPermission(headers, updateDto.customerId(), "UPD");
         }
 
         if (errStatus) {
@@ -440,6 +632,9 @@ public class CustomerFileManagerUtil {
 
             data = new CustomerFileManager();
 
+            data.setCustomer(customerFileManager.getCustomer());
+            data.setFileManager(customerFileManager.getFileManager());
+
             data.setCreatedBy(headers.getOperatedBy());
             data.setCreatedAt(headers.getOperatedAt());
         }
@@ -449,14 +644,9 @@ public class CustomerFileManagerUtil {
             data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        data.setCustomer(customerFileManager.getCustomer());
-        data.setFileManager(customerFileManager.getFileManager());
         data.setFileTitle(customerFileManager.getFileTitle().strAccept(150));
         data.setFileDescription(customerFileManager.getFileDescription().strAccept(200));
 
-
-//        data.setActiveAt(customerFileManager.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), customerFileManager.getActiveAt()) : data.getActiveAt());
-//        data.setExpireAt(customerFileManager.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), customerFileManager.getExpireAt()) : null);
         data.setActiveAt(headers.getOperatedAt());
         data.setExpireAt(null);
 

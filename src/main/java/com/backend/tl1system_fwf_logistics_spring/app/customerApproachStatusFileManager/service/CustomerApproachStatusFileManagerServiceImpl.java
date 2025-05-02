@@ -65,8 +65,9 @@ public class CustomerApproachStatusFileManagerServiceImpl implements CustomerApp
     @Transactional
     public UUID save(Headers headers, CustomerApproachStatusFileManager customerApproachStatusFileManager) {
 
+        customerApproachStatusFileManagerRepository.save(customerApproachStatusFileManager);
 
-        return null;
+        return customerApproachStatusFileManager.getCustomerApproachStatusFileManagerId();
 
     }
 
@@ -128,6 +129,11 @@ public class CustomerApproachStatusFileManagerServiceImpl implements CustomerApp
                 customerApproachStatusFileManagerRepository.save(data);
             }
         }
+    }
+
+    @Override
+    public void delete(Headers headers, List<UUID> customerApproachStatusFileManagerIds) {
+        customerApproachStatusFileManagerRepository.deleteByCustomerApproachStatusFileManagerIds(customerApproachStatusFileManagerIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
     }
 }
 

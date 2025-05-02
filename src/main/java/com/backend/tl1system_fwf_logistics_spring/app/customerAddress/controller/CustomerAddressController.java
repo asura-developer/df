@@ -124,6 +124,7 @@ public class CustomerAddressController {
          authorityUtil.verify(headers, List.of("LSTCAD"), 1);
 
         // LOGICAL VALIDATION
+        customerAddressUtil.listingValidation(headers, filterDto);
 
         // DATA GENERATE
         Map<String, Object> filter = customerAddressUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);

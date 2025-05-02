@@ -119,7 +119,7 @@ public class CustomerFileManagerController {
          authorityUtil.verify(headers, List.of("LSTCDC"), 1);
 
         // LOGICAL VALIDATION
-
+        customerFileManagerUtil.listingValidation(headers, filterDto);
         // DATA GENERATE
         Map<String, Object> filter = customerFileManagerUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
         List<String> fields = customerFileManagerUtil.generateListingFields(headers, requestFields, sorts, 0);
@@ -298,6 +298,7 @@ public class CustomerFileManagerController {
                 .build();
 
     }
+
     @PostMapping("/v1/customer-file-manager/report-excel/list")
     public void getReportList(@RequestBody CustomerFileManagerFilterDto filterDto,
                                     HttpServletRequest request,

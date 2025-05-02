@@ -15,6 +15,7 @@ public interface CustomerApproachStatusFileManagerService {
 
      UUID save(Headers headers, CustomerApproachStatusFileManager customerApproachStatusFileManager);
      void saveAll(Headers headers, List<CustomerApproachStatusFileManager> customerApproachStatusFileManagers, List<UUID> deletedCustomerApproachStatusFileManagerIds);
+     void delete(Headers headers, List<UUID> customerApproachStatusFileManagerIds);
 
      Map<String, Object> getDetailByCustomerApproachStatusFileManagerId(Headers headers, UUID customerApproachStatusFileManagerId);
 }

@@ -1,23 +1,16 @@
 package com.backend.tl1system_fwf_logistics_spring.app.customer.util;
 
-import com.backend.tl1system_fwf_logistics_spring.app.commune.repository.CommuneRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.model.CompanyCustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.repository.CompanyCustomerSystemRoleRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.country.repository.CountryRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.customerAddress.repository.CustomerAddressRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.model.CustomerApproachStatus;
 import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.repository.CustomerApproachStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
-import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.province.repository.ProvinceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.repository.SalesmanTeamRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.village.repository.VillageRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
@@ -107,6 +100,145 @@ public class CustomerUtil {
     @Autowired
     public void setCustomerApproachStatusRepository(CustomerApproachStatusRepository customerApproachStatusRepository) {
         this.customerApproachStatusRepository = customerApproachStatusRepository;
+    }
+
+    private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
+
+        // * Operation Codes:
+        // - DTL = Detail
+        // - UPD = Update
+
+        if (Strings.isNotBlank(operationCode)) {
+
+            boolean errStatus = false;
+            HttpStatusCode errCode = null;
+            String errMessage = "";
+
+            Customer customer = customerRepository.findByCustomerId(customerId);
+
+            if (customer == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND");
+            }
+
+            if (!errStatus) {
+
+                // VERIFY SALESMAN PERMISSION
+                if (customer.getSalesmanTeam() != null) {
+
+                    Salesman salesman = salesmanRepository.findByUserAuthId(headers.getOperatedBy().getUserAuthId());
+
+                    if (Objects.equals(operationCode, "DTL")) {
+
+                        // 1. View cross customer
+                        if (!authorityUtil.verify(headers, List.of("VICCSM"), 0)) {
+
+                            if (salesman == null) {
+                                errStatus = true;
+                                errCode = HttpStatus.FORBIDDEN;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                            }
+
+                            if (!errStatus) {
+
+                                List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
+
+                                if (salesmanTeams.isEmpty()) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.FORBIDDEN;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                }
+
+                                if (!errStatus) {
+
+                                    boolean isAuthorized = false;
+                                    boolean isViewUnderTeam = authorityUtil.verify(headers, List.of("VCTCSM"), 0);
+
+                                    for (SalesmanTeam salesmanTeam : salesmanTeams) {
+
+                                        // 2. Must be same salesman
+                                        if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
+                                            isAuthorized = true;
+                                            break;
+                                        }
+
+                                        // 3. Check permission for allow view same under team
+                                        if (isViewUnderTeam) {
+                                            if (salesmanTeam.getSalesTeam().getSalesTeamId().equals(customer.getSalesmanTeam().getSalesTeam().getSalesTeamId())) {
+                                                isAuthorized = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (!isAuthorized) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.FORBIDDEN;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                    }
+                                }
+                            }
+                        }
+                    } else if (Objects.equals(operationCode, "UPD")) {
+                        // 1. Update cross customer
+                        if (!authorityUtil.verify(headers, List.of("UPCCSM"), 0)) {
+
+                            if (salesman == null) {
+                                errStatus = true;
+                                errCode = HttpStatus.FORBIDDEN;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                            }
+
+                            if (!errStatus) {
+
+                                List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
+
+                                if (salesmanTeams.isEmpty()) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.FORBIDDEN;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                }
+
+                                if (!errStatus) {
+
+                                    boolean isAuthorized = false;
+                                    boolean isUpdateUnderTeam = authorityUtil.verify(headers, List.of("UCTCSM"), 0);
+
+                                    for (SalesmanTeam salesmanTeam : salesmanTeams) {
+
+                                        // 2. Must be same salesman
+                                        if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
+                                            isAuthorized = true;
+                                            break;
+                                        }
+
+                                        // 3. Check permission for allow view same under team
+                                        if (isUpdateUnderTeam) {
+                                            if (salesmanTeam.getSalesTeam().getSalesTeamId().equals(customer.getSalesmanTeam().getSalesTeam().getSalesTeamId())) {
+                                                isAuthorized = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (!isAuthorized) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.FORBIDDEN;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (errStatus) {
+
+                throw new ResponseStatusException(errCode, errMessage);
+            }
+        }
     }
 
     private String generateAccountNumber() {
@@ -814,6 +946,12 @@ public class CustomerUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ID_NOT_FOUND") + " :(" + updateDto.customerId() + ").";
         }
 
+        if (!errStatus){
+
+            checkCustomerOperationPermission(headers, customer.getCustomerId(), "UPD");
+
+        }
+
         if (!errStatus && updateDto.awardedRequiredStatus() == 1){
 
             // CHECK FIELDS REQUIRED
@@ -977,76 +1115,8 @@ public class CustomerUtil {
     }
     public void detailValidation(Headers headers, UUID customerId) {
 
-        boolean errStatus = false;
-        HttpStatusCode errCode = null;
-        String errMessage = "";
+        checkCustomerOperationPermission(headers, customerId, "DTL");
 
-        Customer customer = customerRepository.findByCustomerId(customerId);
-
-        if (customer != null) {
-
-            // VERIFY SALESMAN PERMISSION
-            if (customer.getSalesmanTeam() != null) {
-
-                // 1. View cross customer
-                if (!authorityUtil.verify(headers, List.of("VICCSM"), 0)) {
-
-                    Salesman salesman = salesmanRepository.findByUserAuthId(headers.getOperatedBy().getUserAuthId());
-
-                    if (salesman == null) {
-                        errStatus = true;
-                        errCode = HttpStatus.FORBIDDEN;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-                    }
-
-                    if (!errStatus) {
-
-                        List<SalesmanTeam> salesmanTeams = salesmanTeamRepository.findBySalesmanId(salesman.getSalesmanId());
-
-                        if (salesmanTeams.isEmpty()) {
-                            errStatus = true;
-                            errCode = HttpStatus.FORBIDDEN;
-                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-                        }
-
-                        if (!errStatus) {
-
-                            boolean isAuthorized = false;
-                            boolean isViewUnderTeam = authorityUtil.verify(headers, List.of("VCTCSM"), 0);
-
-                            for (SalesmanTeam salesmanTeam : salesmanTeams) {
-
-                                // 2. Must be same salesman
-                                if (salesmanTeam.getSalesmanTeamId().equals(customer.getSalesmanTeam().getSalesmanTeamId())) {
-                                    isAuthorized = true;
-                                    break;
-                                }
-
-                                // 3. Check permission for allow view same under team
-                                if (isViewUnderTeam){
-                                    if (salesmanTeam.getSalesTeam().getSalesTeamId().equals(customer.getSalesmanTeam().getSalesTeam().getSalesTeamId())) {
-                                        isAuthorized = true;
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if (!isAuthorized) {
-                                errStatus = true;
-                                errCode = HttpStatus.FORBIDDEN;
-                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
-                            }
-                        }
-                    }
-                }
-            }
-
-        }
-
-        if (errStatus){
-
-            throw new ResponseStatusException(errCode, errMessage);
-        }
     }
 
     public Customer data(Headers headers, Customer customer, Integer updateStatus){
@@ -1086,8 +1156,8 @@ public class CustomerUtil {
 
             data = customerRepository.findByCustomerId(customer.getCustomerId());
 
-            if (Strings.isBlank(data.getUsername())) {
-                data.setUsername(customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase());
+            if (Strings.isNotBlank(data.getUsername())) {
+                data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().replace(" ", "").strAccept(36).trim().toLowerCase() : null);
             }
 
             data.setUpdatedBy(headers.getOperatedBy());

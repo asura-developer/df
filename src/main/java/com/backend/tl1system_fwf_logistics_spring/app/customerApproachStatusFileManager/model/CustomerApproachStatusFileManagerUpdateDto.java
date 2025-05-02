@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record CustomerApproachStatusFileManagerUpdateDto(@NotNull UUID customerApproachStatusFileManagerId) {
-
-}
+public record CustomerApproachStatusFileManagerUpdateDto(
+        @NotNull
+        UUID customerApproachStatusFileManagerId,
+        String fileTitle,
+        String fileDescription
+) {}

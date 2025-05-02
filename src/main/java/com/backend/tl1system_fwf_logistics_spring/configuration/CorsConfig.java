@@ -12,6 +12,7 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins(
                         "http://localhost:4200",
+                        "http://192.168.0.209:4200",
 
                         "http://fwflogistics.tlonesystem.com",
                         "https://fwflogistics.tlonesystem.com"

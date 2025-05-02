@@ -8,6 +8,15 @@ import java.util.UUID;
 
 @Repository
 public interface CustomerApproachStatusRepository extends CrudRepository<CustomerApproachStatus, UUID> {
+
+    @Query(
+            value = "select * from customer_approach_status " +
+                    "where customer_approach_status_id = :customerApproachStatusId " +
+                    "and deleted_status = 0 ",
+            nativeQuery = true
+    )
+    CustomerApproachStatus findByCustomerApproachStatusId(UUID customerApproachStatusId);
+
     @Query(
             value = "select * from customer_approach_status " +
                     "where approach_status_id = :approachStatusId " +

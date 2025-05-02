@@ -63,13 +63,13 @@ public class CustomerFileManagerDaoImpl implements CustomerFileManagerDao {
                             objMap.put("fileDescription", appUtil.hasColumn(rs, "file_description"));
                             break;
 
-//                        case "activeStatus":
-//                            objMap.put("activeStatus", appUtil.hasColumn(rs, "active_status"));
-//                            break;
-//
-//                        case "enableStatus":
-//                            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
-//                            break;
+                        case "activeStatus":
+                            objMap.put("activeStatus", appUtil.hasColumn(rs, "active_status"));
+                            break;
+
+                        case "enableStatus":
+                            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+                            break;
 
                         case "createdInfo":
                             createdByMap = new LinkedHashMap<>();

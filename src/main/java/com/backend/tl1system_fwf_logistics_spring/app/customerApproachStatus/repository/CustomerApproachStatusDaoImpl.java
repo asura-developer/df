@@ -147,7 +147,7 @@ public class CustomerApproachStatusDaoImpl implements CustomerApproachStatusDao 
 
         String search = (String) filter.get("search");
 
-        List<UUID> customerIds = (List<UUID>) filter.get("customerIds");
+        UUID customerId = (UUID) filter.get("customerId");
 
         Integer activeStatus = (Integer) filter.get("activeStatus");
         Integer enableStatus = (Integer) filter.get("enableStatus");
@@ -174,10 +174,9 @@ public class CustomerApproachStatusDaoImpl implements CustomerApproachStatusDao 
         // WHERE
         sql.WHERE("cas.deleted_status = 0");
 
-        if (!customerIds.isEmpty()) {
-            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, customerIds, 1);
+        if (customerId != null) {
             sql.AND();
-            sql.WHERE("cas.customer_id" + strCondition);
+            sql.WHERE("cas.customer_id = " + appUtil.uuidToStringWithQuote(customerId));
         }
 
         if (activeStatus != null){
