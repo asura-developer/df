@@ -273,7 +273,7 @@ public class CustomerApproachStatusFileManagerController {
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
-        List<Map<String, Object>> data = titleUtil.getList(headers, "customer_approach_status_file_manager_title", "customer_approach_status_file_manager_id", filterDto.parentId(), "file_title");
+        List<Map<String, Object>> data = titleUtil.getList(headers, "customer_approach_status_file_manager_file_title", "customer_approach_status_file_manager_id", filterDto.parentId(), "file_title");
 
         return PayloadApi.builder()
                 .success(true)
@@ -285,14 +285,14 @@ public class CustomerApproachStatusFileManagerController {
 
     }
 
-    @PostMapping("/v1/customer-approach-status-file-manager/customer-approach-status-file-manager-title/save")
+    @PostMapping("/v1/customer-approach-status-file-manager/customer-approach-status-file-manager-file-title/save")
     public PayloadApi<?> saveCustomerApproachStatusFileManagerFileTitle(@RequestBody @Valid SaveTitleDto saveDto,
                                                           HttpServletRequest request) {
 
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
-        titleUtil.save(headers, "customer_approach_status_file_manager_title", "customer_approach_status_file_manager_id", "file_title", saveDto);
+        titleUtil.save(headers, "customer_approach_status_file_manager_file_title", "customer_approach_status_file_manager_id", "file_title", saveDto);
 
         return PayloadApi.builder()
                 .success(true)
