@@ -785,17 +785,7 @@ public class CustomerUtil {
         if (!errStatus && (createDto.awardedRequiredStatus() == 1 || createDto.customerStatus() == 2)){
 
             // CHECK FIELDS REQUIRED
-            if (Strings.isBlank(createDto.username())) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_REQUIRED");
-            }
-            if (!errStatus && Strings.isBlank(createDto.password())) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_REQUIRED");
-            }
-            if (!errStatus && createDto.companyCustomerTypeId() == null) {
+            if (createDto.companyCustomerTypeId() == null) {
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_TYPE_ID_REQUIRED");
@@ -955,17 +945,7 @@ public class CustomerUtil {
         if (!errStatus && updateDto.awardedRequiredStatus() == 1){
 
             // CHECK FIELDS REQUIRED
-            if (Strings.isBlank(updateDto.username())) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_REQUIRED");
-            }
-            if (!errStatus && Strings.isBlank(updateDto.password())) {
-                errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
-                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PASSWORD_REQUIRED");
-            }
-            if (!errStatus && updateDto.companyCustomerTypeId() == null) {
+            if (updateDto.companyCustomerTypeId() == null) {
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_TYPE_ID_REQUIRED");

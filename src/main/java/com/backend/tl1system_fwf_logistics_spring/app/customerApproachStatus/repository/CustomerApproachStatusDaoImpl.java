@@ -36,10 +36,10 @@ public class CustomerApproachStatusDaoImpl implements CustomerApproachStatusDao 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
         return (rs, rowNum) -> {
-
             List<String> listFields = headers.getRequestFields() != null ? headers.getRequestFields() : new ArrayList<>();
 
             Map<String, Object> objMap = new LinkedHashMap<>();
+
 
             // DEFAULT RESPONSE
              objMap.put("customerApproachStatusId", appUtil.hasColumn(rs, "customer_approach_status_id"));

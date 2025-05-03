@@ -9,14 +9,11 @@ public class Paginate {
 
         Map<String, Object> data = new LinkedHashMap<>();
         pageSize = pageSize == 0 ? total : pageSize;
-        int pages = (total / pageSize) + ((total % pageSize) > 0 ? 1 : 0);
-
+        int pages = pageSize > 0 ? ((total / pageSize) + ((total % pageSize) > 0 ? 1 : 0)) : 1;
         data.put("data", dataList);
         data.put("total", total);
-//        data.put("pageNum", pageNum);
         data.put("currentPage", pageNum);
         data.put("perPage", pageSize);
-//        data.put("pages", pages);
         data.put("lastPage", pages);
         return data;
     }

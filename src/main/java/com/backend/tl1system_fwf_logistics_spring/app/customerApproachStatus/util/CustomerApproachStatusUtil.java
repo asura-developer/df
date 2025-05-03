@@ -132,9 +132,7 @@ public class CustomerApproachStatusUtil {
                         customer.getProvince() == null ||
                         customer.getDistrict() == null ||
                         Strings.isBlank(customer.getAddress()) ||
-                        customer.getOperationBranch() == null ||
-                        Strings.isBlank(customer.getUsername()) ||
-                        Strings.isBlank(customer.getPassword())
+                        customer.getOperationBranch() == null
 
         ){
             errStatus = true;
