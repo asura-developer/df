@@ -152,7 +152,7 @@ public class CustomerAddressController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-         authorityUtil.verify(headers, List.of("DTLCAD"), 1);
+         authorityUtil.verify(headers, List.of("VIWCAD","DTLCAD"), 1);
 
         // LOGICAL VALIDATION
 

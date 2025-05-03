@@ -104,55 +104,6 @@ public class CustomerAddressUtil {
         this.salesmanTeamRepository = salesmanTeamRepository;
     }
 
-    private List<String> listingDefaultFields(Headers headers){
-
-        List<String> fields = new ArrayList<>();
-
-        // Default Field
-        fields.add("cadd.customer_address_id");
-        fields.add("cadd.primary_status");
-        fields.add("COALESCE(caddt.address_title, cadd.address_title) as address_title_lang");
-        fields.add("cadd.contact_name");
-        fields.add("cadd.contact_phone");
-        fields.add("cadd.contact_email");
-        fields.add("cadd.address");
-
-        fields.add("ctr.country_id");
-        fields.add("ctr.country_code");
-        fields.add("ctr.country_short_code");
-        fields.add("COALESCE(ctrt.country_title, ctr.country_title) as country_title_lang");
-
-        fields.add("prv.province_id");
-        fields.add("prv.province_code");
-        fields.add("prv.province_short_code");
-        fields.add("COALESCE(prvt.province_title, prv.province_title) as province_title_lang");
-
-        fields.add("dst.district_id");
-        fields.add("dst.district_code");
-        fields.add("dst.district_short_code");
-        fields.add("COALESCE(dstt.district_title, dst.district_title) as district_title_lang");
-
-        fields.add("com.commune_id");
-        fields.add("com.commune_code");
-        fields.add("com.commune_short_code");
-        fields.add("COALESCE(comt.commune_title, com.commune_title) as commune_title_lang");
-
-        fields.add("vlg.village_id");
-        fields.add("vlg.village_code");
-        fields.add("vlg.village_short_code");
-        fields.add("COALESCE(vlgt.village_title, vlg.village_title) as village_title_lang");
-
-        return fields;
-    }
-    private List<String> listingAllFields(Headers headers){
-
-        List<String> fields = new ArrayList<>();
-
-        fields = listingDefaultFields(headers);
-
-        return fields;
-    }
-
     private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
 
         // * Operation Codes:
@@ -290,6 +241,55 @@ public class CustomerAddressUtil {
                 throw new ResponseStatusException(errCode, errMessage);
             }
         }
+    }
+
+    private List<String> listingDefaultFields(Headers headers){
+
+        List<String> fields = new ArrayList<>();
+
+        // Default Field
+        fields.add("cadd.customer_address_id");
+        fields.add("cadd.primary_status");
+        fields.add("COALESCE(caddt.address_title, cadd.address_title) as address_title_lang");
+        fields.add("cadd.contact_name");
+        fields.add("cadd.contact_phone");
+        fields.add("cadd.contact_email");
+        fields.add("cadd.address");
+
+        fields.add("ctr.country_id");
+        fields.add("ctr.country_code");
+        fields.add("ctr.country_short_code");
+        fields.add("COALESCE(ctrt.country_title, ctr.country_title) as country_title_lang");
+
+        fields.add("prv.province_id");
+        fields.add("prv.province_code");
+        fields.add("prv.province_short_code");
+        fields.add("COALESCE(prvt.province_title, prv.province_title) as province_title_lang");
+
+        fields.add("dst.district_id");
+        fields.add("dst.district_code");
+        fields.add("dst.district_short_code");
+        fields.add("COALESCE(dstt.district_title, dst.district_title) as district_title_lang");
+
+        fields.add("com.commune_id");
+        fields.add("com.commune_code");
+        fields.add("com.commune_short_code");
+        fields.add("COALESCE(comt.commune_title, com.commune_title) as commune_title_lang");
+
+        fields.add("vlg.village_id");
+        fields.add("vlg.village_code");
+        fields.add("vlg.village_short_code");
+        fields.add("COALESCE(vlgt.village_title, vlg.village_title) as village_title_lang");
+
+        return fields;
+    }
+    private List<String> listingAllFields(Headers headers){
+
+        List<String> fields = new ArrayList<>();
+
+        fields = listingDefaultFields(headers);
+
+        return fields;
     }
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, CustomerAddressFilterDto filterDto){

@@ -88,33 +88,6 @@ public class CustomerFileManagerUtil {
         this.salesmanTeamRepository = salesmanTeamRepository;
     }
 
-    private List<String> listingDefaultFields(Headers headers){
-
-        String language = appUtil.getLanguage(headers);
-        List<String> fields = new ArrayList<>();
-
-        // Default Field
-        fields.add("cfm.customer_file_manager_id");
-        fields.add("COALESCE(cfmft.file_title, cfm.file_title) as file_title_lang");
-        fields.add("fmg.file_manager_id");
-        fields.add("fmg.file_title");
-        fields.add("fmg.file_url");
-        fields.add("fmg.thumbnail_url");
-        fields.add("fmg.file_type");
-        fields.add("fmg.file_extension");
-
-        return fields;
-    }
-    private List<String> listingAllFields(Headers headers){
-
-        String language = appUtil.getLanguage(headers);
-        List<String> fields = new ArrayList<>();
-
-        fields = listingDefaultFields(headers);
-
-        return fields;
-    }
-
     private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
 
         // * Operation Codes:
@@ -252,6 +225,33 @@ public class CustomerFileManagerUtil {
                 throw new ResponseStatusException(errCode, errMessage);
             }
         }
+    }
+
+    private List<String> listingDefaultFields(Headers headers){
+
+        String language = appUtil.getLanguage(headers);
+        List<String> fields = new ArrayList<>();
+
+        // Default Field
+        fields.add("cfm.customer_file_manager_id");
+        fields.add("COALESCE(cfmft.file_title, cfm.file_title) as file_title_lang");
+        fields.add("fmg.file_manager_id");
+        fields.add("fmg.file_title");
+        fields.add("fmg.file_url");
+        fields.add("fmg.thumbnail_url");
+        fields.add("fmg.file_type");
+        fields.add("fmg.file_extension");
+
+        return fields;
+    }
+    private List<String> listingAllFields(Headers headers){
+
+        String language = appUtil.getLanguage(headers);
+        List<String> fields = new ArrayList<>();
+
+        fields = listingDefaultFields(headers);
+
+        return fields;
     }
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, CustomerFileManagerFilterDto filterDto){
@@ -624,6 +624,7 @@ public class CustomerFileManagerUtil {
             throw new ResponseStatusException(errCode, errMessage);
         }
     }
+
     public CustomerFileManager data(Headers headers, CustomerFileManager customerFileManager, Integer updateStatus){
 
         CustomerFileManager data = null;

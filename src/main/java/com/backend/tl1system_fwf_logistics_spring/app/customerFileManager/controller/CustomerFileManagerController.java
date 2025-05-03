@@ -146,7 +146,7 @@ public class CustomerFileManagerController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("VIWCDC", "DTLCDC"), 1);
 
         // LOGICAL VALIDATION
 
