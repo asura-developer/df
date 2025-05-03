@@ -552,7 +552,7 @@ public class CustomerAddressUtil {
         HttpStatusCode errCode = null;
         String errMessage = "";
 
-        Customer customer = customerRepository.findByCustomerIdActive(createDto.customerId());
+        Customer customer = customerRepository.findByCustomerId(createDto.customerId());
 
         if (customer == null){
             errStatus = true;
@@ -603,7 +603,7 @@ public class CustomerAddressUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMER_ADDRESS_ID_NOT_FOUND") + " :(" + updateDto.customerAddressId() + ").";
         }
 
-        Customer customer = customerRepository.findByCustomerIdActive(updateDto.customerId());
+        Customer customer = customerRepository.findByCustomerId(updateDto.customerId());
 
         if (!errStatus && customer == null) {
 
