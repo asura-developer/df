@@ -12,6 +12,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.fileManager.model.FileMana
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -71,6 +72,10 @@ public class Branch {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commune_id")
     private Commune commune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "village_id")
+    private Village village;
 
     private Double latitude;
     private Double longitude;

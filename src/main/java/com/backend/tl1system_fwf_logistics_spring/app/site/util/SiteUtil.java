@@ -154,6 +154,28 @@ public class SiteUtil {
                             fields.add("COALESCE(cstt.site_type_title, cst.site_type_title) as site_type_title_lang");
                             break;
 
+                        case "location":
+                            fields.add("ctr.country_id");
+                            fields.add("ctr.country_code");
+                            fields.add("COALESCE(ctrt.country_title, ctr.country_title) as country_title_lang");
+
+                            fields.add("prv.province_id");
+                            fields.add("prv.province_code");
+                            fields.add("COALESCE(prvt.province_title, prv.province_title) as province_title_lang");
+
+                            fields.add("dst.district_id");
+                            fields.add("dst.district_code");
+                            fields.add("COALESCE(dstt.district_title, dst.district_title) as district_title_lang");
+
+                            fields.add("com.commune_id");
+                            fields.add("com.commune_code");
+                            fields.add("COALESCE(comt.commune_title, com.commune_title) as commune_title_lang");
+
+                            fields.add("vlg.village_id");
+                            fields.add("vlg.village_code");
+                            fields.add("COALESCE(vlgt.village_title, vlg.village_title) as village_title_lang");
+                            break;
+
                         case "activeStatus":
                             fields.add("(" +
                                     "   case " +
@@ -288,7 +310,6 @@ public class SiteUtil {
         sql.LEFT_OUTER_JOIN("site_title as sitt on sitt.site_id = sit.site_id and sitt.lang = '" + headers.getLanguage() + "' and sitt.enable_status = 1 and sitt.deleted_status = 0");
 
         sql.WHERE("sit.site_id = " + appUtil.uuidToStringWithQuote(siteId));
-        sql.WHERE("sit.enable_status = 1", "sit.deleted_status = 0");
 
         sql.SELECT("sit.site_id");
         sql.SELECT("sit.site_code");
@@ -353,6 +374,10 @@ public class SiteUtil {
             site.setCommune(null);
         }
 
+        if (createDto.villageId() == null) {
+            site.setVillage(null);
+        }
+
         return site;
     }
 
@@ -387,6 +412,10 @@ public class SiteUtil {
 
         if (updateDto.communeId() == null) {
             site.setCommune(null);
+        }
+
+        if (updateDto.villageId() == null) {
+            site.setVillage(null);
         }
 
         return site;
@@ -479,6 +508,7 @@ public class SiteUtil {
         data.setProvince(site.getProvince());
         data.setDistrict(site.getDistrict());
         data.setCommune(site.getCommune());
+        data.setVillage(site.getVillage());
         data.setLatitude(site.getLatitude());
         data.setLongitude(site.getLongitude());
         data.setTimezone(site.getTimezone());

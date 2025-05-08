@@ -76,7 +76,9 @@ public class SalesmanTeamServiceImpl implements SalesmanTeamService {
     @Transactional
     public void saveAll(Headers headers, List<SalesmanTeam> salesmanTeams, List<UUID> deletedSalesmanTeamIds) {
 
-        salesmanTeamRepository.deleteBySalesmanTeamIds(deletedSalesmanTeamIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        if (!deletedSalesmanTeamIds.isEmpty()) {
+            salesmanTeamRepository.deleteBySalesmanTeamIds(deletedSalesmanTeamIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        }
 
         if (!salesmanTeams.isEmpty()){
 

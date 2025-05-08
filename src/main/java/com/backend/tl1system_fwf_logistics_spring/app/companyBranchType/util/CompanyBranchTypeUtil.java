@@ -264,7 +264,6 @@ public class CompanyBranchTypeUtil {
             LEFT_OUTER_JOIN("company_branch_type_title as cbtt on cbtt.company_branch_type_id = cbt.company_branch_type_id and cbtt.lang = '"+ headers.getLanguage() +"' and cbtt.enable_status = 1 and cbtt.deleted_status = 0");
 
             WHERE("cbt.company_branch_type_id = " + appUtil.uuidToStringWithQuote(companyBranchTypeId));
-            WHERE("cbt.enable_status = 1", "cbt.deleted_status = 0");
 
             SELECT("cbt.company_branch_type_id");
             SELECT("cbt.company_branch_type_code");

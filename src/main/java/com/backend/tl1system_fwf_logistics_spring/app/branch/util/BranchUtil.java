@@ -439,6 +439,9 @@ public class BranchUtil {
         if (createDto.communeId() == null) {
             branch.setCommune(null);
         }
+        if (createDto.villageId() == null) {
+            branch.setVillage(null);
+        }
 
         branch.setBranchCurrencies(branch.getBranchCurrencies() != null ? branch.getBranchCurrencies() : new ArrayList<>());
         branch.setDeletedBranchCurrencyIds(new ArrayList<>());
@@ -482,6 +485,9 @@ public class BranchUtil {
 
         if (updateDto.communeId() == null) {
             branch.setCommune(null);
+        }
+        if (updateDto.villageId() == null) {
+            branch.setVillage(null);
         }
 
         branch.setBranchCurrencies(branch.getBranchCurrencies() != null ? branch.getBranchCurrencies() : new ArrayList<>());
@@ -872,6 +878,7 @@ public class BranchUtil {
         data.setProvince(branch.getProvince());
         data.setDistrict(branch.getDistrict());
         data.setCommune(branch.getCommune());
+        data.setVillage(branch.getVillage());
         data.setLatitude(branch.getLatitude());
         data.setLongitude(branch.getLongitude());
         data.setTimezone(branch.getTimezone());

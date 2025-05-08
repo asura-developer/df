@@ -29,6 +29,7 @@ public record SiteCreateDto(
         UUID provinceId,
         UUID districtId,
         UUID communeId,
+        UUID villageId,
         Double latitude,
         Double longitude,
         String timezone,

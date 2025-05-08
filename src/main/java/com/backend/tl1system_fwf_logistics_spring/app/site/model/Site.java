@@ -10,6 +10,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.fileManager.model.FileMana
 import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -68,6 +69,11 @@ public class Site {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commune_id")
     private Commune commune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "village_id")
+    private Village village;
+
     private String siteAddress;
     private String postalCode;
     private String contactPerson;
@@ -75,6 +81,7 @@ public class Site {
     private Double latitude;
     private Double longitude;
     private String timezone;
+
     private LocalDateTime activeAt;
     private LocalDateTime expireAt;
     private Integer operationStatus;

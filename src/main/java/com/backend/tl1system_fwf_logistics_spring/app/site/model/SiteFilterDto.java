@@ -13,6 +13,7 @@ public record SiteFilterDto(
                 List<UUID> companySiteTypeIds,
                 List<String> siteCodes,
                 String siteTitle,
+                Integer showLocationStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,

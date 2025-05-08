@@ -32,6 +32,7 @@ public record BranchCreateDto(
         UUID provinceId,
         UUID districtId,
         UUID communeId,
+        UUID villageId,
         Double latitude,
         Double longitude,
         String timezone,
