@@ -101,7 +101,11 @@ jib {
         image = "eclipse-temurin:17-jre-alpine"
     }
     to {
-        image = "tlairexpressdev2/${project.name}"
+        image = "tlairexpress/${project.name}"
+        auth {
+            username = project.findProperty("dockerUsername") ?: System.getenv("DOCKER_USERNAME") ?: ""
+            password = project.findProperty("dockerPassword") ?: System.getenv("DOCKER_PASSWORD") ?: ""
+        }
     }
     container {
         workingDirectory = '/app'

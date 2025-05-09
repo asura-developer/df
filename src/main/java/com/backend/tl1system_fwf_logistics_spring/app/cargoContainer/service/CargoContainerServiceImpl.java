@@ -82,6 +82,7 @@ public class CargoContainerServiceImpl implements CargoContainerService {
             for (CargoContainer cargoContainer : cargoContainers){
 
                 CargoContainer data = null;
+                boolean isUpdateRecord = false;
 
                 if (cargoContainer.getCargoContainerId() == null){
 
@@ -100,6 +101,7 @@ public class CargoContainerServiceImpl implements CargoContainerService {
 
                     if (data != null) {
 
+                        isUpdateRecord = true;
                         data.setUpdatedBy(headers.getOperatedBy());
                         data.setUpdatedAt(headers.getOperatedAt());
 
@@ -120,11 +122,21 @@ public class CargoContainerServiceImpl implements CargoContainerService {
                 data.setContainerNumber(cargoContainer.getContainerNumber());
                 data.setContainerSize(cargoContainer.getContainerSize());
                 data.setContainerSealNumber(cargoContainer.getContainerSealNumber());
-                data.setTotalPackageAmount(cargoContainer.getTotalPackageAmount());
-                data.setUom(cargoContainer.getUom());
-                data.setTotalPieceAmount(cargoContainer.getTotalPieceAmount());
-                data.setTotalWeight(cargoContainer.getTotalWeight());
-                data.setTotalCbm(cargoContainer.getTotalCbm());
+
+                if (!isUpdateRecord) {
+                    data.setTotalPackageAmount(cargoContainer.getTotalPackageAmount());
+                    data.setUom(cargoContainer.getUom());
+                    data.setTotalPieceAmount(cargoContainer.getTotalPieceAmount());
+                    data.setTotalWeight(cargoContainer.getTotalWeight());
+                    data.setTotalCbm(cargoContainer.getTotalCbm());
+                }
+                else {
+                    data.setTotalPackageAmount(data.getTotalPackageAmount() + cargoContainer.getTotalPackageAmount());
+                    data.setUom(cargoContainer.getUom());
+                    data.setTotalPieceAmount(data.getTotalPieceAmount() + cargoContainer.getTotalPieceAmount());
+                    data.setTotalWeight(data.getTotalWeight() + cargoContainer.getTotalWeight());
+                    data.setTotalCbm(data.getTotalCbm() + cargoContainer.getTotalCbm());
+                }
 
                 data.setOperationStatus(1);
                 data.setVisibleStatus(1);
