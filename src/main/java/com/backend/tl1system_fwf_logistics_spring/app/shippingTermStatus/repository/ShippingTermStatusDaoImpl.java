@@ -148,9 +148,7 @@ public class ShippingTermStatusDaoImpl implements ShippingTermStatusDao {
 
         sql.FROM("shipping_term_status as sts");
 
-        if (aliasTables.contains("shptm")) {
-            sql.JOIN("shipping_term as shptm on shptm.shipping_term_id = sts.shipping_term_id");
-        }
+        sql.JOIN("shipping_term as shptm on shptm.shipping_term_id = sts.shipping_term_id");
 
         if (aliasTables.contains("stscrb")){
 
@@ -180,6 +178,7 @@ public class ShippingTermStatusDaoImpl implements ShippingTermStatusDao {
             sql.AND();
             sql.WHERE("(" +
                     "lower(sts.shipping_term_status_title)" + strCondition +
+                    "or lower(shptm.shipping_term_title)" + strCondition +
                     ")"
             );
         }
@@ -209,6 +208,7 @@ public class ShippingTermStatusDaoImpl implements ShippingTermStatusDao {
             sql.WHERE("(" +
                     "lower(sts.shipping_term_status_code)" + strCondition +
                     "or lower(sts.shipping_term_status_title)" + strCondition +
+                    "or lower(shptm.shipping_term_title)" + strCondition +
                     ")"
             );
         }

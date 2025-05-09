@@ -482,12 +482,12 @@ public class AppUtil {
     public LocalDateTime localDateTimePassValue(Object dateTime){
 
         if (dateTime != null) {
-
             if (dateTime.toString().matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}")) {
                 dateTime += ":00";
             }
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
             return LocalDateTime.parse(dateTimeFormatter(dateTime.toString()), formatter);
         }
 

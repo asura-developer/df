@@ -268,6 +268,7 @@ public class CargoRouteUtil {
         sql.SELECT("crt.etd_at");
         sql.SELECT("crt.eta_at");
 
+        sql.ORDER_BY("crt.order_level asc");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 

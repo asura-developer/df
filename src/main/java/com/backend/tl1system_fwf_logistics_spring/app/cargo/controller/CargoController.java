@@ -76,8 +76,6 @@ public class CargoController {
         CargoFilterDto defaultFilter = CargoFilterDto
                .builder()
                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
-               .activeStatus(1)
-               .enableStatus(1)
                .sorting(sorts)
                .build();
 

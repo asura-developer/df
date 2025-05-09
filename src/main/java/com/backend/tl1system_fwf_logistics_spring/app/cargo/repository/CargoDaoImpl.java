@@ -32,6 +32,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Repository
@@ -284,11 +285,15 @@ public class CargoDaoImpl implements CargoDao {
 
         String search = (String) filter.get("search");
 
-       // List<String> cargoCodes = (List<String>) filter.get("cargoCodes");
+        List<String> mblNumbers = (List<String>) filter.get("mblNumbers");
+        List<String> hblNumbers = (List<String>) filter.get("hblNumbers");
+        List<String> jobNumbers = (List<String>) filter.get("jobNumbers");
+        List<UUID> customerIds = (List<UUID>) filter.get("customerIds");
+        List<UUID> agentIds = (List<UUID>) filter.get("agentIds");
+        List<UUID> cargoServiceIds = (List<UUID>) filter.get("cargoServiceIds");
 
-        Integer activeStatus = (Integer) filter.get("activeStatus");
-        Integer enableStatus = (Integer) filter.get("enableStatus");
-
+        LocalDateTime createdFromAt = (LocalDateTime) filter.get("createdFromAt");
+        LocalDateTime createdToAt = (LocalDateTime) filter.get("createdToAt");
 
         SQL sql = new SQL();
 
@@ -317,20 +322,20 @@ public class CargoDaoImpl implements CargoDao {
         }
 
         if (aliasTables.contains("cgs")){
-            sql.JOIN("cargo_service as cgs on cgs.cargo_service_id = cag.cargo_service_id");
+            sql.LEFT_OUTER_JOIN("cargo_service as cgs on cgs.cargo_service_id = cag.cargo_service_id");
             sql.LEFT_OUTER_JOIN("cargo_service_title as cgst on cgst.cargo_service_id = cgs.cargo_service_id and cgst.lang = '"+ headers.getLanguage() +"' and cgst.enable_status = 1 and cgst.deleted_status = 0");
         }
 
         if (aliasTables.contains("shptm")) {
-            sql.JOIN("shipping_term as shptm on shptm.shipping_term_id = cag.shipping_term_id");
+            sql.LEFT_OUTER_JOIN("shipping_term as shptm on shptm.shipping_term_id = cag.shipping_term_id");
         }
 
         if (aliasTables.contains("sts")) {
-            sql.JOIN("shipping_term_status as sts on sts.shipping_term_status_id = cag.shipping_term_status_id");
+            sql.LEFT_OUTER_JOIN("shipping_term_status as sts on sts.shipping_term_status_id = cag.shipping_term_status_id");
         }
 
         if (aliasTables.contains("ico")) {
-            sql.JOIN("incoterm as ico on ico.incoterm_id = cag.incoterm_id");
+            sql.LEFT_OUTER_JOIN("incoterm as ico on ico.incoterm_id = cag.incoterm_id");
         }
 
 
@@ -391,28 +396,60 @@ public class CargoDaoImpl implements CargoDao {
         // WHERE
         sql.WHERE("cag.deleted_status = 0");
 
+        if (mblNumbers != null && !mblNumbers.isEmpty()) {
 
-        //if (!cargoCodes.isEmpty()) {
-
-
-        //}
-
-
-        if (activeStatus != null){
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, mblNumbers);
             sql.AND();
-            sql.WHERE("(" +
-                    "case " +
-                    "   when (cag.active_at <= now() and (cag.expire_at > now( ) or cag.expire_at is null)) and cag.enable_status = 1 and cag.deleted_status = 0 " +
-                    "       then 1 " +
-                    "   else 0 " +
-                    "end" +
-                    ") = " + activeStatus
-            );
+            sql.WHERE("lower(cag.mbl_number)" + strCondition);
         }
 
-        if (enableStatus != null) {
+        if (hblNumbers != null && !hblNumbers.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, hblNumbers);
             sql.AND();
-            sql.WHERE("cag.enable_status = " + enableStatus);
+            sql.WHERE("lower(cag.hbl_number)" + strCondition);
+        }
+
+        if (jobNumbers != null && !jobNumbers.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, jobNumbers);
+            sql.AND();
+            sql.WHERE("lower(cag.job_number)" + strCondition);
+        }
+
+        if (customerIds != null && !customerIds.isEmpty()){
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, customerIds, 1);
+            sql.AND();
+            sql.WHERE("cag.customer_id"  + strCondition);
+        }
+
+        if (agentIds != null && !agentIds.isEmpty()){
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, agentIds, 1);
+            sql.AND();
+            sql.WHERE("cag.agent_id"  + strCondition);
+        }
+
+        if (cargoServiceIds != null && !cargoServiceIds.isEmpty()){
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, cargoServiceIds, 1);
+            sql.AND();
+            sql.WHERE("cag.cargo_service_id"  + strCondition);
+        }
+
+        if (createdFromAt != null) {
+
+            sql.AND();
+            sql.WHERE("cag.created_at >= '" + appUtil.localDateTimeToUTC(headers.getTimezone(), createdFromAt) + "'");
+
+        }
+
+        if (createdToAt != null) {
+
+            sql.AND();
+            sql.WHERE("cag.created_at <= '" + appUtil.localDateTimeToUTC(headers.getTimezone(), createdToAt)  + "'");
+
         }
 
         // Global Search ( Only Primary Table and Indexer )

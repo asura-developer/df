@@ -78,6 +78,7 @@ public class CargoRouteServiceImpl implements CargoRouteService {
 
         if (!cargoRoutes.isEmpty()){
 
+            int orderLevel = 1;
             for (CargoRoute cargoRoute : cargoRoutes){
 
                 CargoRoute data = null;
@@ -134,8 +135,11 @@ public class CargoRouteServiceImpl implements CargoRouteService {
                 data.setVoyageNumber(cargoRoute.getVoyageNumber());
 
                 data.setShippingMethod(cargoRoute.getShippingMethod());
-                data.setEtdAt(cargoRoute.getEtdAt());
-                data.setEtaAt(cargoRoute.getEtaAt());
+
+                data.setEtdAt(appUtil.localDateTimeToUTC(headers.getTimezone(), cargoRoute.getEtdAt()));
+                data.setEtaAt(appUtil.localDateTimeToUTC(headers.getTimezone(), cargoRoute.getEtaAt()));
+
+                data.setOrderLevel(orderLevel);
 
                 data.setOperationStatus(1);
                 data.setVisibleStatus(1);
@@ -143,6 +147,8 @@ public class CargoRouteServiceImpl implements CargoRouteService {
                 data.setDeletedStatus(0);
 
                 cargoRouteRepository.save(data);
+
+                orderLevel++;
 
             }
         }

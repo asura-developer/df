@@ -159,10 +159,18 @@ public class CargoUtil {
         filter.put("search", filterDto != null ? filterDto.search() : null);
 
         //** SAMPLE CHECK NULL VALUE
-    //    filter.put("companyIds", filterDto != null && filterDto.companyIds() != null ? filterDto.companyIds() : new ArrayList<>());
+        filter.put("mblNumbers", filterDto != null && filterDto.mblNumbers() != null ? filterDto.mblNumbers() : new ArrayList<>());
+        filter.put("hblNumbers", filterDto != null && filterDto.hblNumbers() != null ? filterDto.hblNumbers() : new ArrayList<>());
+        filter.put("jobNumbers", filterDto != null && filterDto.jobNumbers() != null ? filterDto.jobNumbers() : new ArrayList<>());
+        filter.put("customerIds", filterDto != null && filterDto.customerIds() != null ? filterDto.customerIds() : new ArrayList<>());
+        filter.put("agentIds", filterDto != null && filterDto.agentIds() != null ? filterDto.agentIds() : new ArrayList<>());
+        filter.put("cargoServiceIds", filterDto != null && filterDto.cargoServiceIds() != null ? filterDto.cargoServiceIds() : new ArrayList<>());
 
-        filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
-        filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
+        filter.put("createdFromAt", filterDto != null && filterDto.createdFromAt() != null ? filterDto.createdFromAt() : null);
+        filter.put("createdToAt", filterDto != null && filterDto.createdToAt() != null ? filterDto.createdToAt() : null);
+
+//        filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
+//        filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
 
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
         filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 501) ? pageSize : 25));
@@ -545,6 +553,23 @@ public class CargoUtil {
             cargo.setChargeableOption(null);
         }
 
+        if(!createDto.cargoContainers().isEmpty()){
+            for (CargoContainer cargoContainer : cargo.getCargoContainers()){
+
+                if (cargoContainer.getContainerSize().getContainerSizeId() == null){
+                    cargoContainer.setContainerSize(null);
+                }
+
+                if(!cargoContainer.getShipments().isEmpty()){
+                    for (Shipment shipment : cargoContainer.getShipments()){
+                        if (shipment.getCommodity().getCommodityId() == null){
+                            shipment.setCommodity(null);
+                        }
+                    }
+                }
+            }
+        }
+
         if (!createDto.cargoRoutes().isEmpty()){
 
             for (CargoRoute cargoRoute : cargo.getCargoRoutes()) {
@@ -699,6 +724,23 @@ public class CargoUtil {
         }
         if (updateDto.chargeableOptionId() == null) {
             cargo.setChargeableOption(null);
+        }
+
+        if(!updateDto.cargoContainers().isEmpty()){
+            for (CargoContainer cargoContainer : cargo.getCargoContainers()){
+
+                if (cargoContainer.getContainerSize().getContainerSizeId() == null){
+                    cargoContainer.setContainerSize(null);
+                }
+
+                if(!cargoContainer.getShipments().isEmpty()){
+                    for (Shipment shipment : cargoContainer.getShipments()){
+                        if (shipment.getCommodity().getCommodityId() == null){
+                            shipment.setCommodity(null);
+                        }
+                    }
+                }
+            }
         }
 
         if (!updateDto.cargoRoutes().isEmpty()){
@@ -946,10 +988,6 @@ public class CargoUtil {
             data.setOperationBranch(headers.getCurrentBranch());
 
             data.setCargoTrackingNumber(generateCargoTrackingNumber());
-            data.setMblNumber(cargo.getMblNumber());
-            data.setHblNumber(cargo.getHblNumber());
-            data.setJobNumber(cargo.getJobNumber());
-
 
             data.setCreatedBy(headers.getOperatedBy());
             data.setCreatedAt(headers.getOperatedAt());
@@ -959,6 +997,10 @@ public class CargoUtil {
             data.setUpdatedBy(headers.getOperatedBy());
             data.setUpdatedAt(headers.getOperatedAt());
         }
+
+        data.setMblNumber(cargo.getMblNumber());
+        data.setHblNumber(cargo.getHblNumber());
+        data.setJobNumber(cargo.getJobNumber());
 
         data.setCustomer(cargo.getCustomer());
         data.setAgent(cargo.getAgent());

@@ -14,32 +14,22 @@ public record CargoCreateDto(
         String hblNumber,
         String jobNumber,
 
-        @NotNull
         UUID customerId,
-        @NotNull
         UUID agentId,
 
-        @NotNull
         UUID cargoServiceId,
-        @NotNull
         UUID shippingTermStatusId,
         UUID incotermId,
 
-        @NotBlank
         String shipper,
-        @NotNull
         UUID shipperCountryId,
-        @NotNull
         UUID shipperProvinceId,
         UUID shipperDistrictId,
         UUID shipperCommuneId,
         UUID shipperVillageId,
 
-        @NotBlank
         String consignee,
-        @NotNull
         UUID consigneeCountryId,
-        @NotNull
         UUID consigneeProvinceId,
         UUID consigneeDistrictId,
         UUID consigneeCommuneId,
@@ -64,7 +54,6 @@ public record CargoCreateDto(
 
         String preCarriageBy,
 
-        @NotNull
         UUID uomId,
 
         UUID freightCurrencyId,

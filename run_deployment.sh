@@ -14,7 +14,7 @@ PROJECT_NAME=$(./gradlew -q properties | grep '^name:' | awk '{print $2}')
 REMOTE_USER=ubuntu
 REMOTE_HOST=47.130.65.175
 
-RSA_PRIVATE_KEY=/Users/wh1/.ssh/namhorng_rsa
+RSA_PRIVATE_KEY=/Users/wh1/namhorng_rsa
 
 CONTAINER_NAME="tl1system_fwf_logistics_spring_container"
 IMAGE_NAME="tlairexpress/tl1system_fwf_logistics_spring"

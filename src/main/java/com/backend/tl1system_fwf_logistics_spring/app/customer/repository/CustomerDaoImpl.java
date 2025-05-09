@@ -246,8 +246,8 @@ public class CustomerDaoImpl implements CustomerDao {
 
         Integer parentCustomerStatus = (Integer) filter.get("parentCustomerStatus");
 
-        LocalDateTime createdFromAt = appUtil.localDateTimePassValue(filter.get("createdFromAt"));
-        LocalDateTime createdToAt = appUtil.localDateTimePassValue(filter.get("createdToAt"));
+        LocalDateTime createdFromAt = (LocalDateTime) filter.get("createdFromAt");
+        LocalDateTime createdToAt = (LocalDateTime) filter.get("createdToAt");
 
         Integer activeStatus = (Integer) filter.get("activeStatus");
         Integer enableStatus = (Integer) filter.get("enableStatus");
