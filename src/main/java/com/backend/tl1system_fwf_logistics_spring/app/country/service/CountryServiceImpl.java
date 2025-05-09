@@ -65,9 +65,9 @@ public class CountryServiceImpl implements CountryService {
     @Transactional
     public UUID save(Headers headers, Country country) {
 
+        countryRepository.save(country);
 
-        return null;
-
+        return country.getCountryId();
     }
 
 }

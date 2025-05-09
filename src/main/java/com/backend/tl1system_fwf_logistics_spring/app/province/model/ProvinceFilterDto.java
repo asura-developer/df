@@ -10,6 +10,7 @@ public record ProvinceFilterDto(
                 String search,
                 String provinceTitle,
                 List<String> provinceCodes,
+                List<String> provinceShortCodes,
                 List<UUID> countryIds,
                 Integer showNextLocationStatus,
                 Integer activeStatus,

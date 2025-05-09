@@ -1,6 +1,8 @@
 package com.backend.tl1system_fwf_logistics_spring.app.commune.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -27,4 +29,28 @@ public interface CommuneRepository extends CrudRepository<Commune, UUID> {
          nativeQuery = true
  )
  Integer countByDistrictId(UUID districtId);
+
+ @Query(
+         value = "select * from commune " +
+                 "where commune_id = :communeId " +
+                 "and deleted_status = 0",
+            nativeQuery = true
+ )
+ Commune findByCommuneId(UUID communeId);
+
+ @Query(
+            value = "select * from commune " +
+                    "where commune_code = :communeCode " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+ )
+ Commune findByCommuneCode(String communeCode);
+
+ @Query(
+            value = "select * from commune " +
+                    "where commune_short_code = :communeShortCode " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+ )
+ Commune findByCommuneShortCode(String communeShortCode);
 }

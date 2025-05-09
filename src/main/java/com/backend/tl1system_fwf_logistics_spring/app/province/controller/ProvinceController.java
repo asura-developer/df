@@ -6,6 +6,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -44,7 +46,7 @@ public class ProvinceController {
     private final AuthorityUtil authorityUtil;
     private final ProvinceService provinceService;
     private final ProvinceUtil provinceUtil;
-    private final ProvinceMapStruct provinceMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -116,7 +118,7 @@ public class ProvinceController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("LSTPRV"), 1);
 
         // LOGICAL VALIDATION
 
@@ -146,7 +148,7 @@ public class ProvinceController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("DTLPRV","VIWPRV"), 1);
 
         // LOGICAL VALIDATION
 
@@ -172,7 +174,7 @@ public class ProvinceController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("SAVPRV", "CRTPRV"), 1);
 
         // LOGICAL VALIDATION
         provinceUtil.createValidation(headers, provinceCreateDto);
@@ -207,7 +209,7 @@ public class ProvinceController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDPRV", "SAVPRV"), 1);
 
         // LOGICAL VALIDATION
         provinceUtil.updateValidation(headers, provinceUpdateDto);
@@ -234,6 +236,44 @@ public class ProvinceController {
 
     }
 
+    @PostMapping("/v1/province/province-title/list")
+    public PayloadApi<?> getProvinceTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                            HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "province_title", "province_id", filterDto.parentId(), "province_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/province/province-title/save")
+    public PayloadApi<?> saveProvinceTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                         HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "province_title", "province_id", "province_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
+
     @PostMapping("/v1/province/report-excel/list")
     public void getReportList(@RequestBody ProvinceFilterDto filterDto,
                                     HttpServletRequest request,
@@ -244,7 +284,7 @@ public class ProvinceController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // AUTHORITY CHECK
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("EXPPRV"), 1);
 
         // CREATE FILE NAME
         String fileName = null;  //String fileName = filterDto.fileName();

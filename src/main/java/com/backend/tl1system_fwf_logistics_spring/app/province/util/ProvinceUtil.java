@@ -4,13 +4,16 @@ import com.backend.tl1system_fwf_logistics_spring.app.province.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.province.repository.ProvinceRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -21,6 +24,7 @@ import java.sql.SQLException;
 import java.util.*;
 
 @Component
+@ExtensionMethod({Extension.class})
 public class ProvinceUtil {
 
     private AppUtil appUtil;
@@ -82,6 +86,7 @@ public class ProvinceUtil {
         filter.put("search", filterDto != null ? filterDto.search() : null);
         filter.put("provinceTitle", filterDto != null ? filterDto.provinceTitle() : null);
         filter.put("provinceCodes", filterDto != null && filterDto.provinceCodes() != null ? filterDto.provinceCodes() : new ArrayList<>());
+        filter.put("provinceShortCodes", filterDto != null && filterDto.provinceShortCodes() != null ? filterDto.provinceShortCodes() : new ArrayList<>());
         filter.put("countryIds", filterDto != null && filterDto.countryIds() != null ? filterDto.countryIds() : new ArrayList<>());
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -283,7 +288,6 @@ public class ProvinceUtil {
             LEFT_OUTER_JOIN("province_title as prvt on prvt.province_id = prv.province_id and prvt.lang = '"+ headers.getLanguage() +"' and prvt.enable_status = 1 and prvt.deleted_status = 0");
 
             WHERE("prv.province_id = " + appUtil.uuidToStringWithQuote(provinceId));
-            WHERE("prv.deleted_status = 0");
 
             SELECT("prv.province_id");
             SELECT("prv.province_code");
@@ -330,17 +334,89 @@ public class ProvinceUtil {
     }
 
     public void createValidation(Headers headers, ProvinceCreateDto provinceCreateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Province provinceCodeExist = provinceRepository.findByProvinceCode(provinceCreateDto.provinceCode());
+
+        if (provinceCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_CODE_ALREADY_EXISTS") + " :(" + provinceCreateDto.provinceCode() + ").";
+        }
+
+        Province provinceShortCodeExist = provinceRepository.findByProvinceShortCode(provinceCreateDto.provinceShortCode());
+
+        if (provinceShortCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_SHORT_CODE_ALREADY_EXISTS") + " :(" + provinceCreateDto.provinceShortCode() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
     }
     public void updateValidation(Headers headers, ProvinceUpdateDto provinceUpdateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Province province = provinceRepository.findByProvinceId(provinceUpdateDto.provinceId());
+
+        if (province == null){
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PROVINCE_ID_NOT_FOUND") + " :(" + provinceUpdateDto.provinceId() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
     public Province data(Headers headers, Province province, Integer updateStatus){
 
         Province data = null;
 
+        if (updateStatus == 0){
 
-        //LOGIC HERE
+            data = new Province();
+
+            data.setProvinceCode(province.getProvinceCode().strAccept(36));
+            data.setProvinceShortCode(province.getProvinceShortCode().strAccept(36));
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
+        }
+        else {
+
+            data = provinceRepository.findByProvinceId(province.getProvinceId());
+
+                data.setUpdatedBy(headers.getOperatedBy());
+                data.setUpdatedAt(headers.getOperatedAt());
+        }
+
+        data.setCountry(province.getCountry());
+        data.setProvinceTitle(province.getProvinceTitle().strAccept(100));
+        data.setProvinceTitleNative(province.getProvinceTitleNative().strAccept(100));
+        data.setProvinceTitleGoogle(province.getProvinceTitleGoogle().strAccept(100));
+
+        data.setActiveAt(province.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), province.getActiveAt()) : data.getActiveAt());
+        data.setExpireAt(province.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), province.getExpireAt()) : null);
+
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(province.getEnableStatus() != null ? province.getEnableStatus() : 0);
+        data.setDeletedStatus(0);
 
         return data;
     }

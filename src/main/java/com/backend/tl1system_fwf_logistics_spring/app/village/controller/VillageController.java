@@ -7,6 +7,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Data;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -46,7 +48,7 @@ public class VillageController {
     private final AuthorityUtil authorityUtil;
     private final VillageService villageService;
     private final VillageUtil villageUtil;
-    private final VillageMapStruct villageMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -121,7 +123,7 @@ public class VillageController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTVLG"), 1);
 
         // LOGICAL VALIDATION
 
@@ -151,7 +153,7 @@ public class VillageController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("DTLVLG","VIWVLG"), 1);
 
         // LOGICAL VALIDATION
 
@@ -176,7 +178,7 @@ public class VillageController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("SAVVLG", "CRTVLG"), 1);
 
         // LOGICAL VALIDATION
         villageUtil.createValidation(headers, createDto);
@@ -211,7 +213,7 @@ public class VillageController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("UPDVLG", "SAVVLG"), 1);
 
         // LOGICAL VALIDATION
         villageUtil.updateValidation(headers, updateDto);
@@ -248,7 +250,7 @@ public class VillageController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // AUTHORITY CHECK
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("EXPVLG"), 1);
 
         // CREATE FILE NAME
         String fileName = null;  //String fileName = filterDto.fileName();
@@ -310,6 +312,43 @@ public class VillageController {
 
     }
 
+    @PostMapping("/v1/village/village-title/list")
+    public PayloadApi<?> getVillageTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                             HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "village_title", "village_id", filterDto.parentId(), "village_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/village/village-title/save")
+    public PayloadApi<?> saveVillageTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                          HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "village_title", "village_id", "village_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
 
 
 

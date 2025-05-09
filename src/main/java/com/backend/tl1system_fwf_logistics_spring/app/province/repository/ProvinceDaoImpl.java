@@ -143,11 +143,13 @@ public class ProvinceDaoImpl implements ProvinceDao {
 
         List<String> aliasTables = new ArrayList<>(sqlUtil.aliasTableGenerate(fields));
 
-        List<String> provinceCodes = (List<String>) filter.get("provinceCodes");
-        List<UUID> countryIds = (List<UUID>) filter.get("countryIds");
-
         String search = (String) filter.get("search");
         String provinceTitle = (String) filter.get("provinceTitle");
+
+        List<String> provinceCodes = (List<String>) filter.get("provinceCodes");
+        List<String> provinceShortCodes = (List<String>) filter.get("provinceShortCodes");
+        List<UUID> countryIds = (List<UUID>) filter.get("countryIds");
+
         Integer activeStatus = (Integer) filter.get("activeStatus");
         Integer enableStatus = (Integer) filter.get("enableStatus");
 
@@ -183,6 +185,12 @@ public class ProvinceDaoImpl implements ProvinceDao {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, provinceCodes);
             sql.WHERE("lower(prv.province_code)" + strCondition);
+        }
+
+        if (provinceShortCodes != null && !provinceShortCodes.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, provinceShortCodes);
+            sql.WHERE("lower(prv.province_short_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(provinceTitle)){
@@ -358,21 +366,66 @@ public class ProvinceDaoImpl implements ProvinceDao {
     @Override
     public Map<String, Object> getDetailByProvinceId(Headers headers, UUID provinceId) {
 
-        String sql = new SQL() {{
+        SQL sql = new SQL();
+        sql.FROM("province as prv");
 
-        }}.toString();
+        sql.WHERE("prv.province_id = " + appUtil.uuidToStringWithQuote(provinceId));
+        sql.WHERE("prv.deleted_status = 0");
 
+        sql.SELECT("prv.province_id");
+        sql.SELECT("prv.country_id");
+        sql.SELECT("prv.province_code");
+        sql.SELECT("prv.province_short_code");
+        sql.SELECT("prv.province_title");
+        sql.SELECT("prv.province_title_native");
+        sql.SELECT("prv.province_title_google");
+
+        sql.SELECT("prv.active_at");
+        sql.SELECT("prv.expire_at");
+        sql.SELECT("prv.visible_status");
+        sql.SELECT("prv.enable_status");
+
+        sql.SELECT("prv.created_by");
+        sql.SELECT("prv.created_at");
+        sql.SELECT("prv.updated_by");
+        sql.SELECT("prv.updated_at");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
+            objMap.put("provinceId", appUtil.hasColumn(rs,"province_id"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("provinceCode", appUtil.hasColumn(rs,"province_code"));
+            objMap.put("provinceShortCode", appUtil.hasColumn(rs,"province_short_code"));
+            objMap.put("provinceTitle", appUtil.hasColumn(rs,"province_title"));
+            objMap.put("provinceTitleNative", appUtil.hasColumn(rs,"province_title_native"));
+            objMap.put("provinceTitleGoogle", appUtil.hasColumn(rs,"province_title_google"));
+
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"expire_at")));
+            objMap.put("visibleStatus", appUtil.hasColumn(rs,"visible_status"));
+            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+
+            // created info
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"created_at")));
+
+            // updated info
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
+
             return objMap;
         };
+        
         try {
-            return jdbcTemplate.queryForObject(sql, mapper);
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
         } catch (Exception e) {
+
             return null;
+
         }
     }
 }

@@ -3,8 +3,11 @@ HELP.md
 build/
 rsa-keys/
 log-request-file/
-./Dockerfile
-./run_deployment.sh
+Dockerfile
+docker-compose.yml
+.env
+.data/
+run_deployment.sh
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/

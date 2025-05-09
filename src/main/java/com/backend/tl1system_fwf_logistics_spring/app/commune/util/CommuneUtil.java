@@ -3,14 +3,18 @@ package com.backend.tl1system_fwf_logistics_spring.app.commune.util;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.repository.CommuneRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -19,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
 
 @Component
+@ExtensionMethod({Extension.class})
 public class CommuneUtil {
 
     private AppUtil appUtil;
@@ -81,6 +86,8 @@ public class CommuneUtil {
 
         filter.put("communeCodes", filterDto != null && filterDto.communeCodes() != null ? filterDto.communeCodes() : new ArrayList<>());
         filter.put("communeShortCodes", filterDto != null && filterDto.communeShortCodes() != null ? filterDto.communeShortCodes() : new ArrayList<>());
+        filter.put("countryIds", filterDto != null && filterDto.countryIds() != null ? filterDto.countryIds() : new ArrayList<>());
+        filter.put("provinceIds", filterDto != null && filterDto.provinceIds() != null ? filterDto.provinceIds() : new ArrayList<>());
         filter.put("districtIds", filterDto != null && filterDto.districtIds() != null ? filterDto.districtIds() : new ArrayList<>());
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -122,6 +129,16 @@ public class CommuneUtil {
                 for (String requestField : requestFields) {
 
                     switch (requestField) {
+
+                        case "country":
+                        case "countryTitle":
+                            fields.add("prv.country_id");
+                            break;
+
+                        case "province":
+                        case "provinceTitle":
+                            fields.add("dst.province_id");
+                            break;
 
                         case "district":
                         case "districtTitle":
@@ -285,7 +302,6 @@ public class CommuneUtil {
         sql.LEFT_OUTER_JOIN("commune_title as comt on comt.commune_id = com.commune_id and comt.lang = '"+ headers.getLanguage() +"' and comt.enable_status = 1 and comt.deleted_status = 0");
 
         sql.WHERE("com.commune_id = " + appUtil.uuidToStringWithQuote(communeId));
-        sql.WHERE("com.deleted_status = 0");
 
         sql.SELECT("com.commune_id");
         sql.SELECT("com.commune_code");
@@ -329,10 +345,56 @@ public class CommuneUtil {
     }
 
     public void createValidation(Headers headers, CommuneCreateDto communeCreateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Commune countryCodeExist = communeRepository.findByCommuneCode(communeCreateDto.communeCode());
+
+        if (countryCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_CODE_ALREADY_EXISTS") + " :(" + communeCreateDto.communeCode() + ").";
+        }
+
+        Commune countryShortCodeExist = communeRepository.findByCommuneShortCode(communeCreateDto.communeShortCode());
+
+        if (countryShortCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_SHORT_CODE_ALREADY_EXISTS") + " :(" + communeCreateDto.communeShortCode() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
+
     }
     public void updateValidation(Headers headers, CommuneUpdateDto communeUpdateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Commune country = communeRepository.findByCommuneId(communeUpdateDto.communeId());
+
+        if (country == null){
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMMUNE_ID_NOT_FOUND") + " :(" + communeUpdateDto.communeId() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
     }
     public Commune data(Headers headers, Commune commune, Integer updateStatus){
 
@@ -340,12 +402,34 @@ public class CommuneUtil {
 
         if (updateStatus == 0){
 
+            data = new Commune();
+
+            data.setCommuneCode(commune.getCommuneCode().strAccept(36));
+            data.setCommuneShortCode(commune.getCommuneShortCode().strAccept(36));
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
         }
         else {
 
+            data = communeRepository.findByCommuneId(commune.getCommuneId());
+
+            data.setUpdatedBy(headers.getOperatedBy());
+            data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        //LOGIC HERE
+        data.setDistrict(commune.getDistrict());
+        data.setCommuneTitle(commune.getCommuneTitle().strAccept(100));
+        data.setCommuneTitleNative(commune.getCommuneTitleNative().strAccept(100));
+        data.setCommuneTitleGoogle(commune.getCommuneTitleGoogle().strAccept(100));
+
+        data.setActiveAt(commune.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), commune.getActiveAt()) : data.getActiveAt());
+        data.setExpireAt(commune.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), commune.getExpireAt()) : null);
+
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(commune.getEnableStatus() != null ? commune.getEnableStatus() : 0);
+        data.setDeletedStatus(0);
 
         return data;
     }

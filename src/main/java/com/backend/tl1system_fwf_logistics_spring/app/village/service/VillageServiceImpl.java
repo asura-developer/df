@@ -65,8 +65,9 @@ public class VillageServiceImpl implements VillageService {
     @Transactional
     public UUID save(Headers headers, Village village) {
 
+        villageRepository.save(village);
 
-        return null;
+        return village.getVillageId();
 
     }
 

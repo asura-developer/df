@@ -338,20 +338,64 @@ public class CountryDaoImpl implements CountryDao {
     @Override
     public Map<String, Object> getDetailByCountryId(Headers headers, UUID countryId) {
 
-        String sql = new SQL() {{
+        SQL sql = new SQL();
+        sql.FROM("country as ctr");
+        
+        sql.WHERE("ctr.country_id = " + appUtil.uuidToStringWithQuote(countryId));
+        sql.WHERE("ctr.deleted_status = 0");
 
-        }}.toString();
+        sql.SELECT("ctr.country_id");
+        sql.SELECT("ctr.country_code");
+        sql.SELECT("ctr.country_short_code");
+        sql.SELECT("ctr.country_title");
+        sql.SELECT("ctr.country_title_native");
+        sql.SELECT("ctr.country_title_google");
+        
+        sql.SELECT("ctr.active_at");
+        sql.SELECT("ctr.expire_at");
+        sql.SELECT("ctr.visible_status");
+        sql.SELECT("ctr.enable_status");
 
+        sql.SELECT("ctr.created_by");
+        sql.SELECT("ctr.created_at");
+        sql.SELECT("ctr.updated_by");
+        sql.SELECT("ctr.updated_at");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
             Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("countryId", appUtil.hasColumn(rs,"country_id"));
+            objMap.put("countryCode", appUtil.hasColumn(rs,"country_code"));
+            objMap.put("countryShortCode", appUtil.hasColumn(rs,"country_short_code"));
+            objMap.put("countryTitle", appUtil.hasColumn(rs,"country_title"));
+            objMap.put("countryTitleNative", appUtil.hasColumn(rs,"country_title_native"));
+            objMap.put("countryTitleGoogle", appUtil.hasColumn(rs,"country_title_google"));
+
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"expire_at")));
+            objMap.put("visibleStatus", appUtil.hasColumn(rs,"visible_status"));
+            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+
+            // created info
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"created_at")));
+
+            // updated info
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
+
 
             return objMap;
         };
         try {
-            return jdbcTemplate.queryForObject(sql, mapper);
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
         } catch (Exception e) {
+
             return null;
+
         }
     }
 }

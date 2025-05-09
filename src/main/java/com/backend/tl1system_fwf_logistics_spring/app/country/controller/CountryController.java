@@ -6,6 +6,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -44,7 +46,7 @@ public class CountryController {
     private final AuthorityUtil authorityUtil;
     private final CountryService countryService;
     private final CountryUtil countryUtil;
-    private final CountryMapStruct countryMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -114,7 +116,7 @@ public class CountryController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("LSTCTR"), 1);
 
         // LOGICAL VALIDATION
 
@@ -144,7 +146,7 @@ public class CountryController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("DTLCTR","VIWCTR"), 1);
 
         // LOGICAL VALIDATION
 
@@ -169,7 +171,7 @@ public class CountryController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("SAVCTR", "CRTCTR"), 1);
 
         // LOGICAL VALIDATION
         countryUtil.createValidation(headers, countryCreateDto);
@@ -204,7 +206,7 @@ public class CountryController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDCTR", "SAVCTR"), 1);
 
         // LOGICAL VALIDATION
         countryUtil.updateValidation(headers, countryUpdateDto);
@@ -231,6 +233,43 @@ public class CountryController {
 
     }
 
+    @PostMapping("/v1/country/country-title/list")
+    public PayloadApi<?> getCountryTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                             HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "country_title", "country_id", filterDto.parentId(), "country_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/country/country-title/save")
+    public PayloadApi<?> saveCountryTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                          HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "country_title", "country_id", "country_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
 
 
     @PostMapping("/v1/country/report-excel/list")
@@ -243,7 +282,7 @@ public class CountryController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // AUTHORITY CHECK
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("EXPCTR"), 1);
 
         // CREATE FILE NAME
         String fileName = null;  //String fileName = filterDto.fileName();

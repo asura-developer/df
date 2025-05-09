@@ -5,13 +5,16 @@ import com.backend.tl1system_fwf_logistics_spring.app.district.model.DistrictMap
 import com.backend.tl1system_fwf_logistics_spring.app.district.repository.DistrictRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -22,6 +25,7 @@ import java.sql.SQLException;
 import java.util.*;
 
 @Component
+@ExtensionMethod({Extension.class})
 public class DistrictUtil {
 
     private AppUtil appUtil;
@@ -83,7 +87,8 @@ public class DistrictUtil {
         filter.put("districtTitle", filterDto != null ? filterDto.districtTitle() : null);
 
         filter.put("districtCodes", filterDto != null && filterDto.districtCodes() != null ? filterDto.districtCodes() : new ArrayList<>());
-        filter.put("districtShortCode", filterDto != null && filterDto.districtShortCodes() != null ? filterDto.districtShortCodes() : new ArrayList<>());
+        filter.put("districtShortCodes", filterDto != null && filterDto.districtShortCodes() != null ? filterDto.districtShortCodes() : new ArrayList<>());
+        filter.put("countryIds", filterDto != null && filterDto.countryIds() != null ? filterDto.countryIds() : new ArrayList<>());
         filter.put("provinceIds", filterDto != null && filterDto.provinceIds() != null ? filterDto.provinceIds() : new ArrayList<>());
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -125,6 +130,11 @@ public class DistrictUtil {
                 for (String requestField : requestFields) {
 
                     switch (requestField) {
+
+                        case "country":
+                        case "countryTitle":
+                            fields.add("prv.country_id");
+                            break;
 
                         case "province":
                         case "provinceTitle":
@@ -286,7 +296,6 @@ public class DistrictUtil {
             LEFT_OUTER_JOIN("district_title as dstt on dstt.district_id = dst.district_id and dstt.lang = '"+ headers.getLanguage() +"' and dstt.enable_status = 1 and dstt.deleted_status = 0");
 
             WHERE("dst.district_id = " + appUtil.uuidToStringWithQuote(provinceId));
-            WHERE("dst.enable_status = 1", "dst.deleted_status = 0");
 
             SELECT("dst.district_id");
             SELECT("dst.district_code");
@@ -334,17 +343,90 @@ public class DistrictUtil {
     }
 
     public void createValidation(Headers headers, DistrictCreateDto districtCreateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        District districtCodeExist = districtRepository.findByDistrictCode(districtCreateDto.districtCode());
+
+        if(districtCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_CODE_ALREADY_EXISTS") + " :(" + districtCreateDto.districtCode() + ").";
+        }
+
+        District districtShortCodeExist = districtRepository.findByDistrictShortCode(districtCreateDto.districtShortCode());
+
+        if (districtShortCodeExist != null) {
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_SHORT_CODE_ALREADY_EXISTS") + " :(" + districtCreateDto.districtShortCode() + ").";
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
     }
     public void updateValidation(Headers headers, DistrictUpdateDto districtUpdateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        District district = districtRepository.findByDistrictId(districtUpdateDto.districtId());
+
+        if(district == null){
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DISTRICT_ID_NOT_FOUND") + " :(" + districtUpdateDto.districtId() + ").";
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
     public District data(Headers headers, District district, Integer updateStatus){
 
         District data = null;
 
+        if (updateStatus == 0) {
 
-        //LOGIC HERE
+            data = new District();
+
+            data.setDistrictCode(district.getDistrictCode().strAccept(36));
+            data.setDistrictShortCode(district.getDistrictShortCode().strAccept(36));
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
+        }
+        else {
+
+            data = districtRepository.findByDistrictId(district.getDistrictId());
+
+            data.setUpdatedBy(headers.getOperatedBy());
+            data.setUpdatedAt(headers.getOperatedAt());
+        }
+
+
+        data.setProvince(district.getProvince());
+        data.setDistrictTitle(district.getDistrictTitle().strAccept(100));
+        data.setDistrictTitleNative(district.getDistrictTitleNative().strAccept(100));
+        data.setDistrictTitleGoogle(district.getDistrictTitleGoogle().strAccept(100));
+
+        data.setActiveAt(district.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), district.getActiveAt()) : data.getActiveAt());
+        data.setExpireAt(district.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), district.getExpireAt()) : null);
+
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(district.getEnableStatus() != null ? district.getEnableStatus() : 0);
+        data.setDeletedStatus(0);
 
         return data;
     }

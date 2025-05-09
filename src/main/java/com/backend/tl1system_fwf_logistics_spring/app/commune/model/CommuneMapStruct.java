@@ -6,8 +6,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CommuneMapStruct {
 
+     @Mapping(target = "district.districtId", source = "districtId")
      Commune communeCreateDtoToCommune(CommuneCreateDto communeCreateDto);
 
+     @Mapping(target = "district.districtId", source = "districtId")
      Commune communeUpdateDtoToCommune(CommuneUpdateDto communeUpdateDto);
 
 }

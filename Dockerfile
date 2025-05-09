@@ -1,36 +1,27 @@
-# Build Stage
-FROM eclipse-temurin:17-jdk-focal AS builder
-# Sets the working directory inside the container to /app.
-WORKDIR /app
-
-# Copy only essential Gradle files first to leverage Docker cache
-COPY gradlew gradlew
-COPY gradle gradle
-COPY build.gradle .
-COPY settings.gradle .
-
-# Grant execution permission to Gradle wrapper
-RUN chmod +x gradlew
-
-# Download dependencies without building the entire project (for caching)
-RUN ./gradlew dependencies --no-daemon
-
-# Now copy the rest of the application
+# -------- BUILD STAGE --------
+FROM gradle:8.13.0-jdk17 AS build-stage
+WORKDIR /workspace
 COPY . .
 
-# Build the Spring Boot application (Skipping tests for faster build)
-RUN ./gradlew clean build --no-daemon -x test
+RUN ./gradlew clean build -x test --no-daemon
 
-# Runtime Stage
-FROM eclipse-temurin:17-jre-focal AS runtime
+# -------- EXTRACT STAGE --------
+FROM ghcr.io/graalvm/jdk-community:17 AS extract-stage
+WORKDIR /extracted
+COPY --from=build-stage /workspace/build/libs/*.jar app.jar
+
+RUN java -Djarmode=layertools -jar app.jar extract
+
+# -------- RUNTIME STAGE --------
+FROM ghcr.io/graalvm/jdk-community:17 AS runtime-stage
 WORKDIR /app
 
-# Copy the built JAR from the builder stage
-COPY --from=builder /app/build/libs/*1.0.0.jar app.jar
+COPY --from=extract-stage /extracted/dependencies/ ./
+COPY --from=extract-stage /extracted/spring-boot-loader/ ./
+COPY --from=extract-stage /extracted/snapshot-dependencies/ ./
+COPY --from=extract-stage /extracted/application/ ./
 
-#ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=stag", "app.jar"]
-ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=prod", "app.jar"]
-
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 
 # Optionally: Tag and push the image to Docker Hub or a registry
 # docker build -t <your-dockerhub-username>/<repository-name>:<tag> .

@@ -28,4 +28,29 @@ public interface DistrictRepository extends CrudRepository<District, UUID> {
          nativeQuery = true
  )
  Integer countByProvinceId(UUID provinceId);
+
+
+ @Query(
+            value = "select * from district " +
+                    "where district_id = :districtId " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+ )
+ District findByDistrictId(UUID districtId);
+
+ @Query(
+         value = "select * from district " +
+                 "where district_code = :districtCode " +
+                 "and deleted_status = 0",
+         nativeQuery = true
+ )
+ District findByDistrictCode(String districtCode);
+
+ @Query(
+            value = "select * from district " +
+                    "where district_short_code = :districtShortCode " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+ )
+ District findByDistrictShortCode(String districtShortCode);
 }
