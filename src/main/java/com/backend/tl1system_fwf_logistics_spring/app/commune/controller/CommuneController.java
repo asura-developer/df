@@ -6,6 +6,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -44,7 +46,7 @@ public class CommuneController {
     private final AuthorityUtil authorityUtil;
     private final CommuneService communeService;
     private final CommuneUtil communeUtil;
-    private final CommuneMapStruct communeMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -120,7 +122,7 @@ public class CommuneController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTCOM"), 1);
 
         // LOGICAL VALIDATION
 
@@ -150,7 +152,7 @@ public class CommuneController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("DTLCOM","VIWCOM"), 1);
 
         // LOGICAL VALIDATION
 
@@ -176,7 +178,7 @@ public class CommuneController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("SAVCOM", "CRTCOM"), 1);
 
         // LOGICAL VALIDATION
         communeUtil.createValidation(headers, createDto);
@@ -211,7 +213,7 @@ public class CommuneController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("UPDCOM", "SAVCOM"), 1);
 
         // LOGICAL VALIDATION
         communeUtil.updateValidation(headers, updateDto);
@@ -248,7 +250,7 @@ public class CommuneController {
         headers.setRequestFields(filterDto != null && filterDto.requestFields() != null ? filterDto.requestFields() : null);
 
         // AUTHORITY CHECK
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("EXPCOM"), 1);
 
         // CREATE FILE NAME
         String fileName = null;  //String fileName = filterDto.fileName();
@@ -311,6 +313,43 @@ public class CommuneController {
     }
 
 
+    @PostMapping("/v1/commune/commune-title/list")
+    public PayloadApi<?> getCommuneTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                             HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "commune_title", "commune_id", filterDto.parentId(), "commune_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/commune/commune-title/save")
+    public PayloadApi<?> saveCommuneTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                          HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "commune_title", "commune_id", "commune_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
 
 
     // EXPORT DPF

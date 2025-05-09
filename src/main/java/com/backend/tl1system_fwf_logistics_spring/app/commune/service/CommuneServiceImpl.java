@@ -65,8 +65,8 @@ public class CommuneServiceImpl implements CommuneService {
     @Transactional
     public UUID save(Headers headers, Commune commune) {
 
-
-        return null;
+        communeRepository.save(commune);
+        return commune.getCommuneId();
 
     }
 

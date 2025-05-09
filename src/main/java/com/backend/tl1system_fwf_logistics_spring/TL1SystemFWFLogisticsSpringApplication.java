@@ -12,6 +12,7 @@ import java.util.TimeZone;
 @EntityScan({
         "com.backend.tl1system_fwf_logistics_spring.app.*"
 })
+@EnableMongoRepositories(basePackages = "com.backend.tl1system_fwf_logistics_spring.app.logUserRequest.repository")
 public class TL1SystemFWFLogisticsSpringApplication {
 
     public static void main(String[] args) {

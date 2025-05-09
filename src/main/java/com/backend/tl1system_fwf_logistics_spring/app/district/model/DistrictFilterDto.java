@@ -12,6 +12,7 @@ public record DistrictFilterDto(
                 String districtTitle,
                 List<String> districtCodes,
                 List<String> districtShortCodes,
+                List<UUID> countryIds,
                 List<UUID> provinceIds,
                 Integer showNextLocationStatus,
                 Integer activeStatus,

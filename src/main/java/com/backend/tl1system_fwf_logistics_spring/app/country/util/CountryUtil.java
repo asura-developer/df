@@ -13,6 +13,7 @@ import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -87,6 +88,7 @@ public class CountryUtil {
 
         filter.put("countryCodes", filterDto != null && filterDto.countryCodes() != null ? filterDto.countryCodes() : new ArrayList<>());
         filter.put("countryShortCodes", filterDto != null && filterDto.countryShortCodes() != null ? filterDto.countryShortCodes() : new ArrayList<>());
+        filter.put("countryTitle", filterDto != null ? filterDto.countryTitle() : null);
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
         filter.put("enableStatus", filterDto != null ? filterDto.enableStatus() : null);
@@ -132,7 +134,7 @@ public class CountryUtil {
                             fields.add("ctr.country_title_native");
                             break;
 
-                        case "cuntryTitleGoogle":
+                        case "countryTitleGoogle":
                             fields.add("ctr.country_title_google");
                             break;
 
@@ -284,7 +286,6 @@ public class CountryUtil {
             LEFT_OUTER_JOIN("country_title as ctrt on ctrt.country_id = ctr.country_id and ctrt.lang = '"+ headers.getLanguage() +"' and ctrt.enable_status = 1 and ctrt.deleted_status = 0");
 
             WHERE("ctr.country_id = " + appUtil.uuidToStringWithQuote(countryId));
-            WHERE("ctr.enable_status = 1", "ctr.deleted_status = 0");
 
             SELECT("ctr.country_id");
             SELECT("ctr.country_code");
@@ -331,17 +332,90 @@ public class CountryUtil {
     }
 
     public void createValidation(Headers headers, CountryCreateDto countryCreateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+
+        Country countryCodeExist = countryRepository.findByCountryCode(countryCreateDto.countryCode());
+
+        if (countryCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_CODE_ALREADY_EXISTS") + " :(" + countryCreateDto.countryCode() + ").";
+        }
+
+        Country countryShortCodeExist = countryRepository.findByCountryShortCode(countryCreateDto.countryShortCode());
+
+        if (countryShortCodeExist != null){
+
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_SHORT_CODE_ALREADY_EXISTS") + " :(" + countryCreateDto.countryShortCode() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+
+        }
     }
     public void updateValidation(Headers headers, CountryUpdateDto countryUpdateDto){
-        //LOGIC HERE
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+
+        Country country = countryRepository.findByCountryId(countryUpdateDto.countryId());
+
+        if (country == null){
+
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COUNTRY_ID_NOT_FOUND") + " :(" + countryUpdateDto.countryId() + ").";
+        }
+
+        if (errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
     public Country data(Headers headers, Country country, Integer updateStatus){
 
         Country data = null;
 
+        if (updateStatus == 0) {
 
-        //LOGIC HERE
+            data = new Country();
+
+            data.setCountryCode(country.getCountryCode().strAccept(36));
+            data.setCountryShortCode(country.getCountryShortCode().strAccept(36));
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
+        }
+        else {
+
+            data = countryRepository.findByCountryId(country.getCountryId());
+
+            data.setUpdatedBy(headers.getOperatedBy());
+            data.setUpdatedAt(headers.getOperatedAt());
+        }
+
+        data.setCountryTitle(country.getCountryTitle().strAccept(100));
+        data.setCountryTitleNative(country.getCountryTitleNative().strAccept(100));
+        data.setCountryTitleGoogle(country.getCountryTitleGoogle().strAccept(100));
+
+        data.setActiveAt(country.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), country.getActiveAt()) : data.getActiveAt());
+        data.setExpireAt(country.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), country.getExpireAt()) : null);
+
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(country.getEnableStatus() != null ? country.getEnableStatus() : 0);
+        data.setDeletedStatus(0);
 
         return data;
     }

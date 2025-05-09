@@ -65,8 +65,9 @@ public class DistrictServiceImpl implements DistrictService {
     @Transactional
     public UUID save(Headers headers, District district) {
 
+        districtRepository.save(district);
 
-        return null;
+        return district.getDistrictId();
 
     }
 

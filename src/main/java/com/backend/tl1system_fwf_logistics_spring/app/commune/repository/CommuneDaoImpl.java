@@ -1,6 +1,8 @@
 package com.backend.tl1system_fwf_logistics_spring.app.commune.repository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.village.repository.VillageRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -30,6 +32,8 @@ public class CommuneDaoImpl implements CommuneDao {
     private final DistrictUtil districtUtil;
     private final UserAuthUtil userAuthUtil;
     private final VillageRepository villageRepository;
+    private final ProvinceUtil provinceUtil;
+    private final CountryUtil countryUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -53,6 +57,29 @@ public class CommuneDaoImpl implements CommuneDao {
 
                         case "showNextLocationStatus":
                             objMap.put("nextLocationStatus", villageRepository.countByCommuneId((UUID) objMap.get("communeId") ) > 0 ? 1 : 0);
+                            break;
+
+                        case "country":
+                        case "countryTitle":
+                            Map<String, Object> countryMap = new LinkedHashMap<>();
+                            countryMap.put("countryId", appUtil.hasColumn(rs, "country_id"));
+                            countryMap.put("countryCode", appUtil.hasColumn(rs, "country_code"));
+                            countryMap.put("countryShortCode", appUtil.hasColumn(rs, "country_short_code"));
+                            countryMap.put("countryTitle", appUtil.hasColumn(rs, "country_title_lang"));
+                            objMap.put("country", (countryMap.get("countryId") != null && countryMap.get("countryCode") != null && countryMap.get("countryShortCode") != null && countryMap.get("countryTitle") != null)
+                                    ? countryMap : countryUtil.getSelectionByCountryId(headers, (UUID) countryMap.get("countryId"), false));
+                            break;
+
+                        case "province":
+                        case "provinceTitle":
+                            Map<String, Object> provinceMap = new LinkedHashMap<>();
+                            provinceMap.put("provinceId", appUtil.hasColumn(rs, "province_id"));
+                            provinceMap.put("provinceCode", appUtil.hasColumn(rs, "province_code"));
+                            provinceMap.put("provinceShortCode", appUtil.hasColumn(rs, "province_short_code"));
+                            provinceMap.put("provinceTitle", appUtil.hasColumn(rs, "province_title_lang"));
+
+                            objMap.put("province", (provinceMap.get("provinceId") != null && provinceMap.get("provinceCode") != null && provinceMap.get("provinceShortCode") != null && provinceMap.get("provinceTitle") != null)
+                                    ? provinceMap : provinceUtil.getSelectionByProvinceId(headers, (UUID) provinceMap.get("provinceId"), false));
                             break;
 
                         case "district":
@@ -147,6 +174,9 @@ public class CommuneDaoImpl implements CommuneDao {
 
         List<String> communeCodes = (List<String>) filter.get("communeCodes");
         List<String> communeShortCodes = (List<String>) filter.get("communeShortCodes");
+
+        List<UUID> countryIds = (List<UUID>) filter.get("countryIds");
+        List<UUID> provinceIds = (List<UUID>) filter.get("provinceIds");
         List<UUID> districtIds = (List<UUID>) filter.get("districtIds");
 
         Integer activeStatus = (Integer) filter.get("activeStatus");
@@ -173,7 +203,24 @@ public class CommuneDaoImpl implements CommuneDao {
             sql.LEFT_OUTER_JOIN("district as dst on dst.district_id = com.district_id");
         }
 
+        if (aliasTables.contains("prv")) {
+
+            sql.LEFT_OUTER_JOIN("province as prv on prv.province_id = dst.province_id");
+        }
+
         // WHERE
+        if (countryIds != null && !countryIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.WHERE("prv.country_id" + strCondition);
+        }
+
+        if (provinceIds != null && !provinceIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, provinceIds, 1);
+            sql.WHERE("dst.province_id" + strCondition);
+        }
+
         if (districtIds != null && !districtIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, districtIds, 1);
@@ -366,21 +413,72 @@ public class CommuneDaoImpl implements CommuneDao {
     @Override
     public Map<String, Object> getDetailByCommuneId(Headers headers, UUID communeId) {
 
-        String sql = new SQL() {{
+        SQL sql = new SQL();
+        sql.FROM("commune as com");
+        sql.LEFT_OUTER_JOIN("district as dst on dst.district_id = com.district_id");
+        sql.LEFT_OUTER_JOIN("province as prv on prv.province_id = dst.province_id");
 
-        }}.toString();
+        sql.WHERE("com.commune_id = " + appUtil.uuidToStringWithQuote(communeId));
+        sql.WHERE("com.deleted_status = 0");
+
+        sql.SELECT("com.commune_id");
+        sql.SELECT("com.district_id");
+        sql.SELECT("prv.province_id");
+        sql.SELECT("prv.country_id");
+        sql.SELECT("com.commune_code");
+        sql.SELECT("com.commune_short_code");
+        sql.SELECT("com.commune_title");
+        sql.SELECT("com.commune_title_native");
+        sql.SELECT("com.commune_title_google");
+
+        sql.SELECT("com.active_at");
+        sql.SELECT("com.expire_at");
+        sql.SELECT("com.visible_status");
+        sql.SELECT("com.enable_status");
+
+        sql.SELECT("com.created_by");
+        sql.SELECT("com.created_at");
+        sql.SELECT("com.updated_by");
+        sql.SELECT("com.updated_at");
 
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
+            objMap.put("communeId", appUtil.hasColumn(rs,"commune_id"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs,"country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs,"province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs,"district_id"), false));
+            objMap.put("communeCode", appUtil.hasColumn(rs,"commune_code"));
+            objMap.put("communeShortCode", appUtil.hasColumn(rs,"commune_short_code"));
+            objMap.put("communeTitle", appUtil.hasColumn(rs,"commune_title"));
+            objMap.put("communeTitleNative", appUtil.hasColumn(rs,"commune_title_native"));
+            objMap.put("communeTitleGoogle", appUtil.hasColumn(rs,"commune_title_google"));
+
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"expire_at")));
+            objMap.put("visibleStatus", appUtil.hasColumn(rs,"visible_status"));
+            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+
+            // created info
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"created_at")));
+
+            // updated info
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
+
             return objMap;
         };
         try {
-            return jdbcTemplate.queryForObject(sql, mapper);
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
         } catch (Exception e) {
+
             return null;
+
         }
     }
 }

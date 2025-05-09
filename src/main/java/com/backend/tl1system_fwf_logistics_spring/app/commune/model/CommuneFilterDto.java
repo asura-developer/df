@@ -11,6 +11,8 @@ public record CommuneFilterDto(
                 String communeTitle,
                 List<String> communeCodes,
                 List<String> communeShortCodes,
+                List<UUID> countryIds,
+                List<UUID> provinceIds,
                 List<UUID> districtIds,
                 Integer showNextLocationStatus,
                 Integer activeStatus,

@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 export TERM=linux
 
 SECONDS=0

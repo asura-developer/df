@@ -6,6 +6,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil
 
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.PayloadApi;
+import com.backend.tl1system_fwf_logistics_spring.base.language.SaveTitleDto;
+import com.backend.tl1system_fwf_logistics_spring.base.language.TitleFilterDto;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.*;
 import com.backend.tl1system_fwf_logistics_spring.mail.EmailService;
 import com.backend.tl1system_fwf_logistics_spring.telegram.TelegramBot;
@@ -44,7 +46,7 @@ public class DistrictController {
     private final AuthorityUtil authorityUtil;
     private final DistrictService districtService;
     private final DistrictUtil districtUtil;
-    private final DistrictMapStruct districtMapStruct;
+    private final TitleUtil titleUtil;
 
     private final EmailService emailService;
 
@@ -119,7 +121,7 @@ public class DistrictController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("LSTDST"), 1);
 
         // LOGICAL VALIDATION
 
@@ -150,7 +152,7 @@ public class DistrictController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("DTLDST","VIWDST"), 1);
 
         // LOGICAL VALIDATION
 
@@ -175,7 +177,7 @@ public class DistrictController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("SAVDST", "CRTDST"), 1);
 
         // LOGICAL VALIDATION
         districtUtil.createValidation(headers, districtCreateDto);
@@ -210,7 +212,7 @@ public class DistrictController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDDST", "SAVDST"), 1);
 
         // LOGICAL VALIDATION
         districtUtil.updateValidation(headers, updateDto);
@@ -246,7 +248,7 @@ public class DistrictController {
         Headers headers = headerUtil.initHeader(request);
 
         // AUTHORITY CHECK
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("EXPDST"), 1);
 
         // CREATE FILE NAME
         String fileName = null;  //String fileName = filterDto.fileName();
@@ -309,6 +311,43 @@ public class DistrictController {
     }
 
 
+    @PostMapping("/v1/district/district-title/list")
+    public PayloadApi<?> getDistrictTitleList(@RequestBody @Valid TitleFilterDto filterDto,
+                                              HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        List<Map<String, Object>> data = titleUtil.getList(headers, "district_title", "district_id", filterDto.parentId(), "district_title");
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/district/district-title/save")
+    public PayloadApi<?> saveDistrictTitle(@RequestBody @Valid SaveTitleDto saveDto,
+                                           HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        titleUtil.save(headers, "district_title", "district_id", "district_title", saveDto);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(null)
+                .build();
+
+    }
 
 
     // EXPORT DPF

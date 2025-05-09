@@ -2,6 +2,9 @@
 package com.backend.tl1system_fwf_logistics_spring.app.village.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -29,7 +32,10 @@ public class VillageDaoImpl implements VillageDao {
     private final VillageUtil villageUtil;
     private final JdbcTemplate jdbcTemplate;
     private final MsgLocaleUtil msgLocaleUtil;
+    private final DistrictUtil districtUtil;
     private final CommuneUtil communeUtil;
+    private final ProvinceUtil provinceUtil;
+    private final CountryUtil countryUtil;
     private final UserAuthUtil userAuthUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
@@ -57,7 +63,41 @@ public class VillageDaoImpl implements VillageDao {
                         case "showNextLocationStatus":
                             objMap.put("nextLocationStatus", 0);
                             break;
-                            
+                        case "country":
+                        case "countryTitle":
+                            Map<String, Object> countryMap = new LinkedHashMap<>();
+                            countryMap.put("countryId", appUtil.hasColumn(rs, "country_id"));
+                            countryMap.put("countryCode", appUtil.hasColumn(rs, "country_code"));
+                            countryMap.put("countryShortCode", appUtil.hasColumn(rs, "country_short_code"));
+                            countryMap.put("countryTitle", appUtil.hasColumn(rs, "country_title_lang"));
+                            objMap.put("country", (countryMap.get("countryId") != null && countryMap.get("countryCode") != null && countryMap.get("countryShortCode") != null && countryMap.get("countryTitle") != null)
+                                    ? countryMap : countryUtil.getSelectionByCountryId(headers, (UUID) countryMap.get("countryId"), false));
+                            break;
+
+                        case "province":
+                        case "provinceTitle":
+                            Map<String, Object> provinceMap = new LinkedHashMap<>();
+                            provinceMap.put("provinceId", appUtil.hasColumn(rs, "province_id"));
+                            provinceMap.put("provinceCode", appUtil.hasColumn(rs, "province_code"));
+                            provinceMap.put("provinceShortCode", appUtil.hasColumn(rs, "province_short_code"));
+                            provinceMap.put("provinceTitle", appUtil.hasColumn(rs, "province_title_lang"));
+
+                            objMap.put("province", (provinceMap.get("provinceId") != null && provinceMap.get("provinceCode") != null && provinceMap.get("provinceShortCode") != null && provinceMap.get("provinceTitle") != null)
+                                    ? provinceMap : provinceUtil.getSelectionByProvinceId(headers, (UUID) provinceMap.get("provinceId"), false));
+                            break;
+
+                        case "district":
+                        case "districtTitle":
+                            Map<String, Object> districtMap = new LinkedHashMap<>();
+                            districtMap.put("districtId", appUtil.hasColumn(rs, "district_id"));
+                            districtMap.put("districtCode", appUtil.hasColumn(rs, "district_code"));
+                            districtMap.put("districtShortCode", appUtil.hasColumn(rs, "district_short_code"));
+                            districtMap.put("districtTitle", appUtil.hasColumn(rs, "district_title_lang"));
+
+                            objMap.put("district", (districtMap.get("districtId") != null && districtMap.get("districtCode") != null && districtMap.get("districtShortCode") != null && districtMap.get("districtTitle") != null)
+                                    ? districtMap : districtUtil.getSelectionByDistrictId(headers, (UUID) districtMap.get("districtId"), false));
+                            break;
+
                         case "commune":
                         case "communeTitle":
                             Map<String, Object> communeMap = new LinkedHashMap<>();
@@ -150,6 +190,10 @@ public class VillageDaoImpl implements VillageDao {
 
         List<String> villageCodes = (List<String>) filter.get("villageCodes");
         List<String> villageShortCodes = (List<String>) filter.get("villageShortCodes");
+
+        List<UUID> countryIds = (List<UUID>) filter.get("countryIds");
+        List<UUID> provinceIds = (List<UUID>) filter.get("provinceIds");
+        List<UUID> districtIds = (List<UUID>) filter.get("districtIds");
         List<UUID> communeIds = (List<UUID>) filter.get("communeIds");
 
         Integer activeStatus = (Integer) filter.get("activeStatus");
@@ -164,12 +208,12 @@ public class VillageDaoImpl implements VillageDao {
 
         if (aliasTables.contains("vlgcrb")) {
 
-            sql.LEFT_OUTER_JOIN("village as vlgcrb on vlgcrb.village_id = vlg.created_by");
+            sql.LEFT_OUTER_JOIN("user_auth as vlgcrb on vlgcrb.user_auth_id = vlg.created_by");
         }
 
         if (aliasTables.contains("vlgupb")) {
 
-            sql.LEFT_OUTER_JOIN("village as vlgupb on vlgupb.village_id = vlg.updated_by");
+            sql.LEFT_OUTER_JOIN("user_auth as vlgupb on vlgupb.user_auth_id = vlg.updated_by");
         }
 
         if (aliasTables.contains("com")) {
@@ -177,8 +221,35 @@ public class VillageDaoImpl implements VillageDao {
             sql.LEFT_OUTER_JOIN("commune as com on com.commune_id = vlg.commune_id");
         }
 
+        if(aliasTables.contains("dst")){
+
+            sql.LEFT_OUTER_JOIN("district as dst on dst.district_id = com.district_id");
+        }
+
+        if (aliasTables.contains("prv")) {
+
+            sql.LEFT_OUTER_JOIN("province as prv on prv.province_id = dst.province_id");
+        }
+
         // WHERE
 
+        if (countryIds != null && !countryIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.WHERE("prv.country_id" + strCondition);
+        }
+
+        if (provinceIds != null && !provinceIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, provinceIds, 1);
+            sql.WHERE("dst.province_id" + strCondition);
+        }
+
+        if (districtIds != null && !districtIds.isEmpty()){
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, districtIds, 1);
+            sql.WHERE("com.district_id"  + strCondition);
+        }
 
         if (communeIds !=null && !communeIds.isEmpty()) {
 
@@ -370,10 +441,63 @@ public class VillageDaoImpl implements VillageDao {
 
         String language = appUtil.getLanguage(headers);
         SQL sql = new SQL();
+        sql.FROM("village as vlg");
+        sql.LEFT_OUTER_JOIN("commune as com on com.commune_id = vlg.commune_id");
+        sql.LEFT_OUTER_JOIN("district as dst on dst.district_id = com.district_id");
+        sql.LEFT_OUTER_JOIN("province as prv on prv.province_id = dst.province_id");
+
+
+        sql.WHERE("vlg.village_id = " + appUtil.uuidToStringWithQuote(villageId));
+        sql.WHERE("vlg.deleted_status = 0");
+
+        sql.SELECT("vlg.village_id");
+        sql.SELECT("vlg.commune_id");
+        sql.SELECT("com.district_id");
+        sql.SELECT("dst.province_id");
+        sql.SELECT("prv.country_id");
+        sql.SELECT("vlg.village_code");
+        sql.SELECT("vlg.village_short_code");
+        sql.SELECT("vlg.village_title");
+        sql.SELECT("vlg.village_title_native");
+        sql.SELECT("vlg.village_title_google");
+
+        sql.SELECT("vlg.active_at");
+        sql.SELECT("vlg.expire_at");
+        sql.SELECT("vlg.visible_status");
+        sql.SELECT("vlg.enable_status");
+
+        sql.SELECT("vlg.created_by");
+        sql.SELECT("vlg.created_at");
+        sql.SELECT("vlg.updated_by");
+        sql.SELECT("vlg.updated_at");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("villageId", appUtil.hasColumn(rs,"village_id"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs,"country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs,"province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs,"district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("villageCode", appUtil.hasColumn(rs,"village_code"));
+            objMap.put("villageShortCode", appUtil.hasColumn(rs,"village_short_code"));
+            objMap.put("villageTitle", appUtil.hasColumn(rs,"village_title"));
+            objMap.put("villageTitleNative", appUtil.hasColumn(rs,"village_title_native"));
+            objMap.put("villageTitleGoogle", appUtil.hasColumn(rs,"village_title_google"));
+
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"expire_at")));
+            objMap.put("visibleStatus", appUtil.hasColumn(rs,"visible_status"));
+            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+
+            // created info
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"created_at")));
+
+            // updated info
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
 
             return objMap;
         };

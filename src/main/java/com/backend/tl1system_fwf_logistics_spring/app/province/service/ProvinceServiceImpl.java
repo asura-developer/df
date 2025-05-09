@@ -65,8 +65,9 @@ public class ProvinceServiceImpl implements ProvinceService {
     @Transactional
     public UUID save(Headers headers, Province province) {
 
+        provinceRepository.save(province);
 
-        return null;
+        return province.getProvinceId();
 
     }
 

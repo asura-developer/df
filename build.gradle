@@ -101,18 +101,13 @@ jib {
         image = "eclipse-temurin:17-jre-alpine"
     }
     to {
-        image = "tlairexpress/${project.name}"
-        auth {
-            username = project.findProperty("dockerUsername") ?: System.getenv("DOCKER_USERNAME") ?: ""
-            password = project.findProperty("dockerPassword") ?: System.getenv("DOCKER_PASSWORD") ?: ""
-        }
+        image = "tlairexpressdev2/${project.name}"
     }
     container {
         workingDirectory = '/app'
         environment = [
                 'SPRING_PROFILES_ACTIVE': 'prod'
         ]
-        creationTime = "USE_CURRENT_TIMESTAMP"
     }
 }
 
