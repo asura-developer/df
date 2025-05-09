@@ -252,20 +252,24 @@ public class UomUtil {
 
     public Map<String, Object> getSelectionByUomId(Headers headers, UUID uomId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
-
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("uom as uom");
 
-        sql.WHERE("");
+        sql.LEFT_OUTER_JOIN("uom_title as uomt on uomt.uom_id = uom.uom_id and uomt.lang = '" + headers.getLanguage() + "' and uomt.enable_status = 1 and uomt.deleted_status = 0");
 
-        sql.SELECT("");
+        sql.WHERE("uom.uom_id = " + appUtil.uuidToStringWithQuote(uomId));
+
+        sql.SELECT("uom.uom_id");
+        sql.SELECT("uom.uom_code");
+        sql.SELECT("COALESCE(uomt.uom_title, uom.uom_title) as uom_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("uomId", appUtil.hasColumn(rs, "uom_id"));
+            objMap.put("uomCode", appUtil.hasColumn(rs, "uom_code"));
+            objMap.put("uomTitle", appUtil.hasColumn(rs, "uom_title_lang"));
 
             return objMap;
         };

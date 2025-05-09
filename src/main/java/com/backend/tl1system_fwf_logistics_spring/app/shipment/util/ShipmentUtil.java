@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.shipment.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.commodity.util.CommodityUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.repository.ShipmentRepository;
 
@@ -28,6 +29,7 @@ public class ShipmentUtil {
     private ShipmentRepository shipmentRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private ShipmentMapStruct shipmentMapStruct;
+    private CommodityUtil commodityUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -48,6 +50,10 @@ public class ShipmentUtil {
     @Autowired
     public void setShipmentMapStruct(ShipmentMapStruct shipmentMapStruct) {
         this.shipmentMapStruct = shipmentMapStruct;
+    }
+    @Autowired
+    public void setCommodityUtil(CommodityUtil commodityUtil) {
+        this.commodityUtil = commodityUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -195,6 +201,43 @@ public class ShipmentUtil {
         }
 
         return null;
+    }
+    public List<Map<String, Object>> getListByCargoContainerId(Headers headers, UUID cargoContainerId) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("shipment as sp");
+
+        sql.WHERE("sp.cargo_container_id = " + appUtil.uuidToStringWithQuote(cargoContainerId));
+
+        sql.AND();
+        sql.WHERE("sp.enable_status = 1", "sp.deleted_status = 0");
+
+        sql.SELECT("sp.shipment_id");
+        sql.SELECT("sp.commodity_id");
+        sql.SELECT("sp.commodity_remark");
+        sql.SELECT("sp.hs_code");
+        sql.SELECT("sp.package_amount");
+        sql.SELECT("sp.piece_amount");
+        sql.SELECT("sp.total_weight");
+        sql.SELECT("sp.total_cbm");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("shipmentId", appUtil.hasColumn(rs, "shipment_id"));
+            objMap.put("commodity", commodityUtil.getSelectionByCommodityId(headers, (UUID) appUtil.hasColumn(rs, "commodity_id"), false));
+            objMap.put("commodityRemark", appUtil.hasColumn(rs, "commodity_remark"));
+            objMap.put("hsCode", appUtil.hasColumn(rs, "hs_code"));
+            objMap.put("packageAmount", appUtil.hasColumn(rs, "package_amount"));
+            objMap.put("pieceAmount", appUtil.hasColumn(rs, "piece_amount"));
+            objMap.put("totalWeight", appUtil.hasColumn(rs, "total_weight"));
+            objMap.put("totalCbm", appUtil.hasColumn(rs, "total_cbm"));
+            return objMap;
+        };
+
+        return jdbcTemplate.query(sql.toString(), mapper);
     }
 
     public Shipment shipmentCreateDtoToShipment(ShipmentCreateDto createDto){

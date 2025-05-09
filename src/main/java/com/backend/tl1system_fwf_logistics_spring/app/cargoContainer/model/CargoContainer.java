@@ -48,6 +48,7 @@ public class CargoContainer {
     @JoinColumn(name = "uom_id")
     private Uom uom;
 
+    private Integer totalPieceAmount;
     private Double totalWeight;
     private Double totalCbm;
 

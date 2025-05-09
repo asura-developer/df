@@ -103,19 +103,22 @@ public class GeneralInterceptor implements HandlerInterceptor {
             if (devicePlatform.equals("IOS")){
 
                 strAllowVersion = "[" +
-                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 } " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 }, " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250509001 } " +
                         "]";
             }
             else if (devicePlatform.equals("ANDROID")){
 
                 strAllowVersion = "[" +
-                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 } " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 }, " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250509001 } " +
                         "]";
             }
             else{
 
                 strAllowVersion = "[" +
-                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 } " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 }, " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250509001 } " +
                         "]";
             }
 

@@ -268,20 +268,22 @@ public class AgentUtil {
 
     public Map<String, Object> getSelectionByAgentId(Headers headers, UUID agentId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
-
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("agent agn");
 
-        sql.WHERE("");
+        sql.WHERE("agn.agent_id = " + appUtil.uuidToStringWithQuote(agentId));
 
-        sql.SELECT("");
+        sql.SELECT("agn.agent_id");
+        sql.SELECT("agn.agent_code");
+        sql.SELECT("agn.agent_name");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("agentId", appUtil.hasColumn(rs, "agent_id"));
+            objMap.put("agentCode", appUtil.hasColumn(rs, "agent_code"));
+            objMap.put("agentName", appUtil.hasColumn(rs, "agent_name"));
 
             return objMap;
         };

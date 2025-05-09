@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargo.model;
 import com.backend.tl1system_fwf_logistics_spring.app.agent.model.Agent;
 import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.chargeableOption.model.ChargeableOption;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
@@ -206,6 +207,7 @@ public class Cargo {
     @JoinColumn(name = "uom_id")
     private Uom uom;
 
+    private Integer totalPieceAmount;
     private Double totalWeight;
     private Double totalCbm;
     private LocalDateTime originDepartureAt;
@@ -271,6 +273,9 @@ public class Cargo {
 
     @OneToMany(mappedBy = "cargo")
     private List<CargoContainer> cargoContainers;
+
+    @OneToMany(mappedBy = "cargo")
+    private List<CargoRoute> cargoRoutes;
 
 //    @Transient
 //    private List<UUID> deletedCargoContainerIds;

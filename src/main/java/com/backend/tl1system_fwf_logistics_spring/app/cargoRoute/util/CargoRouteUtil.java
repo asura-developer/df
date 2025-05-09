@@ -3,6 +3,12 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.util;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingMethod.util.ShippingMethodUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
@@ -28,6 +34,12 @@ public class CargoRouteUtil {
     private CargoRouteRepository cargoRouteRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private CargoRouteMapStruct cargoRouteMapStruct;
+    private CountryUtil countryUtil;
+    private ProvinceUtil provinceUtil;
+    private DistrictUtil districtUtil;
+    private CommuneUtil communeUtil;
+    private VillageUtil villageUtil;
+    private ShippingMethodUtil shippingMethodUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -48,6 +60,30 @@ public class CargoRouteUtil {
     @Autowired
     public void setCargoRouteMapStruct(CargoRouteMapStruct cargoRouteMapStruct) {
         this.cargoRouteMapStruct = cargoRouteMapStruct;
+    }
+    @Autowired
+    public void setCountryUtil(CountryUtil countryUtil) {
+        this.countryUtil = countryUtil;
+    }
+    @Autowired
+    public void setProvinceUtil(ProvinceUtil provinceUtil) {
+        this.provinceUtil = provinceUtil;
+    }
+    @Autowired
+    public void setDistrictUtil(DistrictUtil districtUtil) {
+        this.districtUtil = districtUtil;
+    }
+    @Autowired
+    public void setCommuneUtil(CommuneUtil communeUtil) {
+        this.communeUtil = communeUtil;
+    }
+    @Autowired
+    public void setVillageUtil(VillageUtil villageUtil) {
+        this.villageUtil = villageUtil;
+    }
+    @Autowired
+    public void setShippingMethodUtil(ShippingMethodUtil shippingMethodUtil) {
+        this.shippingMethodUtil = shippingMethodUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -195,6 +231,75 @@ public class CargoRouteUtil {
         }
 
         return null;
+    }
+
+    public List<Map<String, Object>> getListByCargoId(Headers headers, UUID cargoId) {
+
+
+        SQL sql = new SQL();
+
+        sql.FROM("cargo_route as crt");
+
+        sql.WHERE("crt.cargo_id = " + appUtil.uuidToStringWithQuote(cargoId));
+
+        sql.AND();
+        sql.WHERE("crt.enable_status = 1", "crt.deleted_status = 0");
+
+        sql.SELECT("crt.cargo_route_id");
+        sql.SELECT("crt.agent_id");
+
+        sql.SELECT("crt.origin_country_id");
+        sql.SELECT("crt.origin_province_id");
+        sql.SELECT("crt.origin_district_id");
+        sql.SELECT("crt.origin_commune_id");
+        sql.SELECT("crt.origin_village_id");
+
+        sql.SELECT("crt.destination_country_id");
+        sql.SELECT("crt.destination_province_id");
+        sql.SELECT("crt.destination_district_id");
+        sql.SELECT("crt.destination_commune_id");
+        sql.SELECT("crt.destination_village_id");
+
+        sql.SELECT("crt.carrier_name");
+        sql.SELECT("crt.voyage_number");
+
+        sql.SELECT("crt.shipping_method_id");
+
+        sql.SELECT("crt.etd_at");
+        sql.SELECT("crt.eta_at");
+
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("cargoRouteId", appUtil.hasColumn(rs, "cargo_route_id"));
+
+            objMap.put("originCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "origin_country_id"), false));
+            objMap.put("originProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "origin_province_id"), false));
+            objMap.put("originDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "origin_district_id"), false));
+            objMap.put("originCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "origin_commune_id"), false));
+            objMap.put("originVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "origin_village_id"), false));
+
+            objMap.put("destinationCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "destination_country_id"), false));
+            objMap.put("destinationProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "destination_province_id"), false));
+            objMap.put("destinationDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "destination_district_id"), false));
+            objMap.put("destinationCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "destination_commune_id"), false));
+            objMap.put("destinationVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "destination_village_id"), false));
+
+            objMap.put("carrierName", appUtil.hasColumn(rs, "carrier_name"));
+            objMap.put("voyageNumber", appUtil.hasColumn(rs, "voyage_number"));
+
+            objMap.put("shippingMethod", shippingMethodUtil.getSelectionByShippingMethodId(headers, (UUID) appUtil.hasColumn(rs, "shipping_method_id"), false));
+
+            objMap.put("etdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "etd_at")));
+            objMap.put("etaAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "eta_at")));
+
+
+            return objMap;
+        };
+
+
+        return jdbcTemplate.query(sql.toString(), mapper);
     }
 
     public CargoRoute cargoRouteCreateDtoToCargoRoute(CargoRouteCreateDto createDto){

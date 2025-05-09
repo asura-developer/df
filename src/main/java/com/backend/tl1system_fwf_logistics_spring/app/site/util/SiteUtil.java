@@ -1,8 +1,13 @@
 package com.backend.tl1system_fwf_logistics_spring.app.site.util;
 
 import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
+import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.site.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.site.repository.SiteRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -31,6 +36,11 @@ public class SiteUtil {
     private SiteRepository siteRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private SiteMapStruct siteMapStruct;
+    private CountryUtil countryUtil;
+    private ProvinceUtil provinceUtil;
+    private DistrictUtil districtUtil;
+    private CommuneUtil communeUtil;
+    private VillageUtil villageUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -51,6 +61,26 @@ public class SiteUtil {
     @Autowired
     public void setSiteMapStruct(SiteMapStruct siteMapStruct) {
         this.siteMapStruct = siteMapStruct;
+    }
+    @Autowired
+    public void setCountryUtil(CountryUtil countryUtil) {
+        this.countryUtil = countryUtil;
+    }
+    @Autowired
+    public void setProvinceUtil(ProvinceUtil provinceUtil) {
+        this.provinceUtil = provinceUtil;
+    }
+    @Autowired
+    public void setDistrictUtil(DistrictUtil districtUtil) {
+        this.districtUtil = districtUtil;
+    }
+    @Autowired
+    public void setCommuneUtil(CommuneUtil communeUtil) {
+        this.communeUtil = communeUtil;
+    }
+    @Autowired
+    public void setVillageUtil(VillageUtil villageUtil) {
+        this.villageUtil = villageUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -322,6 +352,55 @@ public class SiteUtil {
             objMap.put("siteId", appUtil.hasColumn(rs, "site_id"));
             objMap.put("siteCode", appUtil.hasColumn(rs, "site_code"));
             objMap.put("siteTitle", appUtil.hasColumn(rs, "site_title_lang"));
+
+            return objMap;
+        };
+
+        try {
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ID_NOT_FOUND");
+            }
+        }
+
+        return null;
+    }
+    public Map<String, Object> getSelectionWithLocationBySiteId(Headers headers, UUID siteId, Boolean isCheckedExist) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("site as sit");
+
+        sql.LEFT_OUTER_JOIN("site_title as sitt on sitt.site_id = sit.site_id and sitt.lang = '" + headers.getLanguage() + "' and sitt.enable_status = 1 and sitt.deleted_status = 0");
+
+        sql.WHERE("sit.site_id = " + appUtil.uuidToStringWithQuote(siteId));
+
+        sql.SELECT("sit.site_id");
+        sql.SELECT("sit.site_code");
+        sql.SELECT("COALESCE(sitt.site_title, sit.site_title) as site_title_lang");
+        sql.SELECT("sit.country_id");
+        sql.SELECT("sit.province_id");
+        sql.SELECT("sit.district_id");
+        sql.SELECT("sit.commune_id");
+        sql.SELECT("sit.village_id");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("siteId", appUtil.hasColumn(rs, "site_id"));
+            objMap.put("siteCode", appUtil.hasColumn(rs, "site_code"));
+            objMap.put("siteTitle", appUtil.hasColumn(rs, "site_title_lang"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("village", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "village_id"), false));
 
             return objMap;
         };

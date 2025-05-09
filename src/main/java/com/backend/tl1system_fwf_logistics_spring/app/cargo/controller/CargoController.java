@@ -113,7 +113,7 @@ public class CargoController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("LSTCAG"), 1);
 
         // LOGICAL VALIDATION
 
@@ -143,7 +143,7 @@ public class CargoController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("DTLCAG", "VIWCAG"), 1);
 
         // LOGICAL VALIDATION
 

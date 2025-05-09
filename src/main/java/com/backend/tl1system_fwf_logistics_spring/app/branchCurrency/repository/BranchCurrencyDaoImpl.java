@@ -78,7 +78,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
             sql.WHERE("(" +
-                    "lower(ccy.branch_code)" + strCondition +
+                    "lower(ccy.currency_code)" + strCondition +
                     "or lower(ccy.currency_title)" + strCondition +
                     "or lower(ccyt.currency_title)" + strCondition +
                     ")"

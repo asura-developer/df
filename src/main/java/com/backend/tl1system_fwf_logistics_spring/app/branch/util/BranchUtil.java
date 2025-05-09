@@ -183,7 +183,6 @@ public class BranchUtil {
                             fields.add("cpn.company_id");
                             fields.add("cpn.company_code");
                             fields.add("COALESCE(cpnt.company_title, cpn.company_title) as company_title_lang");
-
                             break;
 
                         case "subCompany":

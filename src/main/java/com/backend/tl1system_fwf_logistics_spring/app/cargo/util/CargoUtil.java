@@ -4,6 +4,10 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargo.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerSaveDto;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
@@ -17,13 +21,12 @@ import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 @Component
@@ -37,6 +40,7 @@ public class CargoUtil {
     private SqlUtil sqlUtil;
     private CargoServiceRepository cargoServiceRepository;
     private ShippingTermStatusRepository shippingTermStatusRepository;
+    private CargoContainerRepository cargoContainerRepository;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -70,6 +74,10 @@ public class CargoUtil {
     public void setShippingTermStatusRepository(ShippingTermStatusRepository shippingTermStatusRepository) {
         this.shippingTermStatusRepository = shippingTermStatusRepository;
     }
+    @Autowired
+    public void setCargoContainerRepository(CargoContainerRepository cargoContainerRepository) {
+        this.cargoContainerRepository = cargoContainerRepository;
+    }
 
     private List<String> listingDefaultFields(Headers headers){
 
@@ -77,6 +85,11 @@ public class CargoUtil {
         List<String> fields = new ArrayList<>();
 
         // Default Field
+        fields.add("cag.cargo_id");
+        fields.add("cag.cargo_tracking_number");
+        fields.add("cag.mbl_number");
+        fields.add("cag.hbl_number");
+        fields.add("cag.job_number");
 
         return fields;
     }
@@ -123,6 +136,18 @@ public class CargoUtil {
             accountNumber = new Random().nextLong(1000000000001L, 9999999999999L);
 
         } while (sqlUtil.findRecordExistString("shipment", "shipment_tracking_number", Long.toString(accountNumber)));
+
+        return String.valueOf(accountNumber);
+    }
+    private String generateCargoRouteTrackingNumber() {
+
+        Long accountNumber;
+
+        do {
+
+            accountNumber = new Random().nextLong(1000000000001L, 9999999999999L);
+
+        } while (sqlUtil.findRecordExistString("cargo_route", "cargo_route_tracking_number", Long.toString(accountNumber)));
 
         return String.valueOf(accountNumber);
     }
@@ -177,6 +202,154 @@ public class CargoUtil {
 
                     switch (requestField) {
 
+                        case "customer":
+                            fields.add("csm.customer_id");
+                            fields.add("csm.account_number");
+                            fields.add("csm.username");
+                            fields.add("csm.customer_name");
+                            fields.add("csm.full_name");
+                            break;
+
+                        case "agent":
+                            fields.add("agn.agent_id");
+                            fields.add("agn.agent_code");
+                            fields.add("agn.agent_name");
+                            break;
+
+                        case "cargoService":
+                            fields.add("cgs.cargo_service_id");
+                            fields.add("cgs.cargo_service_code");
+                            fields.add("COALESCE(cgst.cargo_service_title, cgs.cargo_service_title) as cargo_service_title_lang");
+                            break;
+
+                        case "shippingTerm":
+                            fields.add("shptm.shipping_term_id");
+                            fields.add("shptm.shipping_term_code");
+                            fields.add("shptm.shipping_term_title");
+
+                            fields.add("sts.shipping_term_status_id");
+                            fields.add("sts.shipping_term_status_code");
+                            fields.add("sts.shipping_term_status_title");
+                            break;
+
+                        case "incoterm":
+                            fields.add("ico.incoterm_id");
+                            fields.add("ico.incoterm_code");
+                            fields.add("ico.incoterm_title");
+                            break;
+
+                        case "shipper":
+                            fields.add("cag.shipper");
+                            break;
+
+                        case "shipperLocation":
+                            fields.add("(spctr.country_id) as spctr_shipper_country_id");
+                            fields.add("(spctr.country_code) as spctr_shipper_country_code");
+                            fields.add("COALESCE(spctrt.country_title, spctr.country_title) as spctr_shipper_country_title_lang");
+
+                            fields.add("(spprv.province_id) as spprv_shipper_province_id");
+                            fields.add("(spprv.province_code) as spprv_shipper_province_code");
+                            fields.add("COALESCE(spprvt.province_title, spprv.province_title) as spprv_shipper_province_title_lang");
+
+                            fields.add("(spdst.district_id) as spdst_shipper_district_id");
+                            fields.add("(spdst.district_code) as spdst_shipper_district_code");
+                            fields.add("COALESCE(spdstt.district_title, spdst.district_title) as spdst_shipper_district_title_lang");
+
+                            fields.add("(spcom.commune_id) as spcom_shipper_commune_id");
+                            fields.add("(spcom.commune_code) as spcom_shipper_commune_code");
+                            fields.add("COALESCE(spcomt.commune_title, spcom.commune_title) as spcom_shipper_commune_title_lang");
+
+                            fields.add("(spvlg.village_id) as spvlg_shipper_village_id");
+                            fields.add("(spvlg.village_code) as spvlg_shipper_village_code");
+                            fields.add("COALESCE(spvlgt.village_title, spvlg.village_title) as spvlg_shipper_village_title_lang");
+                            break;
+
+                        case "consignee":
+                            fields.add("cag.consignee");
+                            break;
+
+                        case "consigneeLocation":
+                            fields.add("(cnctr.country_id) as cnctr_consignee_country_id");
+                            fields.add("(cnctr.country_code) as cnctr_consignee_country_code");
+                            fields.add("COALESCE(cnctrt.country_title, cnctr.country_title) as cnctr_consignee_country_title_lang");
+
+                            fields.add("(cnprv.province_id) as cnprv_consignee_province_id");
+                            fields.add("(cnprv.province_code) as cnprv_consignee_province_code");
+                            fields.add("COALESCE(cnprvt.province_title, cnprv.province_title) as cnprv_consignee_province_title_lang");
+
+                            fields.add("(cndst.district_id) as cndst_consignee_district_id");
+                            fields.add("(cndst.district_code) as cndst_consignee_district_code");
+                            fields.add("COALESCE(cndstt.district_title, cndst.district_title) as cndst_consignee_district_title_lang");
+
+                            fields.add("(cncom.commune_id) as cncom_consignee_commune_id");
+                            fields.add("(cncom.commune_code) as cncom_consignee_commune_code");
+                            fields.add("COALESCE(cncomt.commune_title, cncom.commune_title) as cncom_consignee_commune_title_lang");
+
+                            fields.add("(cnvlg.village_id) as cnvlg_consignee_village_id");
+                            fields.add("(cnvlg.village_code) as cnvlg_consignee_village_code");
+                            fields.add("COALESCE(cnvlgt.village_title, cnvlg.village_title) as cnvlg_consignee_village_title_lang");
+                            break;
+
+
+                        case "activeStatus":
+                            fields.add("(" +
+                                    "   case " +
+                                    "       when cag.active_at <= now() and (cag.expire_at > now() or cag.expire_at is null) " +
+                                    "           then 1 " +
+                                    "       else 0" +
+                                    "   end" +
+                                    ") as active_status");
+                            break;
+
+                        case "enableStatus":
+                            fields.add("cag.enable_status");
+                            break;
+
+                        case "createdInfo":
+                            fields.add("(cag.created_by) as cag_created_by");
+                            fields.add("(cagcrb.username) as cag_created_by_username");
+                            fields.add("(cagcrb.full_name) as cag_created_by_full_name");
+                            if (convertTimezoneStatus == 1) {
+                                fields.add("(to_char((cag.created_at at time zone 'utc' at time zone '" + headers.getTimezone() + "'), 'YYYY-MM-DD HH24:MI:SS')) as cag_created_at");
+                            }
+                            else {
+                                fields.add("(cag.created_at) as cag_created_at");
+                            }
+                            break;
+
+                        case "createdBy":
+                            fields.add("(cag.created_by) as cag_created_by");
+                            fields.add("(cagcrb.username) as cag_created_by_username");
+                            fields.add("(cagcrb.full_name) as cag_created_by_full_name");
+                            break;
+
+                        case "createdAt":
+
+                            if (convertTimezoneStatus == 1) {
+                                fields.add("(to_char((cag.created_at at time zone 'utc' at time zone '" + headers.getTimezone() + "'), 'YYYY-MM-DD HH24:MI:SS')) as cag_created_at");
+                            }
+                            else {
+                                fields.add("(cag.created_at) as cag_created_at");
+                            }
+                            break;
+
+                        case "updatedInfo":
+                            fields.add("(cag.updated_by) as cag_updated_by");
+                            fields.add("(cagupb.username) as cag_updated_by_username");
+                            fields.add("(cagupb.full_name) as cag_updated_by_full_name");
+                            fields.add("(cag.updated_at) as cag_updated_at");
+                            break;
+
+                        case "updatedBy":
+                            fields.add("(cag.updated_by) as cag_updated_by");
+                            fields.add("(cagupb.username) as cag_updated_by_username");
+                            fields.add("(cagupb.full_name) as cag_updated_by_full_name");
+                            break;
+
+                        case "updatedAt":
+                            fields.add("(cag.updated_at) as cag_updated_at");
+                            break;
+
                         default:
                             break;
                     }
@@ -202,8 +375,23 @@ public class CargoUtil {
 
                 switch (sort.get("field")) {
 
-                    case "":
-                        sort.put("field", "");
+                    case "createdBy":
+                        sort.put("field", "cag.created_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "createdAt":
+                        sort.put("field", "cag.created_at");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedBy":
+                        sort.put("field", "cag.updated_by");
+                        sortFields.add(sort);
+                        break;
+
+                    case "updatedAt":
+                        sort.put("field", "cag.updated_at");
                         sortFields.add(sort);
                         break;
 
@@ -357,19 +545,390 @@ public class CargoUtil {
             cargo.setChargeableOption(null);
         }
 
+        if (!createDto.cargoRoutes().isEmpty()){
+
+            for (CargoRoute cargoRoute : cargo.getCargoRoutes()) {
+
+                if (cargoRoute.getCargo().getCargoId() == null){
+                    cargoRoute.setCargo(null);
+                }
+                if (cargoRoute.getAgent().getAgentId() == null){
+                    cargoRoute.setAgent(null);
+                }
+
+                if (cargoRoute.getOriginCountry().getCountryId() == null){
+                    cargoRoute.setOriginCountry(null);
+                }
+                if (cargoRoute.getOriginProvince().getProvinceId() == null){
+                    cargoRoute.setOriginProvince(null);
+                }
+                if (cargoRoute.getOriginDistrict().getDistrictId() == null){
+                    cargoRoute.setOriginDistrict(null);
+                }
+                if (cargoRoute.getOriginCommune().getCommuneId() == null){
+                    cargoRoute.setOriginCommune(null);
+                }
+                if (cargoRoute.getOriginVillage().getVillageId() == null){
+                    cargoRoute.setOriginVillage(null);
+                }
+
+                if (cargoRoute.getDestinationCountry().getCountryId() == null){
+                    cargoRoute.setDestinationCountry(null);
+                }
+                if (cargoRoute.getDestinationProvince().getProvinceId() == null){
+                    cargoRoute.setDestinationProvince(null);
+                }
+                if (cargoRoute.getDestinationDistrict().getDistrictId() == null){
+                    cargoRoute.setDestinationDistrict(null);
+                }
+                if (cargoRoute.getDestinationCommune().getCommuneId() == null){
+                    cargoRoute.setDestinationCommune(null);
+                }
+                if (cargoRoute.getDestinationVillage().getVillageId() == null){
+                    cargoRoute.setDestinationVillage(null);
+                }
+
+                if (cargoRoute.getShippingMethod().getShippingMethodId() == null){
+                    cargoRoute.setShippingMethod(null);
+                }
+            }
+        }
+
         return cargo;
     }
 
     public Cargo cargoUpdateDtoToCargo(CargoUpdateDto updateDto){
 
-        return cargoMapStruct.cargoUpdateDtoToCargo(updateDto);
+        Cargo cargo = cargoMapStruct.cargoUpdateDtoToCargo(updateDto);
+
+        if (updateDto.customerId() == null) {
+            cargo.setCustomer(null);
+        }
+        if (updateDto.agentId() == null) {
+            cargo.setAgent(null);
+        }
+        if (updateDto.cargoServiceId() == null) {
+            cargo.setCargoService(null);
+        }
+        if (updateDto.shippingTermStatusId() == null) {
+            cargo.setShippingTermStatus(null);
+        }
+        if (updateDto.incotermId() == null) {
+            cargo.setIncoterm(null);
+        }
+
+        if (updateDto.shipperCountryId() == null) {
+            cargo.setShipperCountry(null);
+        }
+        if (updateDto.shipperProvinceId() == null) {
+            cargo.setShipperProvince(null);
+        }
+        if (updateDto.shipperDistrictId() == null) {
+            cargo.setShipperDistrict(null);
+        }
+        if (updateDto.shipperCommuneId() == null) {
+            cargo.setShipperCommune(null);
+        }
+        if (updateDto.shipperVillageId() == null) {
+            cargo.setShipperVillage(null);
+        }
+
+        if (updateDto.consigneeCountryId() == null) {
+            cargo.setConsigneeCountry(null);
+        }
+        if (updateDto.consigneeProvinceId() == null) {
+            cargo.setConsigneeProvince(null);
+        }
+        if (updateDto.consigneeDistrictId() == null) {
+            cargo.setConsigneeDistrict(null);
+        }
+        if (updateDto.consigneeCommuneId() == null) {
+            cargo.setConsigneeCommune(null);
+        }
+        if (updateDto.consigneeVillageId() == null) {
+            cargo.setConsigneeVillage(null);
+        }
+
+        if (updateDto.placeOfReceiptCountryId() == null) {
+            cargo.setPlaceOfReceiptCountry(null);
+        }
+        if (updateDto.placeOfReceiptProvinceId() == null) {
+            cargo.setPlaceOfReceiptProvince(null);
+        }
+        if (updateDto.placeOfReceiptDistrictId() == null) {
+            cargo.setPlaceOfReceiptDistrict(null);
+        }
+        if (updateDto.placeOfReceiptCommuneId() == null) {
+            cargo.setPlaceOfReceiptCommune(null);
+        }
+        if (updateDto.placeOfReceiptVillageId() == null) {
+            cargo.setPlaceOfReceiptVillage(null);
+        }
+
+        if (updateDto.loadingSiteId() == null) {
+            cargo.setLoadingSite(null);
+        }
+        if (updateDto.dischargeSiteId() == null) {
+            cargo.setDischargeSite(null);
+        }
+
+        if (updateDto.placeOfDeliveryCountryId() == null) {
+            cargo.setPlaceOfDeliveryCountry(null);
+        }
+        if (updateDto.placeOfDeliveryProvinceId() == null) {
+            cargo.setPlaceOfDeliveryProvince(null);
+        }
+        if (updateDto.placeOfDeliveryDistrictId() == null) {
+            cargo.setPlaceOfDeliveryDistrict(null);
+        }
+        if (updateDto.placeOfDeliveryCommuneId() == null) {
+            cargo.setPlaceOfDeliveryCommune(null);
+        }
+        if (updateDto.placeOfDeliveryVillageId() == null) {
+            cargo.setPlaceOfDeliveryVillage(null);
+        }
+
+        if (updateDto.uomId() == null) {
+            cargo.setUom(null);
+        }
+        if (updateDto.freightCurrencyId() == null) {
+            cargo.setFreightCurrency(null);
+        }
+        if (updateDto.companyPaymentMethodId() == null) {
+            cargo.setCompanyPaymentMethod(null);
+        }
+        if (updateDto.chargeableOptionId() == null) {
+            cargo.setChargeableOption(null);
+        }
+
+        if (!updateDto.cargoRoutes().isEmpty()){
+
+            for (CargoRoute cargoRoute : cargo.getCargoRoutes()) {
+
+                if (cargoRoute.getCargo().getCargoId() == null){
+                    cargoRoute.setCargo(null);
+                }
+                if (cargoRoute.getAgent().getAgentId() == null){
+                    cargoRoute.setAgent(null);
+                }
+
+                if (cargoRoute.getOriginCountry().getCountryId() == null){
+                    cargoRoute.setOriginCountry(null);
+                }
+                if (cargoRoute.getOriginProvince().getProvinceId() == null){
+                    cargoRoute.setOriginProvince(null);
+                }
+                if (cargoRoute.getOriginDistrict().getDistrictId() == null){
+                    cargoRoute.setOriginDistrict(null);
+                }
+                if (cargoRoute.getOriginCommune().getCommuneId() == null){
+                    cargoRoute.setOriginCommune(null);
+                }
+                if (cargoRoute.getOriginVillage().getVillageId() == null){
+                    cargoRoute.setOriginVillage(null);
+                }
+
+                if (cargoRoute.getDestinationCountry().getCountryId() == null){
+                    cargoRoute.setDestinationCountry(null);
+                }
+                if (cargoRoute.getDestinationProvince().getProvinceId() == null){
+                    cargoRoute.setDestinationProvince(null);
+                }
+                if (cargoRoute.getDestinationDistrict().getDistrictId() == null){
+                    cargoRoute.setDestinationDistrict(null);
+                }
+                if (cargoRoute.getDestinationCommune().getCommuneId() == null){
+                    cargoRoute.setDestinationCommune(null);
+                }
+                if (cargoRoute.getDestinationVillage().getVillageId() == null){
+                    cargoRoute.setDestinationVillage(null);
+                }
+
+                if (cargoRoute.getShippingMethod().getShippingMethodId() == null){
+                    cargoRoute.setShippingMethod(null);
+                }
+            }
+        }
+
+        return cargo;
     }
 
-    public void createValidation(Headers headers, CargoCreateDto cargoCreateDto){
-        //LOGIC HERE
+    public void createValidation(Headers headers, CargoCreateDto createDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Cargo cargo;
+
+        cargo = cargoRepository.findByMblNumber(createDto.mblNumber());
+
+        if (cargo != null) {
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "MBL_NUMBER_ALREADY_EXIST");
+        }
+
+        if (!errStatus){
+
+            cargo = cargoRepository.findByHblNumber(createDto.hblNumber());
+
+            if (cargo != null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "HBL_NUMBER_ALREADY_EXIST");
+            }
+        }
+
+        if (!errStatus){
+
+            cargo = cargoRepository.findByJobNumber(createDto.jobNumber());
+
+            if (cargo != null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "JOB_NUMBER_ALREADY_EXIST");
+            }
+        }
+
+        if (!errStatus){
+
+            if (!createDto.cargoContainers().isEmpty()) {
+                for (CargoContainerSaveDto containerSaveDto : createDto.cargoContainers()) {
+
+                    if (containerSaveDto.containerNumber() == null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_REQUIRED");
+
+                        break;
+                    }
+
+                    CargoContainer cargoContainer;
+
+                    cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber());
+                    if (cargoContainer != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerNumber() + ").";
+
+                        break;
+                    }
+
+                    cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber());
+                    if (cargoContainer != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_SEAL_NUMBER_ALREADY_EXIST")  + " :(" + containerSaveDto.containerSealNumber() + ").";
+
+                        break;
+                    }
+
+                }
+            }
+        }
+
+        if (!errStatus){
+            if (!createDto.cargoRoutes().isEmpty()) {
+                for (CargoRouteSaveDto cargoRouteSaveDto : createDto.cargoRoutes()) {
+
+                    if (cargoRouteSaveDto.agentId() == null){
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
-    public void updateValidation(Headers headers, CargoUpdateDto cargoUpdateDto){
-        //LOGIC HERE
+    public void updateValidation(Headers headers, CargoUpdateDto updateDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        if (updateDto.cargoId() == null) {
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_REQUIRED");
+        }
+
+        if (!errStatus) {
+
+            Cargo cargo;
+
+            cargo = cargoRepository.findByCargoId(updateDto.cargoId());
+            if (cargo == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_NOT_FOUND");
+            }
+
+            if (!errStatus) {
+
+                if (!updateDto.cargoContainers().isEmpty()) {
+                    for (CargoContainerSaveDto containerSaveDto : updateDto.cargoContainers()) {
+
+                        if (containerSaveDto.containerNumber() == null) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_REQUIRED");
+
+                            break;
+                        }
+
+                        CargoContainer cargoContainer;
+
+                        cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber(), containerSaveDto.cargoContainerId());
+                        if (cargoContainer != null) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerNumber() + ").";
+
+                            break;
+                        }
+
+                        cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber(), containerSaveDto.cargoContainerId());
+                        if (cargoContainer != null) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_SEAL_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerSealNumber() + ").";
+
+                            break;
+                        }
+
+                    }
+                }
+            }
+
+            if (!errStatus) {
+                if (!updateDto.cargoRoutes().isEmpty()) {
+                    for (CargoRouteSaveDto cargoRouteSaveDto : updateDto.cargoRoutes()) {
+
+                        if (cargoRouteSaveDto.agentId() == null) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
+
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
     }
     public Cargo data(Headers headers, Cargo cargo, Integer updateStatus){
 
@@ -450,7 +1009,6 @@ public class CargoUtil {
         data.setPlaceOfDeliveryVillage(cargo.getPlaceOfDeliveryVillage());
 
         data.setPreCarriageBy(cargo.getPreCarriageBy());
-        data.setUom(cargo.getUom());
 
         data.setFinalDestinationCarrierName(cargo.getFinalDestinationCarrierName());
         data.setFinalDestinationVoyageNumber(cargo.getFinalDestinationVoyageNumber());
@@ -485,28 +1043,70 @@ public class CargoUtil {
         data.setDeletedStatus(0);
 
         List<CargoContainer> cargoContainers = cargo.getCargoContainers() != null ? cargo.getCargoContainers() : new ArrayList<>();
+        List<CargoRoute> cargoRoutes = cargo.getCargoRoutes() != null ? cargo.getCargoRoutes() : new ArrayList<>();
 
+        int cargoTotalPackageAmount = 0;
+        int cargoTotalPieceAmount = 0;
+        double cargoTotalWeight = 0;
+        double cargoTotalCbm = 0;
+
+        // CONTAINER
         for (CargoContainer cargoContainer : cargoContainers){
 
-            cargoContainer.setCargoContainerTrackingNumber(generateCargoContainerTrackingNumber());
+            if (cargoContainer.getCargoContainerId() == null) {
+                cargoContainer.setCargoContainerTrackingNumber(generateCargoContainerTrackingNumber());
+            }
 
+            int totalPackageAmount = 0;
+            int totalPieceAmount = 0;
+            double totalWeight = 0;
+            double totalCbm = 0;
 
-            Integer totalPackageAmount = 0;
             for (Shipment shipment : cargoContainer.getShipments()) {
-                shipment.setShipmentTrackingNumber(generateShipmentTrackingNumber());
-                shipment.setUom(data.getUom());
+                if (shipment.getShipmentId() == null) {
+                    shipment.setShipmentTrackingNumber(generateShipmentTrackingNumber());
+                }
+                shipment.setUom(cargo.getUom());
                 totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
+                totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
+
+                totalWeight += shipment.getTotalWeight() != null ? shipment.getTotalWeight() : 0;
+                totalCbm += shipment.getTotalCbm() != null ? shipment.getTotalCbm() : 0;
             }
 
             cargoContainer.setTotalPackageAmount(totalPackageAmount);
-            cargoContainer.setUom(data.getUom());
+            cargoContainer.setUom(cargo.getUom());
+            cargoContainer.setTotalPieceAmount(totalPieceAmount);
+            cargoContainer.setTotalWeight(totalWeight);
+            cargoContainer.setTotalCbm(totalCbm);
+
+            cargoTotalPackageAmount += totalPackageAmount;
+            cargoTotalPieceAmount += totalPieceAmount;
+            cargoTotalWeight += totalWeight;
+            cargoTotalCbm += totalCbm;
 
         }
 
+        // ROUTE
+        for (CargoRoute cargoRoute : cargoRoutes){
+            if(cargoRoute.getCargoRouteId() == null){
+                cargoRoute.setCargoRouteTrackingNumber(generateCargoRouteTrackingNumber());
+            }
+        }
+
+        data.setTotalPackageAmount(cargoTotalPackageAmount);
+        data.setUom(cargo.getUom());
+        data.setTotalPieceAmount(cargoTotalPieceAmount);
+        data.setTotalWeight(cargoTotalWeight);
+        data.setTotalCbm(cargoTotalCbm);
+
         data.setCargoContainers(cargoContainers);
+        data.setCargoRoutes(cargoRoutes);
 
         return data;
     }
+
+
 }
 
 

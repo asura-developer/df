@@ -1,10 +1,28 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.cargo.repository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.agent.util.AgentUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.util.CargoUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.util.CargoContainerUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.util.CargoRouteUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoService.util.CargoServiceUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.chargeableOption.util.ChargeableOptionUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.util.CompanyPaymentMethodUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.currency.util.CurrencyUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.util.CustomerUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.incoterm.util.IncotermUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingTerm.util.ShippingTermUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.util.ShippingTermStatusUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.site.util.SiteUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.uom.util.UomUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -14,8 +32,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 @Repository
@@ -26,7 +42,25 @@ public class CargoDaoImpl implements CargoDao {
     private final SqlUtil sqlUtil;
     private final CargoUtil cargoUtil;
     private final JdbcTemplate jdbcTemplate;
-    private final MsgLocaleUtil msgLocaleUtil;
+    private final UserAuthUtil userAuthUtil;
+    private final CountryUtil countryUtil;
+    private final ProvinceUtil provinceUtil;
+    private final DistrictUtil districtUtil;
+    private final CommuneUtil communeUtil;
+    private final VillageUtil villageUtil;
+    private final CustomerUtil customerUtil;
+    private final AgentUtil agentUtil;
+    private final CargoServiceUtil cargoServiceUtil;
+    private final ShippingTermUtil shippingTermUtil;
+    private final ShippingTermStatusUtil shippingTermStatusUtil;
+    private final IncotermUtil incotermUtil;
+    private final SiteUtil siteUtil;
+    private final UomUtil uomUtil;
+    private final CurrencyUtil currencyUtil;
+    private final CompanyPaymentMethodUtil companyPaymentMethodUtil;
+    private final ChargeableOptionUtil chargeableOptionUtil;
+    private final CargoContainerUtil cargoContainerUtil;
+    private final CargoRouteUtil cargoRouteUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -37,19 +71,199 @@ public class CargoDaoImpl implements CargoDao {
             Map<String, Object> objMap = new LinkedHashMap<>();
 
             // DEFAULT RESPONSE
-            // objMap.put("", appUtil.hasColumn(rs, ""));
+            objMap.put("cargoId", appUtil.hasColumn(rs, "cargo_id"));
+            objMap.put("cargoTrackingNumber", appUtil.hasColumn(rs, "cargo_tracking_number"));
+            objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
+            objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
+            objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
+
+            Map<String, Object> createdByMap = null;
+            Map<String, Object> updatedByMap = null;
+
+            Map<String, Object> countryMap = null;
+            Map<String, Object> provinceMap = null;
+            Map<String, Object> districtMap = null;
+            Map<String, Object> communeMap = null;
+            Map<String, Object> villageMap = null;
 
             if (!listFields.isEmpty()) {
 
                 for (String field : listFields) {
                     switch (field) {
 
+                        case "customer":
+                            Map<String, Object> customerMap = new LinkedHashMap<>();
+                            customerMap.put("customerId", appUtil.hasColumn(rs, "customer_id"));
+                            customerMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
+                            customerMap.put("username", appUtil.hasColumn(rs, "username"));
+                            customerMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
+                            customerMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
+                            objMap.put("customer", (customerMap.get("customerId") != null && customerMap.get("accountNumber") != null && customerMap.get("username") != null && customerMap.get("customerName") != null && customerMap.get("fullName") != null) ? customerMap : customerUtil.getSelectionByCustomerId(headers, (UUID) customerMap.get("customerId"), false));
+                            break;
+
+                        case "agent":
+                            Map<String, Object> agentMap = new LinkedHashMap<>();
+                            agentMap.put("agentId", appUtil.hasColumn(rs, "agent_id"));
+                            agentMap.put("agentCode", appUtil.hasColumn(rs, "agent_code"));
+                            agentMap.put("agentName", appUtil.hasColumn(rs, "agent_name"));
+                            objMap.put("agent", (agentMap.get("agentId") != null && agentMap.get("agentCode") != null && agentMap.get("agentName") != null) ? agentMap : agentUtil.getSelectionByAgentId(headers, (UUID) agentMap.get("agentId"), false));
+                            break;
+
+                        case "cargoService":
+                            Map<String, Object> cargoServiceMap = new LinkedHashMap<>();
+                            cargoServiceMap.put("cargoServiceId", appUtil.hasColumn(rs, "cargo_service_id"));
+                            cargoServiceMap.put("cargoServiceCode", appUtil.hasColumn(rs, "cargo_service_code"));
+                            cargoServiceMap.put("cargoServiceTitle", appUtil.hasColumn(rs, "cargo_service_title_lang"));
+                            objMap.put("cargoService", (cargoServiceMap.get("cargoServiceId") != null && cargoServiceMap.get("cargoServiceCode") != null && cargoServiceMap.get("cargoServiceTitle") != null) ? cargoServiceMap : cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) cargoServiceMap.get("cargoServiceId"), false));
+                            break;
+
+                        case "shippingTerm":
+                            Map<String, Object> shippingTermMap = new LinkedHashMap<>();
+                            shippingTermMap.put("shippingTermId", appUtil.hasColumn(rs, "shipping_term_id"));
+                            shippingTermMap.put("shippingTermCode", appUtil.hasColumn(rs, "shipping_term_code"));
+                            shippingTermMap.put("shippingTermTitle", appUtil.hasColumn(rs, "shipping_term_title"));
+                            objMap.put("shippingTerm", (shippingTermMap.get("shippingTermId") != null && shippingTermMap.get("shippingTermCode") != null && shippingTermMap.get("shippingTermTitle") != null) ? shippingTermMap : shippingTermUtil.getSelectionByShippingTermId(headers, (UUID) shippingTermMap.get("shippingTermId"), false));
+
+                            Map<String, Object> shippingTermStatusMap = new LinkedHashMap<>();
+                            shippingTermStatusMap.put("shippingTermStatusId", appUtil.hasColumn(rs, "shipping_term_status_id"));
+                            shippingTermStatusMap.put("shippingTermStatusCode", appUtil.hasColumn(rs, "shipping_term_status_code"));
+                            shippingTermStatusMap.put("shippingTermStatusTitle", appUtil.hasColumn(rs, "shipping_term_status_title"));
+                            objMap.put("shippingTermStatus", (shippingTermStatusMap.get("shippingTermStatusId") != null && shippingTermStatusMap.get("shippingTermStatusCode") != null && shippingTermStatusMap.get("shippingTermStatusTitle") != null) ? shippingTermStatusMap : shippingTermStatusUtil.getSelectionByShippingTermStatusId(headers, (UUID) shippingTermStatusMap.get("shippingTermStatusId"), false));
+                            break;
+
+                        case "incoterm":
+                            Map<String, Object> incotermMap = new LinkedHashMap<>();
+                            incotermMap.put("incotermId", appUtil.hasColumn(rs, "incoterm_id"));
+                            incotermMap.put("incotermCode", appUtil.hasColumn(rs, "incoterm_code"));
+                            incotermMap.put("incotermTitle", appUtil.hasColumn(rs, "incoterm_title"));
+                            objMap.put("incoterm", (incotermMap.get("incotermId") != null && incotermMap.get("incotermCode") != null && incotermMap.get("incotermTitle") != null) ? incotermMap : agentUtil.getSelectionByAgentId(headers, (UUID) incotermMap.get("incotermId"), false));
+                            break;
+
+                        case "shipper":
+                            objMap.put("shipper", appUtil.hasColumn(rs, "shipper"));
+                            break;
+
+                        case "shipperLocation":
+                            countryMap = new LinkedHashMap<>();
+                            countryMap.put("countryId", appUtil.hasColumn(rs, "spctr_shipper_country_id"));
+                            countryMap.put("countryCode", appUtil.hasColumn(rs, "spctr_shipper_country_code"));
+                            countryMap.put("countryTitle", appUtil.hasColumn(rs, "spctr_shipper_country_title_lang"));
+                            objMap.put("shipperCountry", (countryMap.get("countryId") != null && countryMap.get("countryCode") != null && countryMap.get("countryTitle") != null) ? countryMap : countryUtil.getSelectionByCountryId(headers, (UUID) countryMap.get("countryId"), false));
+
+                            provinceMap = new LinkedHashMap<>();
+                            provinceMap.put("provinceId", appUtil.hasColumn(rs, "spprv_shipper_province_id"));
+                            provinceMap.put("provinceCode", appUtil.hasColumn(rs, "spprv_shipper_province_code"));
+                            provinceMap.put("provinceTitle", appUtil.hasColumn(rs, "spprv_shipper_province_title_lang"));
+                            objMap.put("shipperProvince", (provinceMap.get("provinceId") != null && provinceMap.get("provinceCode") != null && provinceMap.get("provinceTitle") != null) ? provinceMap : provinceUtil.getSelectionByProvinceId(headers, (UUID) provinceMap.get("provinceId"), false));
+
+                            districtMap = new LinkedHashMap<>();
+                            districtMap.put("districtId", appUtil.hasColumn(rs, "spdst_shipper_district_id"));
+                            districtMap.put("districtCode", appUtil.hasColumn(rs, "spdst_shipper_district_code"));
+                            districtMap.put("districtTitle", appUtil.hasColumn(rs, "spdst_shipper_district_title_lang"));
+                            objMap.put("shipperDistrict", (districtMap.get("districtId") != null && districtMap.get("districtCode") != null && districtMap.get("districtTitle") != null) ? districtMap : districtUtil.getSelectionByDistrictId(headers, (UUID) districtMap.get("districtId"), false));
+
+                            communeMap = new LinkedHashMap<>();
+                            communeMap.put("communeId", appUtil.hasColumn(rs, "spcom_shipper_commune_id"));
+                            communeMap.put("communeCode", appUtil.hasColumn(rs, "spcom_shipper_commune_code"));
+                            communeMap.put("communeTitle", appUtil.hasColumn(rs, "spcom_shipper_commune_title_lang"));
+                            objMap.put("shipperCommune", (communeMap.get("communeId") != null && communeMap.get("communeCode") != null && communeMap.get("communeTitle") != null) ? communeMap : communeUtil.getSelectionByCommuneId(headers, (UUID) communeMap.get("communeId"), false));
+
+                            villageMap = new LinkedHashMap<>();
+                            villageMap.put("villageId", appUtil.hasColumn(rs, "spvlg_shipper_village_id"));
+                            villageMap.put("villageCode", appUtil.hasColumn(rs, "spvlg_shipper_village_code"));
+                            villageMap.put("villageTitle", appUtil.hasColumn(rs, "spvlg_shipper_village_title_lang"));
+                            objMap.put("shipperVillage", (villageMap.get("villageId") != null && villageMap.get("villageCode") != null && villageMap.get("villageTitle") != null) ? villageMap : villageUtil.getSelectionByVillageId(headers, (UUID) villageMap.get("villageId"), false));
+                            break;
+
+                        case "consignee":
+                            objMap.put("consignee", appUtil.hasColumn(rs, "consignee"));
+                            break;
+
+                        case "consigneeLocation":
+                            countryMap = new LinkedHashMap<>();
+                            countryMap.put("countryId", appUtil.hasColumn(rs, "cnctr_consignee_country_id"));
+                            countryMap.put("countryCode", appUtil.hasColumn(rs, "cnctr_consignee_country_code"));
+                            countryMap.put("countryTitle", appUtil.hasColumn(rs, "cnctr_consignee_country_title_lang"));
+                            objMap.put("consigneeCountry", (countryMap.get("countryId") != null && countryMap.get("countryCode") != null && countryMap.get("countryTitle") != null) ? countryMap : countryUtil.getSelectionByCountryId(headers, (UUID) countryMap.get("countryId"), false));
+
+                            provinceMap = new LinkedHashMap<>();
+                            provinceMap.put("provinceId", appUtil.hasColumn(rs, "cnprv_consignee_province_id"));
+                            provinceMap.put("provinceCode", appUtil.hasColumn(rs, "cnprv_consignee_province_code"));
+                            provinceMap.put("provinceTitle", appUtil.hasColumn(rs, "cnprv_consignee_province_title_lang"));
+                            objMap.put("consigneeProvince", (provinceMap.get("provinceId") != null && provinceMap.get("provinceCode") != null && provinceMap.get("provinceTitle") != null) ? provinceMap : provinceUtil.getSelectionByProvinceId(headers, (UUID) provinceMap.get("provinceId"), false));
+
+                            districtMap = new LinkedHashMap<>();
+                            districtMap.put("districtId", appUtil.hasColumn(rs, "cndst_consignee_district_id"));
+                            districtMap.put("districtCode", appUtil.hasColumn(rs, "cndst_consignee_district_code"));
+                            districtMap.put("districtTitle", appUtil.hasColumn(rs, "cndst_consignee_district_title_lang"));
+                            objMap.put("consigneeDistrict", (districtMap.get("districtId") != null && districtMap.get("districtCode") != null && districtMap.get("districtTitle") != null) ? districtMap : districtUtil.getSelectionByDistrictId(headers, (UUID) districtMap.get("districtId"), false));
+
+                            communeMap = new LinkedHashMap<>();
+                            communeMap.put("communeId", appUtil.hasColumn(rs, "cncom_consignee_commune_id"));
+                            communeMap.put("communeCode", appUtil.hasColumn(rs, "cncom_consignee_commune_code"));
+                            communeMap.put("communeTitle", appUtil.hasColumn(rs, "cncom_consignee_commune_title_lang"));
+                            objMap.put("consigneeCommune", (communeMap.get("communeId") != null && communeMap.get("communeCode") != null && communeMap.get("communeTitle") != null) ? communeMap : communeUtil.getSelectionByCommuneId(headers, (UUID) communeMap.get("communeId"), false));
+
+                            villageMap = new LinkedHashMap<>();
+                            villageMap.put("villageId", appUtil.hasColumn(rs, "cnvlg_consignee_village_id"));
+                            villageMap.put("villageCode", appUtil.hasColumn(rs, "cnvlg_consignee_village_code"));
+                            villageMap.put("villageTitle", appUtil.hasColumn(rs, "cnvlg_consignee_village_title_lang"));
+                            objMap.put("consigneeVillage", (villageMap.get("villageId") != null && villageMap.get("villageCode") != null && villageMap.get("villageTitle") != null) ? villageMap : villageUtil.getSelectionByVillageId(headers, (UUID) villageMap.get("villageId"), false));
+                            break;
+
                         case "activeStatus":
                             objMap.put("activeStatus", appUtil.hasColumn(rs, "active_status"));
                             break;
 
                         case "enableStatus":
-                            objMap.put("enableStatus", appUtil.hasColumn(rs,"enable_status"));
+                            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
+                            break;
+
+                        case "createdInfo":
+                            createdByMap = new LinkedHashMap<>();
+                            createdByMap.put("userAuthId", appUtil.hasColumn(rs, "cag_created_by"));
+                            createdByMap.put("username", appUtil.hasColumn(rs, "cag_created_by_username"));
+                            createdByMap.put("fullName", appUtil.hasColumn(rs, "cag_created_by_full_name"));
+
+                            objMap.put("createdBy", (createdByMap.get("userAuthId") != null && createdByMap.get("username") != null && createdByMap.get("fullName") != null) ? createdByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) createdByMap.get("userAuthId"), false));
+                            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "cag_created_at")));
+
+                            break;
+
+                        case "updatedInfo":
+                            updatedByMap = new LinkedHashMap<>();
+                            updatedByMap.put("userAuthId", appUtil.hasColumn(rs, "cag_updated_by"));
+                            updatedByMap.put("username", appUtil.hasColumn(rs, "cag_updated_by_username"));
+                            updatedByMap.put("fullName", appUtil.hasColumn(rs, "cag_updated_by_full_name"));
+
+                            objMap.put("updatedBy", (updatedByMap.get("userAuthId") != null && updatedByMap.get("username") != null && updatedByMap.get("fullName") != null) ? updatedByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) updatedByMap.get("userAuthId"), false));
+                            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "cag_updated_at")));
+                            break;
+
+                        case "createdBy":
+                            createdByMap = new LinkedHashMap<>();
+                            createdByMap.put("userAuthId", appUtil.hasColumn(rs, "cag_created_by"));
+                            createdByMap.put("username", appUtil.hasColumn(rs, "cag_created_by_username"));
+                            createdByMap.put("fullName", appUtil.hasColumn(rs, "cag_created_by_full_name"));
+
+                            objMap.put("createdBy", (createdByMap.get("userAuthId") != null && createdByMap.get("username") != null && createdByMap.get("fullName") != null) ? createdByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) createdByMap.get("userAuthId"), false));
+                            break;
+
+                        case "createdAt":
+                            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "cag_created_at")));
+                            break;
+
+                        case "updatedBy":
+                            updatedByMap = new LinkedHashMap<>();
+                            updatedByMap.put("userAuthId", appUtil.hasColumn(rs, "cag_updated_by"));
+                            updatedByMap.put("username", appUtil.hasColumn(rs, "cag_updated_by_username"));
+                            updatedByMap.put("fullName", appUtil.hasColumn(rs, "cag_updated_by_full_name"));
+
+                            objMap.put("updatedBy", (updatedByMap.get("userAuthId") != null && updatedByMap.get("username") != null && updatedByMap.get("fullName") != null) ? updatedByMap : userAuthUtil.getSelectionByUserAuthId(headers, (UUID) updatedByMap.get("userAuthId"), false));
+                            break;
+
+                        case "updatedAt":
+                            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "cag_updated_at")));
                             break;
 
                         default:
@@ -78,12 +292,104 @@ public class CargoDaoImpl implements CargoDao {
 
         SQL sql = new SQL();
 
-        sql.FROM("cargo as als"); //CHANGE ALIAS TABLES
+        sql.FROM("cargo as cag");
+
+        if (aliasTables.contains("cagcrb")){
+
+            sql.LEFT_OUTER_JOIN("user_auth as cagcrb on cagcrb.user_auth_id = cag.created_by");
+
+        }
+
+        if (aliasTables.contains("cagupb")){
+
+            sql.LEFT_OUTER_JOIN("user_auth as cagupb on cagupb.user_auth_id = cag.updated_by");
+
+        }
+
+        if(aliasTables.contains("csm")){
+
+            sql.LEFT_OUTER_JOIN("customer as csm on csm.customer_id = cag.customer_id");
+        }
+
+        if(aliasTables.contains("agn")){
+
+            sql.LEFT_OUTER_JOIN("agent as agn on agn.agent_id = cag.agent_id");
+        }
+
+        if (aliasTables.contains("cgs")){
+            sql.JOIN("cargo_service as cgs on cgs.cargo_service_id = cag.cargo_service_id");
+            sql.LEFT_OUTER_JOIN("cargo_service_title as cgst on cgst.cargo_service_id = cgs.cargo_service_id and cgst.lang = '"+ headers.getLanguage() +"' and cgst.enable_status = 1 and cgst.deleted_status = 0");
+        }
+
+        if (aliasTables.contains("shptm")) {
+            sql.JOIN("shipping_term as shptm on shptm.shipping_term_id = cag.shipping_term_id");
+        }
+
+        if (aliasTables.contains("sts")) {
+            sql.JOIN("shipping_term_status as sts on sts.shipping_term_status_id = cag.shipping_term_status_id");
+        }
+
+        if (aliasTables.contains("ico")) {
+            sql.JOIN("incoterm as ico on ico.incoterm_id = cag.incoterm_id");
+        }
 
 
+        // SHIPPER LOCATION
+        if(aliasTables.contains("spctr")){
+
+            sql.LEFT_OUTER_JOIN("country as spctr on spctr.country_id = cag.shipper_country_id");
+            sql.LEFT_OUTER_JOIN("country_title as spctrt on spctrt.country_id = spctr.country_id and spctrt.lang = '"+ headers.getLanguage() +"' and spctrt.enable_status = 1 and spctrt.deleted_status = 0");
+        }
+        if(aliasTables.contains("spprv")){
+
+            sql.LEFT_OUTER_JOIN("province as spprv on spprv.province_id = cag.shipper_province_id");
+            sql.LEFT_OUTER_JOIN("province_title as spprvt on spprvt.province_id = spprv.province_id and spprvt.lang = '"+ headers.getLanguage() +"' and spprvt.enable_status = 1 and spprvt.deleted_status = 0");
+        }
+        if(aliasTables.contains("spdst")){
+
+            sql.LEFT_OUTER_JOIN("district as spdst on spdst.district_id = cag.shipper_district_id");
+            sql.LEFT_OUTER_JOIN("district_title as spdstt on spdstt.district_id = spdst.district_id and spdstt.lang = '"+ headers.getLanguage() +"' and spdstt.enable_status = 1 and spdstt.deleted_status = 0");
+        }
+        if(aliasTables.contains("spcom")){
+
+            sql.LEFT_OUTER_JOIN("commune as spcom on spcom.commune_id = cag.shipper_commune_id");
+            sql.LEFT_OUTER_JOIN("commune_title as spcomt on spcomt.commune_id = spcom.commune_id and spcomt.lang = '"+ headers.getLanguage() +"' and spcomt.enable_status = 1 and spcomt.deleted_status = 0");
+        }
+        if(aliasTables.contains("spvlg")){
+
+            sql.LEFT_OUTER_JOIN("village as spvlg on spvlg.village_id = cag.shipper_village_id");
+            sql.LEFT_OUTER_JOIN("village_title as spvlgt on spvlgt.village_id = spvlg.village_id and spvlgt.lang = '"+ headers.getLanguage() +"' and spvlgt.enable_status = 1 and spvlgt.deleted_status = 0");
+        }
+
+        // CONSIGNEE LOCATION
+        if(aliasTables.contains("cnctr")){
+
+            sql.LEFT_OUTER_JOIN("country as cnctr on cnctr.country_id = cag.consignee_country_id");
+            sql.LEFT_OUTER_JOIN("country_title as cnctrt on cnctrt.country_id = cnctr.country_id and cnctrt.lang = '"+ headers.getLanguage() +"' and cnctrt.enable_status = 1 and cnctrt.deleted_status = 0");
+        }
+        if(aliasTables.contains("cnprv")){
+
+            sql.LEFT_OUTER_JOIN("province as cnprv on cnprv.province_id = cag.consignee_province_id");
+            sql.LEFT_OUTER_JOIN("province_title as cnprvt on cnprvt.province_id = cnprv.province_id and cnprvt.lang = '"+ headers.getLanguage() +"' and cnprvt.enable_status = 1 and cnprvt.deleted_status = 0");
+        }
+        if(aliasTables.contains("cndst")){
+
+            sql.LEFT_OUTER_JOIN("district as cndst on cndst.district_id = cag.consignee_district_id");
+            sql.LEFT_OUTER_JOIN("district_title as cndstt on cndstt.district_id = cndst.district_id and cndstt.lang = '"+ headers.getLanguage() +"' and cndstt.enable_status = 1 and cndstt.deleted_status = 0");
+        }
+        if(aliasTables.contains("cncom")){
+
+            sql.LEFT_OUTER_JOIN("commune as cncom on cncom.commune_id = cag.consignee_commune_id");
+            sql.LEFT_OUTER_JOIN("commune_title as cncomt on cncomt.commune_id = cncom.commune_id and cncomt.lang = '"+ headers.getLanguage() +"' and cncomt.enable_status = 1 and cncomt.deleted_status = 0");
+        }
+        if(aliasTables.contains("cnvlg")){
+
+            sql.LEFT_OUTER_JOIN("village as cnvlg on cnvlg.village_id = cag.consignee_village_id");
+            sql.LEFT_OUTER_JOIN("village_title as cnvlgt on cnvlgt.village_id = cnvlg.village_id and cnvlgt.lang = '"+ headers.getLanguage() +"' and cnvlgt.enable_status = 1 and cnvlgt.deleted_status = 0");
+        }
 
         // WHERE
-
+        sql.WHERE("cag.deleted_status = 0");
 
 
         //if (!cargoCodes.isEmpty()) {
@@ -93,13 +399,20 @@ public class CargoDaoImpl implements CargoDao {
 
 
         if (activeStatus != null){
-
-
+            sql.AND();
+            sql.WHERE("(" +
+                    "case " +
+                    "   when (cag.active_at <= now() and (cag.expire_at > now( ) or cag.expire_at is null)) and cag.enable_status = 1 and cag.deleted_status = 0 " +
+                    "       then 1 " +
+                    "   else 0 " +
+                    "end" +
+                    ") = " + activeStatus
+            );
         }
 
         if (enableStatus != null) {
-
-
+            sql.AND();
+            sql.WHERE("cag.enable_status = " + enableStatus);
         }
 
         // Global Search ( Only Primary Table and Indexer )
@@ -125,7 +438,7 @@ public class CargoDaoImpl implements CargoDao {
         sql = !isCount ? sqlUtil.groupBy(sql) : sql;
 
         // SORTING (SAMPLE)
-        // sql = !isCount ? sqlUtil.orderBy(sql, sorting, "id") : sql;
+         sql = !isCount ? sqlUtil.orderBy(sql, sorting, "cag.id") : sql;
 
         // PAGINATE
         if(!isCount) {
@@ -232,12 +545,88 @@ public class CargoDaoImpl implements CargoDao {
     @Override
     public Map<String, Object> getDetailByCargoId(Headers headers, UUID cargoId) {
 
-        String language = appUtil.getLanguage(headers);
         SQL sql = new SQL();
+
+        sql.FROM("cargo as cag");
+
+        sql.WHERE("cag.cargo_id = " + appUtil.uuidToStringWithQuote(cargoId));
+
+        sql.AND();
+        sql.WHERE("cag.deleted_status = 0");
+
+        sql.SELECT("*");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("cargoId", appUtil.hasColumn(rs, "cargo_id"));
+            objMap.put("cargoTrackingNumber", appUtil.hasColumn(rs, "cargo_tracking_number"));
+            objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
+            objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
+            objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
+
+            objMap.put("customer", customerUtil.getSelectionByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "customer_id"), false));
+            objMap.put("agent", agentUtil.getSelectionByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
+            objMap.put("cargoService", cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
+//            objMap.put("shippingTerm", shippingTermUtil.getSelectionByShippingTermId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_id"), false));
+
+            objMap.put("shippingTermStatus", shippingTermStatusUtil.getSelectionByShippingTermStatusId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_status_id"), false));
+
+            objMap.put("incoterm", incotermUtil.getSelectionByIncotermId(headers, (UUID) appUtil.hasColumn(rs, "incoterm_id"), false));
+
+            objMap.put("shipper", appUtil.hasColumn(rs, "shipper"));
+            objMap.put("shipperCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "shipper_country_id"), false));
+            objMap.put("shipperProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "shipper_province_id"), false));
+            objMap.put("shipperDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "shipper_district_id"), false));
+            objMap.put("shipperCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "shipper_commune_id"), false));
+            objMap.put("shipperVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "shipper_village_id"), false));
+
+            objMap.put("consignee", appUtil.hasColumn(rs, "consignee"));
+            objMap.put("consigneeCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "consignee_country_id"), false));
+            objMap.put("consigneeProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "consignee_province_id"), false));
+            objMap.put("consigneeDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "consignee_district_id"), false));
+            objMap.put("consigneeCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "consignee_commune_id"), false));
+            objMap.put("consigneeVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "consignee_village_id"), false));
+
+            objMap.put("notifyParty", appUtil.hasColumn(rs, "notify_party"));
+
+            objMap.put("placeOfReceiptCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "place_of_receipt_country_id"), false));
+            objMap.put("placeOfReceiptProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "place_of_receipt_province_id"), false));
+            objMap.put("placeOfReceiptDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "place_of_receipt_district_id"), false));
+            objMap.put("placeOfReceiptCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "place_of_receipt_commune_id"), false));
+            objMap.put("placeOfReceiptVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "place_of_receipt_village_id"), false));
+
+            objMap.put("loadingSiteId", siteUtil.getSelectionWithLocationBySiteId(headers, (UUID) appUtil.hasColumn(rs, "loading_site_id"), false));
+            objMap.put("dischargeSiteId", siteUtil.getSelectionWithLocationBySiteId(headers, (UUID) appUtil.hasColumn(rs, "discharge_site_id"), false));
+
+            objMap.put("placeOfDeliverCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "place_of_delivery_country_id"), false));
+            objMap.put("placeOfDeliverProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "place_of_delivery_province_id"), false));
+            objMap.put("placeOfDeliverDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "place_of_delivery_district_id"), false));
+            objMap.put("placeOfDeliverCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "place_of_delivery_commune_id"), false));
+            objMap.put("placeOfDeliverVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "place_of_delivery_village_id"), false));
+
+            objMap.put("preCarriageBy", appUtil.hasColumn(rs, "pre_carriage_by"));
+            objMap.put("uom", uomUtil.getSelectionByUomId(headers, (UUID) appUtil.hasColumn(rs, "uom_id"), false));
+
+            objMap.put("freightCurrency", currencyUtil.getSelectionByCurrencyId(headers, (UUID) appUtil.hasColumn(rs, "freight_currency_id"), false));
+            objMap.put("companyPaymentMethod", companyPaymentMethodUtil.getSelectionByCompanyPaymentMethodId(headers, (UUID) appUtil.hasColumn(rs, "company_payment_method_id"), false));
+            objMap.put("chargeableOption", chargeableOptionUtil.getSelectionByChargeableOptionId(headers, (UUID) appUtil.hasColumn(rs, "chargeable_option_id"), false));
+            objMap.put("issuedBillStatus", appUtil.hasColumn(rs, "issued_bill_status"));
+            objMap.put("shippingMark", appUtil.hasColumn(rs, "shipping_mark"));
+            objMap.put("cargoRemark", appUtil.hasColumn(rs, "cargo_remark"));
+            objMap.put("description", appUtil.hasColumn(rs, "description"));
+
+            objMap.put("cargoContainers", cargoContainerUtil.getListByCargoId(headers, (UUID) appUtil.hasColumn(rs, "cargo_id")));
+            objMap.put("cargoRoutes", cargoRouteUtil.getListByCargoId(headers, (UUID) appUtil.hasColumn(rs, "cargo_id")));
+
+            // created info
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"created_at")));
+
+            // updated info
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
 
             return objMap;
         };

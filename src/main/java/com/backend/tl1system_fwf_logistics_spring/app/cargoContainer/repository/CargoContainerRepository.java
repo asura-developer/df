@@ -17,4 +17,37 @@ public interface CargoContainerRepository extends CrudRepository<CargoContainer,
             nativeQuery = true
     )
     CargoContainer findByCargoContainerId(UUID cargoContainerId);
+
+    @Query(
+            value = "select * from cargo_container " +
+                    "where container_number = :containerNumber " ,
+            nativeQuery = true
+    )
+    CargoContainer findByContainerNumber(String containerNumber);
+
+    @Query(
+            value = "select * from cargo_container " +
+                    "where container_number = :containerNumber " +
+                    "and cargo_container_id != :excludeCargoContainerId" ,
+            nativeQuery = true
+    )
+    CargoContainer findByContainerNumber(String containerNumber, UUID excludeCargoContainerId);
+
+
+
+    @Query(
+            value = "select * from cargo_container " +
+                    "where container_seal_number = :containerSealNumber " ,
+            nativeQuery = true
+    )
+    CargoContainer findByContainerSealNumber(String containerSealNumber);
+
+    @Query(
+            value = "select * from cargo_container " +
+                    "where container_seal_number = :containerSealNumber " +
+                    "and cargo_container_id != :excludeCargoContainerId" ,
+            nativeQuery = true
+    )
+    CargoContainer findByContainerSealNumber(String containerSealNumber, UUID excludeCargoContainerId);
+
 }

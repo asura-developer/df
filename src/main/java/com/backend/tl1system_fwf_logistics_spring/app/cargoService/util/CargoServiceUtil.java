@@ -252,20 +252,25 @@ public class CargoServiceUtil {
 
     public Map<String, Object> getSelectionByCargoServiceId(Headers headers, UUID cargoServiceId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
-
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("cargo_service as cgs");
 
-        sql.WHERE("");
+        sql.LEFT_OUTER_JOIN("cargo_service_title as cgst on cgst.cargo_service_id = cgs.cargo_service_id and cgst.lang = '"+ headers.getLanguage() +"' and cgst.enable_status = 1 and cgst.deleted_status = 0");
 
-        sql.SELECT("");
+        sql.WHERE("cgs.cargo_service_id = " + appUtil.uuidToStringWithQuote(cargoServiceId));
+
+        sql.SELECT("cgs.cargo_service_id");
+        sql.SELECT("cgs.cargo_service_code");
+        sql.SELECT("COALESCE(cgst.cargo_service_title, cgs.cargo_service_title) as cargo_service_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
+            objMap.put("cargoServiceId", appUtil.hasColumn(rs, "cargo_service_id"));
+            objMap.put("cargoServiceCode", appUtil.hasColumn(rs, "cargo_service_code"));
+            objMap.put("cargoServiceTitle", appUtil.hasColumn(rs, "cargo_service_title_lang"));
 
             return objMap;
         };

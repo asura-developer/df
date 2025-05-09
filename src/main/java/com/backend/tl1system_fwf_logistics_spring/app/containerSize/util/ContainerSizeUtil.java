@@ -260,20 +260,23 @@ public class ContainerSizeUtil {
 
     public Map<String, Object> getSelectionByContainerSizeId(Headers headers, UUID containerSizeId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("container_size cnts");
 
-        sql.WHERE("");
+        sql.WHERE("cnts.container_size_id = " + appUtil.uuidToStringWithQuote(containerSizeId));
 
-        sql.SELECT("");
+        sql.SELECT("cnts.container_size_id");
+        sql.SELECT("cnts.container_size_code");
+        sql.SELECT("cnts.container_size_title");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("containerSize", appUtil.hasColumn(rs, "container_size_id"));
+            objMap.put("containerSizeCode", appUtil.hasColumn(rs, "container_size_code"));
+            objMap.put("containerSizeTitle", appUtil.hasColumn(rs, "container_size_title"));
 
             return objMap;
         };

@@ -67,7 +67,7 @@ public class CommodityUtil {
 
         fields.add("cmd.commodity_id");
         fields.add("cmd.commodity_code");
-        fields.add("COALESCE(cdt.commodity_title, cmd.commodity_title) as commodity_title_lang");
+        fields.add("COALESCE(cmdt.commodity_title, cmd.commodity_title) as commodity_title_lang");
 
         return fields;
     }
@@ -264,16 +264,22 @@ public class CommodityUtil {
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("commodity as cmd");
 
-        sql.WHERE("");
+        sql.LEFT_OUTER_JOIN("commodity_title as cmdt on cmdt.commodity_id = cmd.commodity_id and cmdt.lang = '"+ headers.getLanguage() +"' and cmdt.enable_status = 1 and cmdt.deleted_status = 0");
 
-        sql.SELECT("");
+        sql.WHERE("cmd.commodity_id = " + appUtil.uuidToStringWithQuote(commodityId));
+
+        sql.SELECT("cmd.commodity_id");
+        sql.SELECT("cmd.commodity_code");
+        sql.SELECT("COALESCE(cmdt.commodity_title, cmd.commodity_title) as commodity_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("commodityId", appUtil.hasColumn(rs, "commodity_id"));
+            objMap.put("commodityCode", appUtil.hasColumn(rs, "commodity_code"));
+            objMap.put("commodityTitle", appUtil.hasColumn(rs, "commodity_title_lang"));
 
             return objMap;
         };

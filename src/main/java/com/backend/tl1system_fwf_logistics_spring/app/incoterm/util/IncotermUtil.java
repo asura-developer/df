@@ -260,16 +260,21 @@ public class IncotermUtil {
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("incoterm as ico");
 
-        sql.WHERE("");
+        sql.WHERE("ico.incoterm_id = " + appUtil.uuidToStringWithQuote(incotermId));
 
-        sql.SELECT("");
+        sql.SELECT("ico.incoterm_id");
+        sql.SELECT("ico.incoterm_code");
+        sql.SELECT("ico.incoterm_title");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
 
+            objMap.put("incotermId", appUtil.hasColumn(rs, "incoterm_id"));
+            objMap.put("incotermCode", appUtil.hasColumn(rs, "incoterm_code"));
+            objMap.put("incotermTitle", appUtil.hasColumn(rs, "incoterm_title"));
 
             return objMap;
         };

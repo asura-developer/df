@@ -6,13 +6,11 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoDao;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.service.CargoContainerService;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service.CargoRouteService;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.AuthUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +24,7 @@ public class CargoServiceImpl implements CargoService {
     private final CargoDao cargoDao;
     private final CargoRepository cargoRepository;
     private final CargoContainerService cargoContainerService;
+    private final CargoRouteService cargoRouteService;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -62,15 +61,21 @@ public class CargoServiceImpl implements CargoService {
     public UUID save(Headers headers, Cargo cargo) {
 
         List<CargoContainer> cargoContainers = new ArrayList<>(cargo.getCargoContainers());
+        List<CargoRoute> cargoRoutes = new ArrayList<>(cargo.getCargoRoutes());
 
         cargoRepository.save(cargo);
 
-        System.out.println("cargoId: " + cargo.getCargoId());
         // CARGO CONTAINER
         for (CargoContainer cargoContainer : cargoContainers) {
             cargoContainer.setCargo(cargo);
         }
         cargoContainerService.saveAll(headers, cargoContainers, new ArrayList<>());
+
+        // ROUTE
+        for (CargoRoute cargoRoute : cargoRoutes) {
+            cargoRoute.setCargo(cargo);
+        }
+        cargoRouteService.saveAll(headers, cargoRoutes, new ArrayList<>());
 
         return cargo.getCargoId();
 

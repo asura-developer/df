@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.shippingTerm.util.ShippingTermUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.repository.ShippingTermStatusRepository;
 
@@ -28,6 +29,7 @@ public class ShippingTermStatusUtil {
     private ShippingTermStatusRepository shippingTermStatusRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private ShippingTermStatusMapStruct shippingTermStatusMapStruct;
+    private ShippingTermUtil shippingTermUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -48,6 +50,10 @@ public class ShippingTermStatusUtil {
     @Autowired
     public void setShippingTermStatusMapStruct(ShippingTermStatusMapStruct shippingTermStatusMapStruct) {
         this.shippingTermStatusMapStruct = shippingTermStatusMapStruct;
+    }
+    @Autowired
+    public void setShippingTermUtil(ShippingTermUtil shippingTermUtil) {
+        this.shippingTermUtil = shippingTermUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -71,9 +77,6 @@ public class ShippingTermStatusUtil {
 
         return fields;
     }
-
-
-
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, ShippingTermStatusFilterDto filterDto){
 
@@ -258,21 +261,24 @@ public class ShippingTermStatusUtil {
 
     public Map<String, Object> getSelectionByShippingTermStatusId(Headers headers, UUID shippingTermStatusId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
-
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("shipping_term_status as sts");
 
-        sql.WHERE("");
+        sql.WHERE("sts.shipping_term_status_id = " + appUtil.uuidToStringWithQuote(shippingTermStatusId));
 
-        sql.SELECT("");
+        sql.SELECT("sts.shipping_term_status_id");
+        sql.SELECT("sts.shipping_term_status_code");
+        sql.SELECT("sts.shipping_term_status_title");
+        sql.SELECT("sts.shipping_term_id");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
-
+            objMap.put("shippingTermStatusId", appUtil.hasColumn(rs, "shipping_term_status_id"));
+            objMap.put("shippingTermStatusCode", appUtil.hasColumn(rs, "shipping_term_status_code"));
+            objMap.put("shippingTermStatusTitle", appUtil.hasColumn(rs, "shipping_term_status_title"));
+            objMap.put("shippingTerm", shippingTermUtil.getSelectionByShippingTermId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_id"), false));
             return objMap;
         };
 

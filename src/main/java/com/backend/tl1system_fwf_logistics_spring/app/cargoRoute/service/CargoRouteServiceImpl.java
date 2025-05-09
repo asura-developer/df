@@ -1,9 +1,11 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service;
 
+import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteDao;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -70,5 +72,80 @@ public class CargoRouteServiceImpl implements CargoRouteService {
 
     }
 
+    @Override
+    @Transactional
+    public void saveAll(Headers headers, List<CargoRoute> cargoRoutes, List<UUID> deletedCargoRouteIds) {
+
+        if (!cargoRoutes.isEmpty()){
+
+            for (CargoRoute cargoRoute : cargoRoutes){
+
+                CargoRoute data = null;
+
+                if (cargoRoute.getCargoRouteId() == null){
+
+                    data = new CargoRoute();
+                    data.setCargoRouteTrackingNumber(cargoRoute.getCargoRouteTrackingNumber());
+                    data.setCreatedBy(headers.getOperatedBy());
+                    data.setCreatedAt(headers.getOperatedAt());
+
+                    data.setActiveAt(headers.getOperatedAt());
+                    data.setExpireAt(null);
+
+                }
+                else {
+
+                    data = cargoRouteRepository.findByCargoRouteId(cargoRoute.getCargoRouteId());
+
+                    if (data != null) {
+
+                        data.setUpdatedBy(headers.getOperatedBy());
+                        data.setUpdatedAt(headers.getOperatedAt());
+
+                    }
+                    else {
+
+                        data = new CargoRoute();
+                        data.setCargoRouteTrackingNumber(cargoRoute.getCargoRouteTrackingNumber());
+                        data.setCreatedBy(headers.getOperatedBy());
+                        data.setCreatedAt(headers.getOperatedAt());
+
+                        data.setActiveAt(headers.getOperatedAt());
+                        data.setExpireAt(null);
+                    }
+                }
+
+                data.setCargo(cargoRoute.getCargo());
+                data.setAgent(cargoRoute.getAgent());
+
+                data.setOriginCountry(cargoRoute.getOriginCountry());
+                data.setOriginProvince(cargoRoute.getOriginProvince());
+                data.setOriginDistrict(cargoRoute.getOriginDistrict());
+                data.setOriginCommune(cargoRoute.getOriginCommune());
+                data.setOriginVillage(cargoRoute.getOriginVillage());
+
+                data.setDestinationCountry(cargoRoute.getDestinationCountry());
+                data.setDestinationProvince(cargoRoute.getDestinationProvince());
+                data.setDestinationDistrict(cargoRoute.getDestinationDistrict());
+                data.setDestinationCommune(cargoRoute.getDestinationCommune());
+                data.setDestinationVillage(cargoRoute.getDestinationVillage());
+
+                data.setCarrierName(cargoRoute.getCarrierName());
+                data.setVoyageNumber(cargoRoute.getVoyageNumber());
+
+                data.setShippingMethod(cargoRoute.getShippingMethod());
+                data.setEtdAt(cargoRoute.getEtdAt());
+                data.setEtaAt(cargoRoute.getEtaAt());
+
+                data.setOperationStatus(1);
+                data.setVisibleStatus(1);
+                data.setEnableStatus(1);
+                data.setDeletedStatus(0);
+
+                cargoRouteRepository.save(data);
+
+            }
+        }
+    }
 }
 

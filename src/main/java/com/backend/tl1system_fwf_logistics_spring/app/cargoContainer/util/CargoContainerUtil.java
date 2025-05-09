@@ -3,10 +3,11 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.util;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.containerSize.util.ContainerSizeUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.shipment.util.ShipmentUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,6 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 @Component
@@ -28,6 +27,8 @@ public class CargoContainerUtil {
     private CargoContainerRepository cargoContainerRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private CargoContainerMapStruct cargoContainerMapStruct;
+    private ContainerSizeUtil containerSizeUtil;
+    private ShipmentUtil shipmentUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -48,6 +49,14 @@ public class CargoContainerUtil {
     @Autowired
     public void setCargoContainerMapStruct(CargoContainerMapStruct cargoContainerMapStruct) {
         this.cargoContainerMapStruct = cargoContainerMapStruct;
+    }
+    @Autowired
+    public void setContainerSizeUtil(ContainerSizeUtil containerSizeUtil) {
+        this.containerSizeUtil = containerSizeUtil;
+    }
+    @Autowired
+    public void setShipmentUtil(ShipmentUtil shipmentUtil) {
+        this.shipmentUtil = shipmentUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -195,6 +204,47 @@ public class CargoContainerUtil {
         }
 
         return null;
+    }
+    public List<Map<String, Object>> getListByCargoId(Headers headers, UUID cargoId) {
+
+
+        SQL sql = new SQL();
+
+        sql.FROM("cargo_container as ccn");
+
+        sql.WHERE("ccn.cargo_id = " + appUtil.uuidToStringWithQuote(cargoId));
+
+        sql.AND();
+        sql.WHERE("ccn.enable_status = 1", "ccn.deleted_status = 0");
+
+        sql.SELECT("ccn.cargo_container_id");
+        sql.SELECT("ccn.container_number");
+        sql.SELECT("ccn.container_size_id");
+        sql.SELECT("ccn.container_seal_number");
+        sql.SELECT("ccn.total_package_amount");
+        sql.SELECT("ccn.total_piece_amount");
+        sql.SELECT("ccn.total_weight");
+        sql.SELECT("ccn.total_cbm");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("cargoContainerId", appUtil.hasColumn(rs, "cargo_container_id"));
+            objMap.put("containerNumber", appUtil.hasColumn(rs, "container_number"));
+            objMap.put("containerSize", containerSizeUtil.getSelectionByContainerSizeId(headers, (UUID) appUtil.hasColumn(rs, "container_size_id"), false));
+            objMap.put("containerSealNumber", appUtil.hasColumn(rs, "container_seal_number"));
+            objMap.put("totalPackageAmount", appUtil.hasColumn(rs, "total_package_amount"));
+            objMap.put("totalPieceAmount", appUtil.hasColumn(rs, "total_piece_amount"));
+            objMap.put("totalWeight", appUtil.hasColumn(rs, "total_weight"));
+            objMap.put("totalCbm", appUtil.hasColumn(rs, "total_cbm"));
+
+            objMap.put("shipments", shipmentUtil.getListByCargoContainerId(headers, (UUID) appUtil.hasColumn(rs, "cargo_container_id")));
+
+            return objMap;
+        };
+
+
+        return jdbcTemplate.query(sql.toString(), mapper);
     }
 
     public CargoContainer cargoContainerCreateDtoToCargoContainer(CargoContainerCreateDto createDto){

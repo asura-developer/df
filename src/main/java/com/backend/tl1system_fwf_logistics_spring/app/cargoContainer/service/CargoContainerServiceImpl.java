@@ -122,6 +122,9 @@ public class CargoContainerServiceImpl implements CargoContainerService {
                 data.setContainerSealNumber(cargoContainer.getContainerSealNumber());
                 data.setTotalPackageAmount(cargoContainer.getTotalPackageAmount());
                 data.setUom(cargoContainer.getUom());
+                data.setTotalPieceAmount(cargoContainer.getTotalPieceAmount());
+                data.setTotalWeight(cargoContainer.getTotalWeight());
+                data.setTotalCbm(cargoContainer.getTotalCbm());
 
                 data.setOperationStatus(1);
                 data.setVisibleStatus(1);

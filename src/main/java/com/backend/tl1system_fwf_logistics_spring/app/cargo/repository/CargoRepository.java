@@ -27,4 +27,25 @@ public interface CargoRepository extends CrudRepository<Cargo, UUID> {
            nativeQuery = true
    )
    Cargo findCargoIssuedByCargoId(UUID cargoId);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where mbl_number = :mblNumber ",
+           nativeQuery = true
+   )
+   Cargo findByMblNumber(String mblNumber);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where hbl_number = :hblNumber ",
+           nativeQuery = true
+   )
+   Cargo findByHblNumber(String hblNumber);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where job_number = :jobNumber ",
+           nativeQuery = true
+   )
+   Cargo findByJobNumber(String jobNumber);
 }

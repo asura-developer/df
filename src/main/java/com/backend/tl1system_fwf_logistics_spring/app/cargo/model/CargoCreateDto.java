@@ -1,7 +1,11 @@
 package com.backend.tl1system_fwf_logistics_spring.app.cargo.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerSaveDto;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.util.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -10,22 +14,32 @@ public record CargoCreateDto(
         String hblNumber,
         String jobNumber,
 
+        @NotNull
         UUID customerId,
+        @NotNull
         UUID agentId,
 
+        @NotNull
         UUID cargoServiceId,
+        @NotNull
         UUID shippingTermStatusId,
         UUID incotermId,
 
+        @NotBlank
         String shipper,
+        @NotNull
         UUID shipperCountryId,
+        @NotNull
         UUID shipperProvinceId,
         UUID shipperDistrictId,
         UUID shipperCommuneId,
         UUID shipperVillageId,
 
+        @NotBlank
         String consignee,
+        @NotNull
         UUID consigneeCountryId,
+        @NotNull
         UUID consigneeProvinceId,
         UUID consigneeDistrictId,
         UUID consigneeCommuneId,
@@ -50,6 +64,7 @@ public record CargoCreateDto(
 
         String preCarriageBy,
 
+        @NotNull
         UUID uomId,
 
         UUID freightCurrencyId,
@@ -61,5 +76,6 @@ public record CargoCreateDto(
         String cargoRemark,
         String description,
 
-        List<CargoContainerSaveDto> cargoContainers
+        List<CargoContainerSaveDto> cargoContainers,
+        List<CargoRouteSaveDto> cargoRoutes
 ) {}

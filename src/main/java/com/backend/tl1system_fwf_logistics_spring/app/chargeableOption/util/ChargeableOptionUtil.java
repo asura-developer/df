@@ -249,20 +249,23 @@ public class ChargeableOptionUtil {
 
     public Map<String, Object> getSelectionByChargeableOptionId(Headers headers, UUID chargeableOptionId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("chargeable_option as chb");
 
-        sql.WHERE("");
+        sql.WHERE("chb.chargeable_option_id = " + appUtil.uuidToStringWithQuote(chargeableOptionId));
 
-        sql.SELECT("");
+        sql.SELECT("chb.chargeable_option_id");
+        sql.SELECT("chb.chargeable_option_code");
+        sql.SELECT("chb.chargeable_option_title");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("chargeableOptionId", appUtil.hasColumn(rs, "chargeable_option_id"));
+            objMap.put("chargeableOptionCode", appUtil.hasColumn(rs, "chargeable_option_code"));
+            objMap.put("chargeableOptionTitle", appUtil.hasColumn(rs, "chargeable_option_title"));
 
             return objMap;
         };

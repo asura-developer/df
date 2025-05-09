@@ -150,7 +150,7 @@ public class CommodityDaoImpl implements CommodityDao {
 
         sql.FROM("commodity as cmd");
 
-        sql.LEFT_OUTER_JOIN("commodity_title as cdt on cdt.commodity_id = cmd.commodity_id and cdt.lang = '"+ headers.getLanguage() +"' and cdt.enable_status = 1 and cdt.deleted_status = 0");
+        sql.LEFT_OUTER_JOIN("commodity_title as cmdt on cmdt.commodity_id = cmd.commodity_id and cmdt.lang = '"+ headers.getLanguage() +"' and cmdt.enable_status = 1 and cmdt.deleted_status = 0");
 
         if (aliasTables.contains("cmdcrb")){
 
@@ -194,7 +194,7 @@ public class CommodityDaoImpl implements CommodityDao {
             sql.AND();
             sql.WHERE("(" +
                     "lower(cmd.commodity_title)" + strCondition +
-                    "or lower(cdt.commodity_title)" + strCondition +
+                    "or lower(cmdt.commodity_title)" + strCondition +
                     ")"
             );
         }
@@ -224,7 +224,7 @@ public class CommodityDaoImpl implements CommodityDao {
             sql.WHERE("(" +
                     "lower(cmd.commodity_code)" + strCondition +
                     "or lower(cmd.commodity_title)" + strCondition +
-                    "or lower(cdt.commodity_title)" + strCondition +
+                    "or lower(cmdt.commodity_title)" + strCondition +
                     ")"
             );
         }
