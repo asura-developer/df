@@ -117,6 +117,8 @@ public class CargoRouteServiceImpl implements CargoRouteService {
                 }
 
                 data.setCargo(cargoRoute.getCargo());
+                data.setMblNumber(cargoRoute.getMblNumber());
+                data.setHblNumber(cargoRoute.getHblNumber());
                 data.setAgent(cargoRoute.getAgent());
 
                 data.setOriginCountry(cargoRoute.getOriginCountry());

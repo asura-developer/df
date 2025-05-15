@@ -39,6 +39,9 @@ public class CargoRoute {
     @JoinColumn(name = "cargo_id")
     private Cargo cargo;
 
+    private String mblNumber;
+    private String hblNumber;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agent_id")
     private Agent agent;

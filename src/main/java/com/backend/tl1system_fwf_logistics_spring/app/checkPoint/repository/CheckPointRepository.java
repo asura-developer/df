@@ -16,4 +16,12 @@ public interface CheckPointRepository extends CrudRepository<CheckPoint, UUID> {
             nativeQuery = true
     )
     CheckPoint findByCheckPointId(UUID checkPointId);
+
+    @Query(
+            value = "select * from check_point " +
+                    "where check_point_code = :checkPointCode " +
+                    "and deleted_status = 0",
+            nativeQuery = true
+    )
+    CheckPoint findByCheckPointCode(String checkPointCode);
 }

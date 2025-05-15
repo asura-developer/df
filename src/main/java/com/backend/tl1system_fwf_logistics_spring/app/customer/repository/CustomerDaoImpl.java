@@ -95,6 +95,41 @@ public class CustomerDaoImpl implements CustomerDao {
                             objMap.put("email", appUtil.hasColumn(rs, "email"));
                             break;
 
+                        case "location":
+                            Map<String, Object> countryMap = new LinkedHashMap<>();
+                            countryMap.put("countryId", appUtil.hasColumn(rs, "country_id"));
+                            countryMap.put("countryCode", appUtil.hasColumn(rs, "country_code"));
+                            countryMap.put("countryTitle", appUtil.hasColumn(rs, "country_title_lang"));
+                            objMap.put("country", (countryMap.get("countryId") != null && countryMap.get("countryCode") != null && countryMap.get("countryTitle") != null) ? countryMap : countryUtil.getSelectionByCountryId(headers, (UUID) countryMap.get("countryId"), false));
+
+                            Map<String, Object> provinceMap = new LinkedHashMap<>();
+                            provinceMap.put("provinceId", appUtil.hasColumn(rs, "province_id"));
+                            provinceMap.put("provinceCode", appUtil.hasColumn(rs, "province_code"));
+                            provinceMap.put("provinceTitle", appUtil.hasColumn(rs, "province_title_lang"));
+                            objMap.put("province", (provinceMap.get("provinceId") != null && provinceMap.get("provinceCode") != null && provinceMap.get("provinceTitle") != null) ? provinceMap : provinceUtil.getSelectionByProvinceId(headers, (UUID) provinceMap.get("provinceId"), false));
+
+                            Map<String, Object> districtMap = new LinkedHashMap<>();
+                            districtMap.put("districtId", appUtil.hasColumn(rs, "district_id"));
+                            districtMap.put("districtCode", appUtil.hasColumn(rs, "district_code"));
+                            districtMap.put("districtTitle", appUtil.hasColumn(rs, "district_title_lang"));
+                            objMap.put("district", (districtMap.get("districtId") != null && districtMap.get("districtCode") != null && districtMap.get("districtTitle") != null) ? districtMap : districtUtil.getSelectionByDistrictId(headers, (UUID) districtMap.get("districtId"), false));
+
+                            Map<String, Object> communeMap = new LinkedHashMap<>();
+                            communeMap.put("communeId", appUtil.hasColumn(rs, "commune_id"));
+                            communeMap.put("communeCode", appUtil.hasColumn(rs, "commune_code"));
+                            communeMap.put("communeTitle", appUtil.hasColumn(rs, "commune_title_lang"));
+                            objMap.put("commune", (communeMap.get("communeId") != null && communeMap.get("communeCode") != null && communeMap.get("communeTitle") != null) ? communeMap : communeUtil.getSelectionByCommuneId(headers, (UUID) communeMap.get("communeId"), false));
+
+                            Map<String, Object> villageMap = new LinkedHashMap<>();
+                            villageMap.put("villageId", appUtil.hasColumn(rs, "village_id"));
+                            villageMap.put("villageCode", appUtil.hasColumn(rs, "village_code"));
+                            villageMap.put("villageTitle", appUtil.hasColumn(rs, "village_title_lang"));
+                            objMap.put("village", (villageMap.get("villageId") != null && villageMap.get("villageCode") != null && villageMap.get("villageTitle") != null) ? villageMap : villageUtil.getSelectionByVillageId(headers, (UUID) villageMap.get("villageId"), false));
+
+                            objMap.put("address", appUtil.hasColumn(rs, "address"));
+
+                            break;
+
                         case "address":
                             objMap.put("address", appUtil.hasColumn(rs, "address"));
                             break;
@@ -311,6 +346,32 @@ public class CustomerDaoImpl implements CustomerDao {
         if (aliasTables.contains("csmupb")) {
 
             sql.LEFT_OUTER_JOIN("user_auth as csmupb on csmupb.user_auth_id = csm.updated_by");
+        }
+
+        if(aliasTables.contains("ctr")){
+
+            sql.LEFT_OUTER_JOIN("country as ctr on ctr.country_id = csm.country_id");
+            sql.LEFT_OUTER_JOIN("country_title as ctrt on ctrt.country_id = ctr.country_id and ctrt.lang = '"+ headers.getLanguage() +"' and ctrt.enable_status = 1 and ctrt.deleted_status = 0");
+        }
+        if(aliasTables.contains("prv")){
+
+            sql.LEFT_OUTER_JOIN("province as prv on prv.province_id = csm.province_id");
+            sql.LEFT_OUTER_JOIN("province_title as prvt on prvt.province_id = prv.province_id and prvt.lang = '"+ headers.getLanguage() +"' and prvt.enable_status = 1 and prvt.deleted_status = 0");
+        }
+        if(aliasTables.contains("dst")){
+
+            sql.LEFT_OUTER_JOIN("district as dst on dst.district_id = csm.district_id");
+            sql.LEFT_OUTER_JOIN("district_title as dstt on dstt.district_id = dst.district_id and dstt.lang = '"+ headers.getLanguage() +"' and dstt.enable_status = 1 and dstt.deleted_status = 0");
+        }
+        if(aliasTables.contains("com")){
+
+            sql.LEFT_OUTER_JOIN("commune as com on com.commune_id = csm.commune_id");
+            sql.LEFT_OUTER_JOIN("commune_title as comt on comt.commune_id = com.commune_id and comt.lang = '"+ headers.getLanguage() +"' and comt.enable_status = 1 and comt.deleted_status = 0");
+        }
+        if(aliasTables.contains("vlg")){
+
+            sql.LEFT_OUTER_JOIN("village as vlg on vlg.village_id = csm.village_id");
+            sql.LEFT_OUTER_JOIN("village_title as vlgt on vlgt.village_id = vlg.village_id and vlgt.lang = '"+ headers.getLanguage() +"' and vlgt.enable_status = 1 and vlgt.deleted_status = 0");
         }
 
         // WHERE

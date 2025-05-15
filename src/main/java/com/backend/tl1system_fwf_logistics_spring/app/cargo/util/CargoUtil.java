@@ -14,10 +14,12 @@ import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.ShippingTermStatus;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.repository.ShippingTermStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
 
 @Component
+@ExtensionMethod(Extension.class)
 public class CargoUtil {
 
     private AppUtil appUtil;
@@ -456,9 +459,6 @@ public class CargoUtil {
         if (createDto.customerId() == null) {
             cargo.setCustomer(null);
         }
-        if (createDto.agentId() == null) {
-            cargo.setAgent(null);
-        }
         if (createDto.cargoServiceId() == null) {
             cargo.setCargoService(null);
         }
@@ -628,9 +628,6 @@ public class CargoUtil {
 
         if (updateDto.customerId() == null) {
             cargo.setCustomer(null);
-        }
-        if (updateDto.agentId() == null) {
-            cargo.setAgent(null);
         }
         if (updateDto.cargoServiceId() == null) {
             cargo.setCargoService(null);
@@ -998,9 +995,9 @@ public class CargoUtil {
             data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        data.setMblNumber(cargo.getMblNumber());
-        data.setHblNumber(cargo.getHblNumber());
-        data.setJobNumber(cargo.getJobNumber());
+        data.setMblNumber(cargo.getMblNumber().strAccept(20));
+        data.setHblNumber(cargo.getHblNumber().strAccept(20));
+        data.setJobNumber(cargo.getJobNumber().strAccept(20));
 
         data.setCustomer(cargo.getCustomer());
         data.setAgent(cargo.getAgent());
@@ -1011,29 +1008,29 @@ public class CargoUtil {
         data.setShippingTermStatus(shippingTermStatus);
         data.setIncoterm(cargo.getIncoterm());
 
-        data.setShipper(cargo.getShipper());
-        data.setShipperName(cargo.getShipperName());
-        data.setShipperPhoneNumber(cargo.getShipperPhoneNumber());
-        data.setShipperEmail(cargo.getShipperEmail());
+        data.setShipper(cargo.getShipper().strAccept(300));
+        data.setShipperName(cargo.getShipperName().strAccept(100));
+        data.setShipperPhoneNumber(cargo.getShipperPhoneNumber().strAccept(100));
+        data.setShipperEmail(cargo.getShipperEmail().strAccept(100));
         data.setShipperCountry(cargo.getShipperCountry());
         data.setShipperProvince(cargo.getShipperProvince());
         data.setShipperDistrict(cargo.getShipperDistrict());
         data.setShipperCommune(cargo.getShipperCommune());
         data.setShipperVillage(cargo.getShipperVillage());
-        data.setShipperAddress(cargo.getShipperAddress());
+        data.setShipperAddress(cargo.getShipperAddress().strAccept(250));
 
-        data.setConsignee(cargo.getConsignee());
-        data.setConsigneeName(cargo.getConsigneeName());
-        data.setConsigneePhoneNumber(cargo.getConsigneePhoneNumber());
-        data.setConsigneeEmail(cargo.getConsigneeEmail());
+        data.setConsignee(cargo.getConsignee().strAccept(300));
+        data.setConsigneeName(cargo.getConsigneeName().strAccept(100));
+        data.setConsigneePhoneNumber(cargo.getConsigneePhoneNumber().strAccept(100));
+        data.setConsigneeEmail(cargo.getConsigneeEmail().strAccept(100));
         data.setConsigneeCountry(cargo.getConsigneeCountry());
         data.setConsigneeProvince(cargo.getConsigneeProvince());
         data.setConsigneeDistrict(cargo.getConsigneeDistrict());
         data.setConsigneeCommune(cargo.getConsigneeCommune());
         data.setConsigneeVillage(cargo.getConsigneeVillage());
-        data.setConsigneeAddress(cargo.getConsigneeAddress());
+        data.setConsigneeAddress(cargo.getConsigneeAddress().strAccept(250));
 
-        data.setNotifyParty(cargo.getNotifyParty());
+        data.setNotifyParty(cargo.getNotifyParty().strAccept(250));
 
         data.setPlaceOfReceiptCountry(cargo.getPlaceOfReceiptCountry());
         data.setPlaceOfReceiptProvince(cargo.getPlaceOfReceiptProvince());
@@ -1050,13 +1047,7 @@ public class CargoUtil {
         data.setPlaceOfDeliveryCommune(cargo.getPlaceOfDeliveryCommune());
         data.setPlaceOfDeliveryVillage(cargo.getPlaceOfDeliveryVillage());
 
-        data.setPreCarriageBy(cargo.getPreCarriageBy());
-
-        data.setFinalDestinationCarrierName(cargo.getFinalDestinationCarrierName());
-        data.setFinalDestinationVoyageNumber(cargo.getFinalDestinationVoyageNumber());
-
-        data.setTotalWeight(cargo.getTotalWeight());
-        data.setTotalCbm(cargo.getTotalCbm());
+        data.setPreCarriageBy(cargo.getPreCarriageBy().strAccept(100));
 
         data.setFreightCurrency(cargo.getFreightCurrency());
         data.setCompanyPaymentMethod(cargo.getCompanyPaymentMethod());
@@ -1073,16 +1064,9 @@ public class CargoUtil {
             data.setIssuedBillAt(issuedStatus == 1 ? headers.getOperatedAt() : null);
         }
 
-        data.setShippingMark(cargo.getShippingMark());
-        data.setCargoRemark(cargo.getCargoRemark());
+        data.setShippingMark(cargo.getShippingMark().strAccept(500));
+        data.setCargoRemark(cargo.getCargoRemark().strAccept(500));
         data.setDescription(cargo.getDescription());
-
-        data.setActiveAt(headers.getOperatedAt());
-        data.setExpireAt(null);
-        data.setOperationStatus(1);
-        data.setVisibleStatus(1);
-        data.setEnableStatus(1);
-        data.setDeletedStatus(0);
 
         List<CargoContainer> cargoContainers = cargo.getCargoContainers() != null ? cargo.getCargoContainers() : new ArrayList<>();
         List<CargoRoute> cargoRoutes = cargo.getCargoRoutes() != null ? cargo.getCargoRoutes() : new ArrayList<>();
@@ -1108,6 +1092,8 @@ public class CargoUtil {
                 if (shipment.getShipmentId() == null) {
                     shipment.setShipmentTrackingNumber(generateShipmentTrackingNumber());
                 }
+                shipment.setCommodityRemark(shipment.getCommodityRemark().strAccept(100));
+                shipment.setHsCode(shipment.getHsCode().strAccept(100));
                 shipment.setUom(cargo.getUom());
                 totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
                 totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
@@ -1116,6 +1102,8 @@ public class CargoUtil {
                 totalCbm += shipment.getTotalCbm() != null ? shipment.getTotalCbm() : 0;
             }
 
+            cargoContainer.setContainerNumber(cargoContainer.getContainerNumber().strAccept(50));
+            cargoContainer.setContainerSealNumber(cargoContainer.getContainerSealNumber().strAccept(50));
             cargoContainer.setTotalPackageAmount(totalPackageAmount);
             cargoContainer.setUom(cargo.getUom());
             cargoContainer.setTotalPieceAmount(totalPieceAmount);
@@ -1132,18 +1120,33 @@ public class CargoUtil {
         // ROUTE
         for (CargoRoute cargoRoute : cargoRoutes){
             if(cargoRoute.getCargoRouteId() == null){
-                cargoRoute.setCargoRouteTrackingNumber(generateCargoRouteTrackingNumber());
+                cargoRoute.setCargoRouteTrackingNumber(generateCargoRouteTrackingNumber().strAccept(20));
+                cargoRoute.setMblNumber(cargoRoute.getMblNumber().strAccept(20));
+                cargoRoute.setHblNumber(cargoRoute.getHblNumber().strAccept(20));
+                cargoRoute.setCarrierName(cargoRoute.getCarrierName().strAccept(100));
+                cargoRoute.setVoyageNumber(cargoRoute.getVoyageNumber().strAccept(100));
             }
         }
 
-        data.setTotalPackageAmount(cargoTotalPackageAmount);
+        data.setFinalDestinationCarrierName(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getCarrierName() : null);
+        data.setFinalDestinationVoyageNumber(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getVoyageNumber() : null);
+        data.setFinalEtaDestinationAt(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getEtaAt() : null);
+
+        data.setTotalPackageAmount(updateStatus == 1 ? data.getTotalPackageAmount() + cargoTotalPackageAmount : cargoTotalPackageAmount);
         data.setUom(cargo.getUom());
-        data.setTotalPieceAmount(cargoTotalPieceAmount);
-        data.setTotalWeight(cargoTotalWeight);
-        data.setTotalCbm(cargoTotalCbm);
+        data.setTotalPieceAmount(updateStatus == 1 ? data.getTotalPieceAmount() + cargoTotalPieceAmount : cargoTotalPieceAmount);
+        data.setTotalWeight(updateStatus == 1 ? data.getTotalWeight() + cargoTotalWeight : cargoTotalWeight);
+        data.setTotalCbm(updateStatus == 1 ? data.getTotalCbm() + cargoTotalCbm : cargoTotalCbm);
 
         data.setCargoContainers(cargoContainers);
         data.setCargoRoutes(cargoRoutes);
+
+        data.setActiveAt(headers.getOperatedAt());
+        data.setExpireAt(null);
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(1);
+        data.setDeletedStatus(0);
 
         return data;
     }

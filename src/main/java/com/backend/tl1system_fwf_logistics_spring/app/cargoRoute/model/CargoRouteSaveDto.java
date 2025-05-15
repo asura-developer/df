@@ -9,6 +9,8 @@ public record CargoRouteSaveDto(
 
         UUID cargoRouteId,
         UUID cargoId,
+        String mblNumber,
+        String hblNumber,
         UUID agentId,
         UUID originCountryId,
         UUID originProvinceId,

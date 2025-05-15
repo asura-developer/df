@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 public interface CargoMapStruct {
 
      @Mapping(target = "customer.customerId", source = "customerId")
-     @Mapping(target = "agent.agentId", source = "agentId")
      @Mapping(target = "cargoService.cargoServiceId", source = "cargoServiceId")
      @Mapping(target = "shippingTermStatus.shippingTermStatusId", source = "shippingTermStatusId")
      @Mapping(target = "incoterm.incotermId", source = "incotermId")
@@ -42,7 +41,6 @@ public interface CargoMapStruct {
      Cargo cargoCreateDtoToCargo(CargoCreateDto createDto);
 
      @Mapping(target = "customer.customerId", source = "customerId")
-     @Mapping(target = "agent.agentId", source = "agentId")
      @Mapping(target = "cargoService.cargoServiceId", source = "cargoServiceId")
      @Mapping(target = "shippingTermStatus.shippingTermStatusId", source = "shippingTermStatusId")
      @Mapping(target = "incoterm.incotermId", source = "incotermId")

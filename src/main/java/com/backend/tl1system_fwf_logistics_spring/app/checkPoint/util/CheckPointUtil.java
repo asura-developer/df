@@ -254,16 +254,21 @@ public class CheckPointUtil {
 
         SQL sql = new SQL();
 
-        sql.FROM("");
+        sql.FROM("check_point as chp");
 
-        sql.WHERE("");
+        sql.WHERE("chp.check_point_id = " + appUtil.uuidToStringWithQuote(checkPointId));
 
-        sql.SELECT("");
+        sql.SELECT("chp.check_point_id");
+        sql.SELECT("chp.check_point_code");
+        sql.SELECT("chp.check_point_title");
+        sql.SELECT("COALESCE(chpt.check_point_title, chp.check_point_title) as check_point_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
-
+            objMap.put("checkPointId", rs.getString("check_point_id"));
+            objMap.put("checkPointCode", rs.getString("check_point_code"));
+            objMap.put("checkPointTitle", rs.getString("check_point_title_lang"));
 
             return objMap;
         };
@@ -276,7 +281,7 @@ public class CheckPointUtil {
 
             if (isCheckedExist) {
 
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "BRAND_ID_NOT_FOUND");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ID_NOT_FOUND");
             }
         }
 

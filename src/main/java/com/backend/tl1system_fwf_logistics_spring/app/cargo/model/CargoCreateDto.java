@@ -15,7 +15,6 @@ public record CargoCreateDto(
         String jobNumber,
 
         UUID customerId,
-        UUID agentId,
 
         UUID cargoServiceId,
         UUID shippingTermStatusId,

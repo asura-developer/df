@@ -123,20 +123,11 @@ public class CargoContainerServiceImpl implements CargoContainerService {
                 data.setContainerSize(cargoContainer.getContainerSize());
                 data.setContainerSealNumber(cargoContainer.getContainerSealNumber());
 
-                if (!isUpdateRecord) {
-                    data.setTotalPackageAmount(cargoContainer.getTotalPackageAmount());
-                    data.setUom(cargoContainer.getUom());
-                    data.setTotalPieceAmount(cargoContainer.getTotalPieceAmount());
-                    data.setTotalWeight(cargoContainer.getTotalWeight());
-                    data.setTotalCbm(cargoContainer.getTotalCbm());
-                }
-                else {
-                    data.setTotalPackageAmount(data.getTotalPackageAmount() + cargoContainer.getTotalPackageAmount());
-                    data.setUom(cargoContainer.getUom());
-                    data.setTotalPieceAmount(data.getTotalPieceAmount() + cargoContainer.getTotalPieceAmount());
-                    data.setTotalWeight(data.getTotalWeight() + cargoContainer.getTotalWeight());
-                    data.setTotalCbm(data.getTotalCbm() + cargoContainer.getTotalCbm());
-                }
+                data.setTotalPackageAmount(isUpdateRecord ? data.getTotalPackageAmount() + cargoContainer.getTotalPackageAmount() : cargoContainer.getTotalPackageAmount());
+                data.setUom(cargoContainer.getUom());
+                data.setTotalPieceAmount(isUpdateRecord ? data.getTotalPieceAmount() + cargoContainer.getTotalPieceAmount() : cargoContainer.getTotalPieceAmount());
+                data.setTotalWeight(isUpdateRecord ? data.getTotalWeight() + cargoContainer.getTotalWeight() : cargoContainer.getTotalWeight());
+                data.setTotalCbm(isUpdateRecord ? data.getTotalCbm() + cargoContainer.getTotalCbm() : cargoContainer.getTotalCbm());
 
                 data.setOperationStatus(1);
                 data.setVisibleStatus(1);

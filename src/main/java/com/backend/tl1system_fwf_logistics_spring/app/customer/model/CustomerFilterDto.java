@@ -27,6 +27,7 @@ public record CustomerFilterDto(
         String phoneNumber,
         String email,
         Integer parentCustomerStatus,
+        Integer showLocationStatus,
         Integer activeStatus,
         Integer enableStatus,
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")

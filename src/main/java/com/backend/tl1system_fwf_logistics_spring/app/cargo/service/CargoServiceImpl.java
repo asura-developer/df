@@ -4,10 +4,14 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargo.service;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoDao;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.model.CargoCheckPoint;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository.CargoCheckPointRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.service.CargoContainerService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service.CargoRouteService;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.model.CheckPoint;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.repository.CheckPointRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -25,6 +29,8 @@ public class CargoServiceImpl implements CargoService {
     private final CargoRepository cargoRepository;
     private final CargoContainerService cargoContainerService;
     private final CargoRouteService cargoRouteService;
+    private final CheckPointRepository checkPointRepository;
+    private final CargoCheckPointRepository cargoCheckPointRepository;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -60,6 +66,8 @@ public class CargoServiceImpl implements CargoService {
     @Transactional
     public UUID save(Headers headers, Cargo cargo) {
 
+        boolean isNew = cargo.getCargoId() == null;
+
         List<CargoContainer> cargoContainers = new ArrayList<>(cargo.getCargoContainers());
         List<CargoRoute> cargoRoutes = new ArrayList<>(cargo.getCargoRoutes());
 
@@ -76,6 +84,41 @@ public class CargoServiceImpl implements CargoService {
             cargoRoute.setCargo(cargo);
         }
         cargoRouteService.saveAll(headers, cargoRoutes, new ArrayList<>());
+
+        // CHECK POINT
+        // Create Booking
+        CheckPoint checkPoint = checkPointRepository.findByCheckPointCode("2025001");
+
+        if (checkPoint != null && isNew) {
+
+            CargoCheckPoint cargoCheckPoint = new CargoCheckPoint();
+            cargoCheckPoint.setCargo(cargo);
+            cargoCheckPoint.setCheckPoint(checkPoint);
+            cargoCheckPoint.setBranch(headers.getCurrentBranch());
+            cargoCheckPoint.setCountry(headers.getCurrentBranch().getCountry());
+            cargoCheckPoint.setProvince(headers.getCurrentBranch().getProvince());
+            cargoCheckPoint.setDistrict(headers.getCurrentBranch().getDistrict());
+            cargoCheckPoint.setCommune(headers.getCurrentBranch().getCommune());
+            cargoCheckPoint.setVillage(headers.getCurrentBranch().getVillage());
+
+            cargoCheckPoint.setContactPerson(headers.getOperatedBy().getFullName());
+            cargoCheckPoint.setContactPhone(headers.getOperatedBy().getContactPhone());
+            cargoCheckPoint.setCheckPointBy(headers.getOperatedBy());
+            cargoCheckPoint.setCheckPointAt(headers.getOperatedAt());
+
+            cargoCheckPoint.setActiveAt(headers.getOperatedAt());
+            cargoCheckPoint.setExpireAt(null);
+            cargoCheckPoint.setOperationStatus(1);
+            cargoCheckPoint.setVisibleStatus(1);
+            cargoCheckPoint.setEnableStatus(1);
+            cargoCheckPoint.setDeletedStatus(0);
+
+            cargoCheckPoint.setCreatedBy(headers.getOperatedBy());
+            cargoCheckPoint.setCreatedAt(headers.getOperatedAt());
+
+            cargoCheckPointRepository.save(cargoCheckPoint);
+        }
+
 
         return cargo.getCargoId();
 

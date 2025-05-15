@@ -365,6 +365,30 @@ public class CustomerUtil {
                             fields.add("csm.email");
                             break;
 
+                        case "location":
+                            fields.add("ctr.country_id");
+                            fields.add("ctr.country_code");
+                            fields.add("COALESCE(ctrt.country_title, ctr.country_title) as country_title_lang");
+
+                            fields.add("prv.province_id");
+                            fields.add("prv.province_code");
+                            fields.add("COALESCE(prvt.province_title, prv.province_title) as province_title_lang");
+
+                            fields.add("dst.district_id");
+                            fields.add("dst.district_code");
+                            fields.add("COALESCE(dstt.district_title, dst.district_title) as district_title_lang");
+
+                            fields.add("com.commune_id");
+                            fields.add("com.commune_code");
+                            fields.add("COALESCE(comt.commune_title, com.commune_title) as commune_title_lang");
+
+                            fields.add("vlg.village_id");
+                            fields.add("vlg.village_code");
+                            fields.add("COALESCE(vlgt.village_title, vlg.village_title) as village_title_lang");
+
+                            fields.add("csm.address");
+                            break;
+
                         case "address":
                             fields.add("csm.address");
                             break;
