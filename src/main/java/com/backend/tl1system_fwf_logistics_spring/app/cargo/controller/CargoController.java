@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -130,6 +129,37 @@ public class CargoController {
                 .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
                 .error(null)
                 .payload(cargo)
+                .build();
+
+    }
+
+    @PostMapping("/v1/cargo/customer/bill/list")
+    public PayloadApi<?> getBillList(@RequestParam(required = false) Integer pageNum,
+                                 @RequestParam(required = false) Integer pageSize,
+                                 @RequestBody CustomerCargoBillFilterDto filterDto,
+                                 HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("LSTCAG"), 1);
+
+        // LOGICAL VALIDATION
+
+        // DATA GENERATE
+        Map<String, Object> filter = cargoUtil.generateCustomerCargoBillFilter(headers, filterDto);
+
+        // DATA EXECUTE
+        List<Map<String, Object>> cargo = cargoService.getCustomerBillList(headers, filter);
+
+        // RESPONSE
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(new Data<>(cargo))
                 .build();
 
     }

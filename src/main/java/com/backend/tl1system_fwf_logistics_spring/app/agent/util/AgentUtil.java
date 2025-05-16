@@ -302,6 +302,60 @@ public class AgentUtil {
 
         return null;
     }
+    public Map<String, Object> getByAgentId(Headers headers, UUID agentId, Boolean isCheckedExist) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("agent agn");
+
+        sql.WHERE("agn.agent_id = " + appUtil.uuidToStringWithQuote(agentId));
+
+        sql.SELECT("agn.agent_id");
+        sql.SELECT("agn.agent_code");
+        sql.SELECT("agn.agent_name");
+        sql.SELECT("agn.contact_name");
+        sql.SELECT("agn.contact_phone");
+        sql.SELECT("agn.email");
+        sql.SELECT("agn.vat_number");
+        sql.SELECT("agn.fmc_number");
+        sql.SELECT("agn.address");
+        sql.SELECT("agn.company_title");
+        sql.SELECT("agn.company_subtitle");
+        sql.SELECT("agn.description");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("agentId", appUtil.hasColumn(rs, "agent_id"));
+            objMap.put("agentCode", appUtil.hasColumn(rs, "agent_code"));
+            objMap.put("agentName", appUtil.hasColumn(rs, "agent_name"));
+            objMap.put("contactName", appUtil.hasColumn(rs, "contact_name"));
+            objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
+            objMap.put("email", appUtil.hasColumn(rs, "email"));
+            objMap.put("vatNumber", appUtil.hasColumn(rs, "vat_number"));
+            objMap.put("fmcNumber", appUtil.hasColumn(rs, "fmc_number"));
+            objMap.put("address", appUtil.hasColumn(rs, "address"));
+            objMap.put("companyTitle", appUtil.hasColumn(rs, "company_title"));
+            objMap.put("companySubtitle", appUtil.hasColumn(rs, "company_subtitle"));
+            objMap.put("description", appUtil.hasColumn(rs, "description"));
+
+            return objMap;
+        };
+
+        try {
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ID_NOT_FOUND");
+            }
+        }
+
+        return null;
+    }
 
     public Agent agentCreateDtoToAgent(AgentCreateDto createDto){
 

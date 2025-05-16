@@ -35,7 +35,7 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
 
             // DEFAULT RESPONSE
             objMap.put("companyPaymentMethodId", appUtil.hasColumn(rs, "company_payment_method_id"));
-            objMap.put("companyPaymentMethodCode", appUtil.hasColumn(rs, "company_payment_method_code"));
+            objMap.put("systemPaymentMethodCode", appUtil.hasColumn(rs, "system_payment_method_code"));
             objMap.put("paymentMethodTitle", appUtil.hasColumn(rs, "payment_method_title_lang"));
 
             Map<String, Object> createdByMap;
@@ -119,7 +119,7 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
         String search = (String) filter.get("search");
 
         List<UUID> excludeCompanyPaymentMethodIds = (List<UUID>) filter.get("excludeCompanyPaymentMethodIds");
-        List<String> companyPaymentMethodCodes = (List<String>) filter.get("companyPaymentMethodCodes");
+        List<String> systemPaymentMethodCodes = (List<String>) filter.get("systemPaymentMethodCodes");
         String paymentMethodTitle = (String) filter.get("paymentMethodTitle");
 
         Integer activeStatus = (Integer) filter.get("activeStatus");
@@ -129,6 +129,7 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
         SQL sql = new SQL();
 
         sql.FROM("company_payment_method as cpm");
+        sql.JOIN("system_payment_method as spm on spm.system_payment_method_id = cpm.system_payment_method_id");
 
         sql.LEFT_OUTER_JOIN("company_payment_method_title as cpmt on cpmt.company_payment_method_id = cpm.company_payment_method_id and cpmt.lang = '"+ headers.getLanguage() +"' and cpmt.enable_status = 1 and cpmt.deleted_status = 0");
 
@@ -144,10 +145,10 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
             sql.WHERE("cpm.company_payment_method_id" + strCondition);
         }
 
-        if (!companyPaymentMethodCodes.isEmpty()) {
-            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, companyPaymentMethodCodes);
+        if (!systemPaymentMethodCodes.isEmpty()) {
+            String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemPaymentMethodCodes);
             sql.AND();
-            sql.WHERE("lower(cpm.company_payment_method_code)" + strCondition);
+            sql.WHERE("lower(spm.system_payment_method_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(paymentMethodTitle)){
@@ -184,7 +185,7 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
             sql.AND();
             sql.WHERE("(" +
-                    "lower(cpm.company_payment_method_code)" + strCondition +
+                    "lower(spm.system_payment_method_code)" + strCondition +
                     "or lower(cpm.payment_method_title)" + strCondition +
                     "or lower(cpmt.payment_method_title)" + strCondition +
                     ")"

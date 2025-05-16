@@ -58,7 +58,7 @@ public class CompanyPaymentMethodUtil {
 
         // Default Field
         fields.add("cpm.company_payment_method_id");
-        fields.add("cpm.company_payment_method_code");
+        fields.add("spm.system_payment_method_code");
         fields.add("COALESCE(cpmt.payment_method_title, cpm.payment_method_title) as payment_method_title_lang");
 
         return fields;
@@ -79,7 +79,7 @@ public class CompanyPaymentMethodUtil {
 
         //** SAMPLE CHECK NULL VALUE
         filter.put("excludeCompanyPaymentMethodIds", filterDto != null && filterDto.excludeCompanyPaymentMethodIds() != null ? filterDto.excludeCompanyPaymentMethodIds() : new ArrayList<>());
-        filter.put("companyPaymentMethodCodes", filterDto != null && filterDto.companyPaymentMethodCodes() != null ? filterDto.companyPaymentMethodCodes() : new ArrayList<>());
+        filter.put("systemPaymentMethodCodes", filterDto != null && filterDto.systemPaymentMethodCodes() != null ? filterDto.systemPaymentMethodCodes() : new ArrayList<>());
         filter.put("paymentMethodTitle", filterDto != null ? filterDto.paymentMethodTitle() : null);
 
         filter.put("activeStatus", filterDto != null ? filterDto.activeStatus() : null);
@@ -245,6 +245,7 @@ public class CompanyPaymentMethodUtil {
         SQL sql = new SQL();
 
         sql.FROM("company_payment_method as cpm");
+        sql.JOIN("system_payment_method as spm on spm.system_payment_method_id = cpm.system_payment_method_id");
         sql.LEFT_OUTER_JOIN("company_payment_method_title as cpmt on cpmt.company_payment_method_id = cpm.company_payment_method_id and cpmt.lang = '"+ headers.getLanguage() +"' and cpmt.enable_status = 1 and cpmt.deleted_status = 0");
 
         sql.WHERE("cpm.company_payment_method_id = " + appUtil.uuidToStringWithQuote(companyPaymentMethodId));
@@ -252,7 +253,7 @@ public class CompanyPaymentMethodUtil {
         sql.WHERE("cpm.deleted_status = 0");
 
         sql.SELECT("cpm.company_payment_method_id");
-        sql.SELECT("cpm.company_payment_method_code");
+        sql.SELECT("spm.system_payment_method_code");
         sql.SELECT("COALESCE(cpmt.payment_method_title, cpm.payment_method_title) as payment_method_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
@@ -260,7 +261,7 @@ public class CompanyPaymentMethodUtil {
             Map<String, Object> objMap = new LinkedHashMap<>();
 
             objMap.put("companyPaymentMethodId", appUtil.hasColumn(rs, "company_payment_method_id"));
-            objMap.put("companyPaymentMethodCode", appUtil.hasColumn(rs, "company_payment_method_code"));
+            objMap.put("systemPaymentMethodCode", appUtil.hasColumn(rs, "system_payment_method_code"));
             objMap.put("paymentMethodTitle", appUtil.hasColumn(rs, "payment_method_title_lang"));
 
             return objMap;

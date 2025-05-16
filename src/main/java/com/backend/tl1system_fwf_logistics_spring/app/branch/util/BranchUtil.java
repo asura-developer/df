@@ -11,13 +11,18 @@ import com.backend.tl1system_fwf_logistics_spring.app.branchPaymentGateway.repos
 import com.backend.tl1system_fwf_logistics_spring.app.branchPaymentMethod.model.BranchPaymentMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.branchPaymentMethod.model.BranchPaymentMethodSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.branchPaymentMethod.repository.BranchPaymentMethodRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentGateway.model.CompanyPaymentGateway;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentGateway.repository.CompanyPaymentGatewayRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.model.CompanyPaymentMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.repository.CompanyPaymentMethodRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.currency.model.Currency;
 import com.backend.tl1system_fwf_logistics_spring.app.currency.repository.CurrencyRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.subCompany.util.SubCompanyUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
@@ -50,6 +55,11 @@ public class BranchUtil {
     private MsgLocaleUtil msgLocaleUtil;
     private BranchMapStruct branchMapStruct;
     private SubCompanyUtil subCompanyUtil;
+    private CountryUtil countryUtil;
+    private ProvinceUtil provinceUtil;
+    private DistrictUtil districtUtil;
+    private CommuneUtil communeUtil;
+    private VillageUtil villageUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -107,6 +117,26 @@ public class BranchUtil {
     @Autowired
     public void setSubCompanyUtil(SubCompanyUtil subCompanyUtil) {
         this.subCompanyUtil = subCompanyUtil;
+    }
+    @Autowired
+    public void setCountryUtil(CountryUtil countryUtil) {
+        this.countryUtil = countryUtil;
+    }
+    @Autowired
+    public void setProvinceUtil(ProvinceUtil provinceUtil) {
+        this.provinceUtil = provinceUtil;
+    }
+    @Autowired
+    public void setDistrictUtil(DistrictUtil districtUtil) {
+        this.districtUtil = districtUtil;
+    }
+    @Autowired
+    public void setCommuneUtil(CommuneUtil communeUtil) {
+        this.communeUtil = communeUtil;
+    }
+    @Autowired
+    public void setVillageUtil(VillageUtil villageUtil) {
+        this.villageUtil = villageUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -363,6 +393,60 @@ public class BranchUtil {
 
         return null;
     }
+
+    public Map<String, Object> getSelectionWithLocationByBranchId(Headers headers, UUID branchId, Boolean isCheckedExist) {
+
+        String sql = new SQL() {{
+
+            FROM("branch as brn");
+
+            LEFT_OUTER_JOIN("branch_title as brnt on brnt.branch_id = brn.branch_id and brnt.lang = '"+ headers.getLanguage() +"' and brnt.enable_status = 1 and brnt.deleted_status = 0");
+
+            WHERE("brn.branch_id = " + appUtil.uuidToStringWithQuote(branchId));
+
+            AND();
+            WHERE("brn.deleted_status = 0");
+
+            SELECT("brn.branch_id");
+            SELECT("brn.branch_code");
+            SELECT("COALESCE(brnt.branch_title, brn.branch_title) as branch_title_lang");
+            SELECT("brn.timezone");
+            SELECT("brn.country_id");
+            SELECT("brn.province_id");
+            SELECT("brn.district_id");
+            SELECT("brn.commune_id");
+            SELECT("brn.village_id");
+
+        }}.toString();
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+            Map<String, Object> objMap = new LinkedHashMap<>();
+            objMap.put("branchId", appUtil.hasColumn(rs, "branch_id"));
+            objMap.put("branchCode", appUtil.hasColumn(rs, "branch_code"));
+            objMap.put("branchTitle", appUtil.hasColumn(rs, "branch_title_lang"));
+            objMap.put("timezone", appUtil.hasColumn(rs, "timezone"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("village", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "village_id"), false));
+            return objMap;
+        };
+        try {
+
+            return jdbcTemplate.queryForObject(sql, mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "BRAND_ID_NOT_FOUND");
+            }
+        }
+
+        return null;
+    }
+
     public Map<String, Object> getSelectionWithCompanyByBranchId(Headers headers, UUID branchId, Boolean isCheckedExist) {
         String sql = new SQL() {{
 

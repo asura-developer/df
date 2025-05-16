@@ -16,7 +16,7 @@ public record CargoFilterDto(
                 List<String> hblNumbers,
                 List<String> jobNumbers,
                 List<UUID> customerIds,
-                List<UUID> agentIds,
+                List<UUID> finalDestinationAgentIds,
                 List<UUID> cargoServiceIds,
                 @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
                 LocalDateTime createdFromAt,

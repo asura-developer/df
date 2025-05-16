@@ -55,7 +55,7 @@ public class CargoCheckPointDaoImpl implements CargoCheckPointDao {
             Map<String, Object> objMap = new LinkedHashMap<>();
 
             // DEFAULT RESPONSE
-             objMap.put("cargoCheckPointId", appUtil.hasColumn(rs, "cargo_check_point_id"));
+            objMap.put("cargoCheckPointId", appUtil.hasColumn(rs, "cargo_check_point_id"));
             objMap.put("contactPerson", appUtil.hasColumn(rs, "contact_person"));
             objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
 
@@ -73,6 +73,10 @@ public class CargoCheckPointDaoImpl implements CargoCheckPointDao {
 
                 for (String field : listFields) {
                     switch (field) {
+
+                        case "remarkDescription":
+                            objMap.put("remarkDescription", appUtil.hasColumn(rs, "remark_description"));
+                        break;
 
                         case "checkPoint":
                             Map<String, Object> checkPointMap = new LinkedHashMap<>();

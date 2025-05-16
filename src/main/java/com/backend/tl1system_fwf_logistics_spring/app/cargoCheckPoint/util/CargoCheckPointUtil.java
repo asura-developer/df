@@ -124,6 +124,9 @@ public class CargoCheckPointUtil {
                 for (String requestField : requestFields) {
 
                     switch (requestField) {
+                        case "remarkDescription":
+                            fields.add("cacp.remark_description");
+                        break;
 
                         case "checkPoint":
                             fields.add("chp.check_point_id");

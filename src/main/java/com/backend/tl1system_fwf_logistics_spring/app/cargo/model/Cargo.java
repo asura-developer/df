@@ -73,8 +73,8 @@ public class Cargo {
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "agent_id")
-    private Agent agent;
+    @JoinColumn(name = "final_destination_agent_id")
+    private Agent finalDestinationAgent;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cargo_service_id")

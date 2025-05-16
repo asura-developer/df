@@ -1,5 +1,6 @@
 package com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.agent.util.AgentUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteRepository;
 
@@ -40,6 +41,7 @@ public class CargoRouteUtil {
     private CommuneUtil communeUtil;
     private VillageUtil villageUtil;
     private ShippingMethodUtil shippingMethodUtil;
+    private AgentUtil agentUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -84,6 +86,10 @@ public class CargoRouteUtil {
     @Autowired
     public void setShippingMethodUtil(ShippingMethodUtil shippingMethodUtil) {
         this.shippingMethodUtil = shippingMethodUtil;
+    }
+    @Autowired
+    public void setAgentUtil(AgentUtil agentUtil) {
+        this.agentUtil = agentUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -275,6 +281,7 @@ public class CargoRouteUtil {
             Map<String, Object> objMap = new LinkedHashMap<>();
             objMap.put("cargoRouteId", appUtil.hasColumn(rs, "cargo_route_id"));
 
+            objMap.put("agent", agentUtil.getSelectionByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
             objMap.put("originCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "origin_country_id"), false));
             objMap.put("originProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "origin_province_id"), false));
             objMap.put("originDistrict", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "origin_district_id"), false));

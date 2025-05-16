@@ -9,7 +9,7 @@ import java.util.*;
 public record CompanyPaymentMethodFilterDto(
                 String search,
                 List<UUID> excludeCompanyPaymentMethodIds,
-                List<String> companyPaymentMethodCodes,
+                List<String> systemPaymentMethodCodes,
                 String paymentMethodTitle,
                 Integer activeStatus,
                 Integer enableStatus,

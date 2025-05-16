@@ -12,6 +12,7 @@ public interface CargoDao {
     Integer countListing(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
     List<Map<String, Object>> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
+    List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter);
 
     List<Map<String, Object>> export(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 

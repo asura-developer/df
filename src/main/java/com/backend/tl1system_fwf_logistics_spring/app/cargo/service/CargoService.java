@@ -12,6 +12,7 @@ public interface CargoService {
      Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting);
 
      Map<String, Object> getListExport(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting, List<ColumnUtil> columnData);
+     List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter);
 
      UUID save(Headers headers, Cargo cargo);
 

@@ -7,7 +7,6 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.Cargo
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
-import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
@@ -161,12 +160,11 @@ public class CargoUtil {
         Map<String, Object> filter = new LinkedHashMap<>();
         filter.put("search", filterDto != null ? filterDto.search() : null);
 
-        //** SAMPLE CHECK NULL VALUE
         filter.put("mblNumbers", filterDto != null && filterDto.mblNumbers() != null ? filterDto.mblNumbers() : new ArrayList<>());
         filter.put("hblNumbers", filterDto != null && filterDto.hblNumbers() != null ? filterDto.hblNumbers() : new ArrayList<>());
         filter.put("jobNumbers", filterDto != null && filterDto.jobNumbers() != null ? filterDto.jobNumbers() : new ArrayList<>());
         filter.put("customerIds", filterDto != null && filterDto.customerIds() != null ? filterDto.customerIds() : new ArrayList<>());
-        filter.put("agentIds", filterDto != null && filterDto.agentIds() != null ? filterDto.agentIds() : new ArrayList<>());
+        filter.put("finalDestinationAgentIds", filterDto != null && filterDto.finalDestinationAgentIds() != null ? filterDto.finalDestinationAgentIds() : new ArrayList<>());
         filter.put("cargoServiceIds", filterDto != null && filterDto.cargoServiceIds() != null ? filterDto.cargoServiceIds() : new ArrayList<>());
 
         filter.put("createdFromAt", filterDto != null && filterDto.createdFromAt() != null ? filterDto.createdFromAt() : null);
@@ -178,6 +176,16 @@ public class CargoUtil {
         filter.put("pageNum", pageNum != null && pageNum > 0 ? pageNum : 1);
         filter.put("pageSize", isAllRecord ? 0 : (pageSize != null && (pageSize > 0 && pageSize < 501) ? pageSize : 25));
         // 25, 50, 100, 250, 500
+
+        return filter;
+    }
+
+    public Map<String, Object> generateCustomerCargoBillFilter(Headers headers, CustomerCargoBillFilterDto filterDto){
+
+        Map<String, Object> filter = new LinkedHashMap<>();
+
+        filter.put("cargoId", filterDto != null ? filterDto.cargoId() : null);
+        filter.put("agentIds", filterDto != null && filterDto.agentIds() != null ? filterDto.agentIds() : new ArrayList<>());
 
         return filter;
     }
@@ -221,7 +229,7 @@ public class CargoUtil {
                             fields.add("csm.full_name");
                             break;
 
-                        case "agent":
+                        case "finalDestinationAgent":
                             fields.add("agn.agent_id");
                             fields.add("agn.agent_code");
                             fields.add("agn.agent_name");
@@ -867,20 +875,20 @@ public class CargoUtil {
             }
         }
 
-        if (!errStatus){
-            if (!createDto.cargoRoutes().isEmpty()) {
-                for (CargoRouteSaveDto cargoRouteSaveDto : createDto.cargoRoutes()) {
-
-                    if (cargoRouteSaveDto.agentId() == null){
-                        errStatus = true;
-                        errCode = HttpStatus.BAD_REQUEST;
-                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
-
-                        break;
-                    }
-                }
-            }
-        }
+//        if (!errStatus){
+//            if (!createDto.cargoRoutes().isEmpty()) {
+//                for (CargoRouteSaveDto cargoRouteSaveDto : createDto.cargoRoutes()) {
+//
+//                    if (cargoRouteSaveDto.agentId() == null){
+//                        errStatus = true;
+//                        errCode = HttpStatus.BAD_REQUEST;
+//                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
+//
+//                        break;
+//                    }
+//                }
+//            }
+//        }
 
         if(errStatus){
 
@@ -947,20 +955,20 @@ public class CargoUtil {
                 }
             }
 
-            if (!errStatus) {
-                if (!updateDto.cargoRoutes().isEmpty()) {
-                    for (CargoRouteSaveDto cargoRouteSaveDto : updateDto.cargoRoutes()) {
-
-                        if (cargoRouteSaveDto.agentId() == null) {
-                            errStatus = true;
-                            errCode = HttpStatus.BAD_REQUEST;
-                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
-
-                            break;
-                        }
-                    }
-                }
-            }
+//            if (!errStatus) {
+//                if (!updateDto.cargoRoutes().isEmpty()) {
+//                    for (CargoRouteSaveDto cargoRouteSaveDto : updateDto.cargoRoutes()) {
+//
+//                        if (cargoRouteSaveDto.agentId() == null) {
+//                            errStatus = true;
+//                            errCode = HttpStatus.BAD_REQUEST;
+//                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
+//
+//                            break;
+//                        }
+//                    }
+//                }
+//            }
         }
 
         if(errStatus){
@@ -1000,7 +1008,6 @@ public class CargoUtil {
         data.setJobNumber(cargo.getJobNumber().strAccept(20));
 
         data.setCustomer(cargo.getCustomer());
-        data.setAgent(cargo.getAgent());
         data.setCargoService(cargoService);
         data.setServiceStatus(cargoService != null ? cargoService.getServiceStatus() : null);
         data.setShippingTerm(cargo.getShippingTerm());
@@ -1128,6 +1135,8 @@ public class CargoUtil {
             }
         }
 
+        data.setOriginDepartureAt(!cargoRoutes.isEmpty() ? cargoRoutes.get(0).getEtdAt() : null);
+        data.setFinalDestinationAgent(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getAgent() : null);
         data.setFinalDestinationCarrierName(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getCarrierName() : null);
         data.setFinalDestinationVoyageNumber(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getVoyageNumber() : null);
         data.setFinalEtaDestinationAt(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getEtaAt() : null);

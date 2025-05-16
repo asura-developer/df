@@ -58,6 +58,11 @@ public class CargoServiceImpl implements CargoService {
     }
 
     @Override
+    public List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter) {
+        return cargoDao.getCustomerBillList(headers, filter);
+    }
+
+    @Override
     public Map<String, Object> getDetailByCargoId(Headers headers, UUID cargoId) {
         return cargoDao.getDetailByCargoId(headers, cargoId);
     }
