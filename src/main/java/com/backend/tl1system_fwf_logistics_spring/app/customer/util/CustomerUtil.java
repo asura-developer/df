@@ -1,16 +1,21 @@
 package com.backend.tl1system_fwf_logistics_spring.app.customer.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.model.CompanyCustomerSystemRole;
 import com.backend.tl1system_fwf_logistics_spring.app.companyCustomerSystemRole.repository.CompanyCustomerSystemRoleRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.customer.repository.CustomerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerApproachStatus.repository.CustomerApproachStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.customerFileManager.model.CustomerFileManagerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.customerSystemRole.model.CustomerSystemRole;
+import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.model.Salesman;
 import com.backend.tl1system_fwf_logistics_spring.app.salesman.repository.SalesmanRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.model.SalesmanTeam;
 import com.backend.tl1system_fwf_logistics_spring.app.salesmanTeam.repository.SalesmanTeamRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.*;
@@ -48,6 +53,11 @@ public class CustomerUtil {
     private SalesmanRepository salesmanRepository;
     private SalesmanTeamRepository salesmanTeamRepository;
     private CustomerApproachStatusRepository customerApproachStatusRepository;
+    private CountryUtil countryUtil;
+    private ProvinceUtil provinceUtil;
+    private DistrictUtil districtUtil;
+    private CommuneUtil communeUtil;
+    private VillageUtil villageUtil;
 
 
     public CustomerUtil(CustomerMapStruct customerMapStruct) {
@@ -100,6 +110,26 @@ public class CustomerUtil {
     @Autowired
     public void setCustomerApproachStatusRepository(CustomerApproachStatusRepository customerApproachStatusRepository) {
         this.customerApproachStatusRepository = customerApproachStatusRepository;
+    }
+    @Autowired
+    public void setCountryUtil(CountryUtil countryUtil) {
+        this.countryUtil = countryUtil;
+    }
+    @Autowired
+    public void setProvinceUtil(ProvinceUtil provinceUtil) {
+        this.provinceUtil = provinceUtil;
+    }
+    @Autowired
+    public void setDistrictUtil(DistrictUtil districtUtil) {
+        this.districtUtil = districtUtil;
+    }
+    @Autowired
+    public void setCommuneUtil(CommuneUtil communeUtil) {
+        this.communeUtil = communeUtil;
+    }
+    @Autowired
+    public void setVillageUtil(VillageUtil villageUtil) {
+        this.villageUtil = villageUtil;
     }
 
     private void checkCustomerOperationPermission(Headers headers, UUID customerId, String operationCode){
@@ -365,6 +395,10 @@ public class CustomerUtil {
                             fields.add("csm.email");
                             break;
 
+                        case "faxNumber":
+                            fields.add("csm.fax_number");
+                            break;
+
                         case "location":
                             fields.add("ctr.country_id");
                             fields.add("ctr.country_code");
@@ -581,7 +615,6 @@ public class CustomerUtil {
         sql.FROM("customer as csm");
 
         sql.WHERE("csm.customer_id = " + appUtil.uuidToStringWithQuote(customerId));
-        sql.WHERE("csm.deleted_status = 0");
 
         sql.SELECT("csm.customer_id");
         sql.SELECT("csm.account_number");
@@ -589,6 +622,8 @@ public class CustomerUtil {
         sql.SELECT("csm.full_name");
         sql.SELECT("csm.customer_name");
         sql.SELECT("csm.phone_number");
+        sql.SELECT("csm.fax_number");
+        sql.SELECT("csm.email");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -600,6 +635,67 @@ public class CustomerUtil {
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
             objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
+            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
+            objMap.put("email", appUtil.hasColumn(rs, "email"));
+            return objMap;
+        };
+
+        try {
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CUSTOMER_ID_NOT_FOUND");
+            }
+        }
+
+        return null;
+    }
+    public Map<String, Object> getByCustomerId(Headers headers, UUID customerId, Boolean isCheckedExist) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("customer as csm");
+
+        sql.WHERE("csm.customer_id = " + appUtil.uuidToStringWithQuote(customerId));
+
+        sql.SELECT("csm.customer_id");
+        sql.SELECT("csm.account_number");
+        sql.SELECT("csm.username");
+        sql.SELECT("csm.full_name");
+        sql.SELECT("csm.customer_name");
+        sql.SELECT("csm.phone_number");
+        sql.SELECT("csm.fax_number");
+        sql.SELECT("csm.email");
+        sql.SELECT("csm.country_id");
+        sql.SELECT("csm.province_id");
+        sql.SELECT("csm.district_id");
+        sql.SELECT("csm.commune_id");
+        sql.SELECT("csm.village_id");
+        sql.SELECT("csm.address");
+
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("customerId", appUtil.hasColumn(rs, "customer_id"));
+            objMap.put("accountNumber", appUtil.hasColumn(rs, "account_number"));
+            objMap.put("username", appUtil.hasColumn(rs, "username"));
+            objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
+            objMap.put("customerName", appUtil.hasColumn(rs, "customer_name"));
+            objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
+            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
+            objMap.put("email", appUtil.hasColumn(rs, "email"));
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("village", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "village_id"), false));
+            objMap.put("address", appUtil.hasColumn(rs, "address"));
             return objMap;
         };
 
@@ -1186,8 +1282,9 @@ public class CustomerUtil {
         data.setLastName(customer.getLastName().strAccept(36));
         data.setFullName(customer.getFullName().strAccept(120));
         data.setGender(customer.getGender());
-        data.setPhoneNumber(Strings.isNotBlank(customer.getPhoneNumber()) ? customer.getPhoneNumber().replace(" ", "").strAccept(100) : null);
+        data.setPhoneNumber(Strings.isNotBlank(customer.getPhoneNumber()) ? customer.getPhoneNumber().replace(" ", "").strAccept(50) : null);
         data.setEmail(Strings.isNotBlank(customer.getEmail()) ? customer.getEmail().replace(" ", "").strAccept(100) : null);
+        data.setFaxNumber(Strings.isNotBlank(customer.getFaxNumber()) ? customer.getFaxNumber().replace(" ", "").strAccept(50) : null);
         data.setAddress(customer.getAddress().strAccept(250));
         data.setCountry(customer.getCountry());
         data.setProvince(customer.getProvince());

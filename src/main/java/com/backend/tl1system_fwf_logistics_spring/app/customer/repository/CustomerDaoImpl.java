@@ -95,6 +95,10 @@ public class CustomerDaoImpl implements CustomerDao {
                             objMap.put("email", appUtil.hasColumn(rs, "email"));
                             break;
 
+                        case "faxNumber":
+                            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
+                            break;
+
                         case "location":
                             Map<String, Object> countryMap = new LinkedHashMap<>();
                             countryMap.put("countryId", appUtil.hasColumn(rs, "country_id"));
@@ -692,6 +696,7 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.SELECT("csm.full_name");
         sql.SELECT("csm.gender");
         sql.SELECT("csm.phone_number");
+        sql.SELECT("csm.fax_number");
         sql.SELECT("csm.email");
         sql.SELECT("csm.country_id");
         sql.SELECT("csm.province_id");
@@ -749,6 +754,7 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("fullName", appUtil.hasColumn(rs, "full_name"));
             objMap.put("gender", appUtil.hasColumn(rs, "gender"));
             objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
+            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
             objMap.put("email", appUtil.hasColumn(rs, "email"));
             objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
             objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));

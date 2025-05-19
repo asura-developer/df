@@ -113,7 +113,7 @@ public class CargoCheckPointController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTCAP"), 1);
 
         // LOGICAL VALIDATION
 
@@ -143,7 +143,7 @@ public class CargoCheckPointController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("DTLCAP", "VIWCAP"), 1);
 
         // LOGICAL VALIDATION
 
@@ -168,7 +168,7 @@ public class CargoCheckPointController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("CRTCAP", "SAVCAP"), 1);
 
         // LOGICAL VALIDATION
         cargoCheckPointUtil.createValidation(headers, createDto);
@@ -195,40 +195,40 @@ public class CargoCheckPointController {
 
     }
 
-    @PostMapping("/v1/cargo-check-point/update")
-    public PayloadApi<?> update(@RequestBody @Valid CargoCheckPointUpdateDto updateDto,
-                                HttpServletRequest request) {
-
-        // HEADER
-        Headers headers = headerUtil.initHeader(request);
-
-        // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
-
-        // LOGICAL VALIDATION
-        cargoCheckPointUtil.updateValidation(headers, updateDto);
-
-        // DATA MAPPING
-        CargoCheckPoint cargoCheckPoint = cargoCheckPointUtil.cargoCheckPointUpdateDtoToCargoCheckPoint(updateDto);
-
-        // DATA GENERATE
-        CargoCheckPoint cargoCheckPointData = cargoCheckPointUtil.data(headers, cargoCheckPoint, 1);
-
-        // DATA EXECUTE
-        UUID cargoCheckPointId = cargoCheckPointService.save(headers, cargoCheckPointData);
-
-        Map<String, UUID> data = new LinkedHashMap<>();
-        data.put("cargoCheckPointId", cargoCheckPointId);
-
-        return PayloadApi.builder()
-                .success(true)
-                .code(200)
-                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
-                .error(null)
-                .payload(data)
-                .build();
-
-    }
+//    @PostMapping("/v1/cargo-check-point/update")
+//    public PayloadApi<?> update(@RequestBody @Valid CargoCheckPointUpdateDto updateDto,
+//                                HttpServletRequest request) {
+//
+//        // HEADER
+//        Headers headers = headerUtil.initHeader(request);
+//
+//        // CHECK AUTHORITY
+//        // authorityUtil.verify(headers, List.of("", ""), 1);
+//
+//        // LOGICAL VALIDATION
+//        cargoCheckPointUtil.updateValidation(headers, updateDto);
+//
+//        // DATA MAPPING
+//        CargoCheckPoint cargoCheckPoint = cargoCheckPointUtil.cargoCheckPointUpdateDtoToCargoCheckPoint(updateDto);
+//
+//        // DATA GENERATE
+//        CargoCheckPoint cargoCheckPointData = cargoCheckPointUtil.data(headers, cargoCheckPoint, 1);
+//
+//        // DATA EXECUTE
+//        UUID cargoCheckPointId = cargoCheckPointService.save(headers, cargoCheckPointData);
+//
+//        Map<String, UUID> data = new LinkedHashMap<>();
+//        data.put("cargoCheckPointId", cargoCheckPointId);
+//
+//        return PayloadApi.builder()
+//                .success(true)
+//                .code(200)
+//                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+//                .error(null)
+//                .payload(data)
+//                .build();
+//
+//    }
 
     @PostMapping("/v1/cargo-check-point/report-excel/list")
     public void getReportList(@RequestBody CargoCheckPointFilterDto filterDto,

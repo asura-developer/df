@@ -43,6 +43,7 @@ public record CustomerUpdateDto(
         @NotBlank
         String phoneNumber,
         String email,
+        String faxNumber,
         String address,
         UUID countryId,
         UUID provinceId,

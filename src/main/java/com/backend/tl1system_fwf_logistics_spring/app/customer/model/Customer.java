@@ -121,6 +121,7 @@ public class Customer {
     private String gender;
     private String phoneNumber;
     private String email;
+    private String faxNumber;
     private String address;
 
     @ManyToOne(fetch = FetchType.LAZY)

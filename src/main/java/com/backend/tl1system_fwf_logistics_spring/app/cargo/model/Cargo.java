@@ -2,6 +2,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargo.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.agent.model.Agent;
 import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.model.CargoCheckPoint;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
@@ -236,6 +237,10 @@ public class Cargo {
     private UserAuth issuedBillBy;
 
     private LocalDateTime issuedBillAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "last_cargo_check_point_id")
+    private CargoCheckPoint lastCargoCheckPoint;
 
     private String shippingMark;
     private String cargoRemark;

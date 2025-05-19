@@ -63,7 +63,13 @@ public class CustomerController {
         Headers headers = headerUtil.initHeader(request);
 
         if (filterDto.showLocationStatus() != null && filterDto.showLocationStatus() == 1){
-            headers.setRequestFields(List.of("location"));
+            headers.setRequestFields(List.of(
+                    "phoneNumber",
+                    "email",
+                    "faxNumber",
+                    "location"
+                    )
+            );
         }
         else {
             headers.setRequestFields(List.of(""));

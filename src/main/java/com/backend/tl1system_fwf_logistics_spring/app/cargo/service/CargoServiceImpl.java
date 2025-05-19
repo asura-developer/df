@@ -122,6 +122,11 @@ public class CargoServiceImpl implements CargoService {
             cargoCheckPoint.setCreatedAt(headers.getOperatedAt());
 
             cargoCheckPointRepository.save(cargoCheckPoint);
+
+            // UPDATE LAST CHECK POINT TO CARGO
+            Cargo cargoData = cargoRepository.findByCargoId(cargo.getCargoId());
+            cargoData.setLastCargoCheckPoint(cargoCheckPoint);
+            cargoRepository.save(cargoData);
         }
 
 

@@ -252,6 +252,8 @@ public class CargoRouteUtil {
         sql.WHERE("crt.enable_status = 1", "crt.deleted_status = 0");
 
         sql.SELECT("crt.cargo_route_id");
+        sql.SELECT("crt.mbl_number");
+        sql.SELECT("crt.hbl_number");
         sql.SELECT("crt.agent_id");
 
         sql.SELECT("crt.origin_country_id");
@@ -281,6 +283,8 @@ public class CargoRouteUtil {
             Map<String, Object> objMap = new LinkedHashMap<>();
             objMap.put("cargoRouteId", appUtil.hasColumn(rs, "cargo_route_id"));
 
+            objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
+            objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
             objMap.put("agent", agentUtil.getSelectionByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
             objMap.put("originCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "origin_country_id"), false));
             objMap.put("originProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "origin_province_id"), false));

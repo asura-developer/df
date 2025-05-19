@@ -235,8 +235,8 @@ public class CargoContainerUtil {
             objMap.put("containerSealNumber", appUtil.hasColumn(rs, "container_seal_number"));
             objMap.put("totalPackageAmount", appUtil.hasColumn(rs, "total_package_amount"));
             objMap.put("totalPieceAmount", appUtil.hasColumn(rs, "total_piece_amount"));
-            objMap.put("totalWeight", appUtil.hasColumn(rs, "total_weight"));
-            objMap.put("totalCbm", appUtil.hasColumn(rs, "total_cbm"));
+            objMap.put("totalWeight", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_weight"), 3));
+            objMap.put("totalCbm", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_cbm"), 3));
 
             objMap.put("shipments", shipmentUtil.getListByCargoContainerId(headers, (UUID) appUtil.hasColumn(rs, "cargo_container_id")));
 

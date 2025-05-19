@@ -8,6 +8,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.util.CargoC
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.util.CargoRouteUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.util.CargoServiceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.chargeableOption.util.ChargeableOptionUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.util.CheckPointUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.util.CompanyPaymentMethodUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
@@ -66,6 +67,7 @@ public class CargoDaoImpl implements CargoDao {
     private final CargoRouteUtil cargoRouteUtil;
     private final ShippingMethodUtil shippingMethodUtil;
     private final BranchUtil branchUtil;
+    private final CheckPointUtil checkPointUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -142,6 +144,14 @@ public class CargoDaoImpl implements CargoDao {
                             incotermMap.put("incotermCode", appUtil.hasColumn(rs, "incoterm_code"));
                             incotermMap.put("incotermTitle", appUtil.hasColumn(rs, "incoterm_title"));
                             objMap.put("incoterm", (incotermMap.get("incotermId") != null && incotermMap.get("incotermCode") != null && incotermMap.get("incotermTitle") != null) ? incotermMap : agentUtil.getSelectionByAgentId(headers, (UUID) incotermMap.get("incotermId"), false));
+                            break;
+
+                        case "checkPoint":
+                            Map<String, Object> checkPointMap = new LinkedHashMap<>();
+                            checkPointMap.put("checkPointId", appUtil.hasColumn(rs, "check_point_id"));
+                            checkPointMap.put("checkPointCode", appUtil.hasColumn(rs, "check_point_code"));
+                            checkPointMap.put("checkPointTitle", appUtil.hasColumn(rs, "check_point_title_lang"));
+                            objMap.put("checkPoint", (checkPointMap.get("checkPointId") != null && checkPointMap.get("checkPointCode") != null && checkPointMap.get("checkPointTitle") != null) ? checkPointMap : checkPointUtil.getSelectionByCheckPointId(headers, (UUID) checkPointMap.get("checkPointId"), false));
                             break;
 
                         case "shipper":
@@ -342,6 +352,11 @@ public class CargoDaoImpl implements CargoDao {
             sql.LEFT_OUTER_JOIN("incoterm as ico on ico.incoterm_id = cag.incoterm_id");
         }
 
+        if (aliasTables.contains("chp")){
+            sql.LEFT_OUTER_JOIN("cargo_check_point as cacp on cacp.cargo_check_point_id = cag.last_cargo_check_point_id");
+            sql.LEFT_OUTER_JOIN("check_point as chp on chp.check_point_id = cacp.check_point_id");
+            sql.LEFT_OUTER_JOIN("check_point_title as chpt on chpt.check_point_id = chp.check_point_id and chpt.lang = '"+ headers.getLanguage() +"' and chpt.enable_status = 1 and chpt.deleted_status = 0");
+        }
 
         // SHIPPER LOCATION
         if(aliasTables.contains("spctr")){
@@ -572,7 +587,6 @@ public class CargoDaoImpl implements CargoDao {
         }
 
         sql.SELECT("cag.cargo_id");
-        sql.SELECT("crt.agent_id");
         sql.SELECT("cag.cargo_tracking_number");
         sql.SELECT("cag.job_number");
         sql.SELECT("cag.mbl_number");
@@ -598,6 +612,9 @@ public class CargoDaoImpl implements CargoDao {
 
         sql.SELECT("cag.notify_party");
 
+        sql.SELECT("crt.mbl_number as route_mbl_number");
+        sql.SELECT("crt.hbl_number as route_hbl_number");
+        sql.SELECT("crt.agent_id");
         sql.SELECT("crt.carrier_name");
         sql.SELECT("crt.voyage_number");
         sql.SELECT("crt.shipping_method_id");
@@ -631,6 +648,10 @@ public class CargoDaoImpl implements CargoDao {
 
         sql.SELECT("cag.pre_carriage_by");
         sql.SELECT("cag.uom_id");
+        sql.SELECT("cag.total_package_amount");
+        sql.SELECT("cag.total_piece_amount");
+        sql.SELECT("cag.total_weight");
+        sql.SELECT("cag.total_cbm");
 
         sql.SELECT("cag.freight_currency_id");
         sql.SELECT("cag.company_payment_method_id");
@@ -697,6 +718,10 @@ public class CargoDaoImpl implements CargoDao {
 
             objMap.put("preCarriageBy", appUtil.hasColumn(rs, "pre_carriage_by"));
             objMap.put("uom", uomUtil.getSelectionByUomId(headers, (UUID) appUtil.hasColumn(rs, "uom_id"), false));
+            objMap.put("totalPackageAmount", appUtil.hasColumn(rs, "total_package_amount"));
+            objMap.put("totalPieceAmount", appUtil.hasColumn(rs, "total_piece_amount"));
+            objMap.put("totalWeight", appUtil.hasColumn(rs, "total_weight"));
+            objMap.put("totalCbm", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_cbm"), 3));
 
             objMap.put("freightCurrency", currencyUtil.getSelectionByCurrencyId(headers, (UUID) appUtil.hasColumn(rs, "freight_currency_id"), false));
             objMap.put("companyPaymentMethod", companyPaymentMethodUtil.getSelectionByCompanyPaymentMethodId(headers, (UUID) appUtil.hasColumn(rs, "company_payment_method_id"), false));
@@ -715,6 +740,8 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("firstOriginDepartureAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"origin_departure_at")));
 
             Map<String, Object> cargoRouteMap = new LinkedHashMap<>();
+            cargoRouteMap.put("mblNumber", appUtil.hasColumn(rs, "route_mbl_number"));
+            cargoRouteMap.put("hblNumber", appUtil.hasColumn(rs, "route_hbl_number"));
             cargoRouteMap.put("agent", agentUtil.getByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
             cargoRouteMap.put("shippingMethod", shippingMethodUtil.getSelectionByShippingMethodId(headers, (UUID) appUtil.hasColumn(rs, "shipping_method_id"), false));
             cargoRouteMap.put("carrierName", appUtil.hasColumn(rs, "carrier_name"));
@@ -805,10 +832,9 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
             objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
 
-            objMap.put("customer", customerUtil.getSelectionByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "customer_id"), false));
+            objMap.put("customer", customerUtil.getByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "customer_id"), false));
             objMap.put("finalDestinationAgent", agentUtil.getSelectionByAgentId(headers, (UUID) appUtil.hasColumn(rs, "final_destination_agent_id"), false));
             objMap.put("cargoService", cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
-//            objMap.put("shippingTerm", shippingTermUtil.getSelectionByShippingTermId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_id"), false));
 
             objMap.put("shippingTermStatus", shippingTermStatusUtil.getSelectionByShippingTermStatusId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_status_id"), false));
 
@@ -866,6 +892,7 @@ public class CargoDaoImpl implements CargoDao {
             // updated info
             objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs,"updated_by"), false));
             objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"updated_at")));
+
 
             return objMap;
         };

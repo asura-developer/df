@@ -261,6 +261,13 @@ public class CargoUtil {
                             fields.add("cag.shipper");
                             break;
 
+                        case "checkPoint":
+                            fields.add("chp.check_point_id");
+                            fields.add("chp.check_point_code");
+                            fields.add("chp.check_point_id");
+                            fields.add("COALESCE(chpt.check_point_title, chp.check_point_title) as check_point_title_lang");
+                            break;
+
                         case "shipperLocation":
                             fields.add("(spctr.country_id) as spctr_shipper_country_id");
                             fields.add("(spctr.country_code) as spctr_shipper_country_code");
@@ -1105,8 +1112,8 @@ public class CargoUtil {
                 totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
                 totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
 
-                totalWeight += shipment.getTotalWeight() != null ? shipment.getTotalWeight() : 0;
-                totalCbm += shipment.getTotalCbm() != null ? shipment.getTotalCbm() : 0;
+                totalWeight += shipment.getTotalWeight() != null ? appUtil.roundNumber(shipment.getTotalWeight(), 3) : 0;
+                totalCbm += shipment.getTotalCbm() != null ? appUtil.roundNumber(shipment.getTotalCbm(), 3) : 0;
             }
 
             cargoContainer.setContainerNumber(cargoContainer.getContainerNumber().strAccept(50));
@@ -1114,8 +1121,8 @@ public class CargoUtil {
             cargoContainer.setTotalPackageAmount(totalPackageAmount);
             cargoContainer.setUom(cargo.getUom());
             cargoContainer.setTotalPieceAmount(totalPieceAmount);
-            cargoContainer.setTotalWeight(totalWeight);
-            cargoContainer.setTotalCbm(totalCbm);
+            cargoContainer.setTotalWeight(appUtil.roundNumber(totalWeight, 3));
+            cargoContainer.setTotalCbm(appUtil.roundNumber(totalCbm, 3));
 
             cargoTotalPackageAmount += totalPackageAmount;
             cargoTotalPieceAmount += totalPieceAmount;
@@ -1141,11 +1148,11 @@ public class CargoUtil {
         data.setFinalDestinationVoyageNumber(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getVoyageNumber() : null);
         data.setFinalEtaDestinationAt(!cargoRoutes.isEmpty() ? cargoRoutes.get(cargoRoutes.size() - 1).getEtaAt() : null);
 
-        data.setTotalPackageAmount(updateStatus == 1 ? data.getTotalPackageAmount() + cargoTotalPackageAmount : cargoTotalPackageAmount);
+        data.setTotalPackageAmount(cargoTotalPackageAmount);
         data.setUom(cargo.getUom());
-        data.setTotalPieceAmount(updateStatus == 1 ? data.getTotalPieceAmount() + cargoTotalPieceAmount : cargoTotalPieceAmount);
-        data.setTotalWeight(updateStatus == 1 ? data.getTotalWeight() + cargoTotalWeight : cargoTotalWeight);
-        data.setTotalCbm(updateStatus == 1 ? data.getTotalCbm() + cargoTotalCbm : cargoTotalCbm);
+        data.setTotalPieceAmount(cargoTotalPieceAmount);
+        data.setTotalWeight(appUtil.roundNumber(cargoTotalWeight, 3));
+        data.setTotalCbm(appUtil.roundNumber(cargoTotalCbm, 3));
 
         data.setCargoContainers(cargoContainers);
         data.setCargoRoutes(cargoRoutes);

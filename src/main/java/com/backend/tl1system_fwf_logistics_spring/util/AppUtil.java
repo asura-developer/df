@@ -14,6 +14,8 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -720,5 +722,16 @@ public class AppUtil {
         }
 
         return camelCase.toString();
+    }
+
+    public Double roundNumber(Double num, int decimalPlaces) {
+
+        if (num != null) {
+            return Math.round(num * Math.pow(10, decimalPlaces)) / Math.pow(10, decimalPlaces);
+        }
+
+        return Math.round(0 * Math.pow(10, decimalPlaces)) / Math.pow(10, decimalPlaces);
+
+
     }
 }

@@ -260,7 +260,6 @@ public class CheckPointUtil {
 
         sql.SELECT("chp.check_point_id");
         sql.SELECT("chp.check_point_code");
-        sql.SELECT("chp.check_point_title");
         sql.SELECT("COALESCE(chpt.check_point_title, chp.check_point_title) as check_point_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {

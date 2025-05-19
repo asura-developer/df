@@ -232,8 +232,8 @@ public class ShipmentUtil {
             objMap.put("hsCode", appUtil.hasColumn(rs, "hs_code"));
             objMap.put("packageAmount", appUtil.hasColumn(rs, "package_amount"));
             objMap.put("pieceAmount", appUtil.hasColumn(rs, "piece_amount"));
-            objMap.put("totalWeight", appUtil.hasColumn(rs, "total_weight"));
-            objMap.put("totalCbm", appUtil.hasColumn(rs, "total_cbm"));
+            objMap.put("totalWeight", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_weight"), 3));
+            objMap.put("totalCbm", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_cbm"), 3));
             return objMap;
         };
 

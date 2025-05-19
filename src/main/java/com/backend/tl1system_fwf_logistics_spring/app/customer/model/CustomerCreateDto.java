@@ -45,6 +45,7 @@ public record CustomerCreateDto(
         @NotBlank
         String phoneNumber,
         String email,
+        String faxNumber,
         String address,
         UUID countryId,
         UUID provinceId,
