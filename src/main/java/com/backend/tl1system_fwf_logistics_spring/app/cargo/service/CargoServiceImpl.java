@@ -7,14 +7,18 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepo
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.model.CargoCheckPoint;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository.CargoCheckPointRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.service.CargoContainerService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service.CargoRouteService;
 import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.model.CheckPoint;
 import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.repository.CheckPointRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
+import com.backend.tl1system_fwf_logistics_spring.app.shipment.repository.ShipmentRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +35,9 @@ public class CargoServiceImpl implements CargoService {
     private final CargoRouteService cargoRouteService;
     private final CheckPointRepository checkPointRepository;
     private final CargoCheckPointRepository cargoCheckPointRepository;
+    private final CargoContainerRepository cargoContainerRepository;
+    private final AppUtil appUtil;
+    private final ShipmentRepository shipmentRepository;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -82,13 +89,14 @@ public class CargoServiceImpl implements CargoService {
         for (CargoContainer cargoContainer : cargoContainers) {
             cargoContainer.setCargo(cargo);
         }
-        cargoContainerService.saveAll(headers, cargoContainers, new ArrayList<>());
+        cargoContainerService.saveAll(headers, cargoContainers, cargo.getDeletedCargoContainerIds());
 
         // ROUTE
         for (CargoRoute cargoRoute : cargoRoutes) {
             cargoRoute.setCargo(cargo);
         }
-        cargoRouteService.saveAll(headers, cargoRoutes, new ArrayList<>());
+        cargoRouteService.saveAll(headers, cargoRoutes, cargo.getDeletedCargoRouteIds());
+
 
         // CHECK POINT
         // Create Booking
@@ -127,6 +135,62 @@ public class CargoServiceImpl implements CargoService {
             Cargo cargoData = cargoRepository.findByCargoId(cargo.getCargoId());
             cargoData.setLastCargoCheckPoint(cargoCheckPoint);
             cargoRepository.save(cargoData);
+        }
+
+
+
+        // RE-UPDATE TOTAL AMOUNT
+        if (!isNew) {
+
+            int cargoTotalPackageAmount = 0;
+            int cargoTotalPieceAmount = 0;
+            double cargoTotalWeight = 0;
+            double cargoTotalCbm = 0;
+
+            cargoContainers = new ArrayList<>(cargoContainerRepository.findByCargoId(cargo.getCargoId()));
+
+            for (CargoContainer cargoContainer : cargoContainers){
+
+                int totalPackageAmount = 0;
+                int totalPieceAmount = 0;
+                double totalWeight = 0;
+                double totalCbm = 0;
+
+                CargoContainer cargoContainerData = cargoContainerRepository.findByCargoContainerId(cargoContainer.getCargoContainerId());
+
+                List<Shipment> shipments = shipmentRepository.findByCargoContainerId(cargoContainer.getCargoContainerId());
+                for (Shipment shipment : shipments) {
+
+                    totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
+                    totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
+
+                    totalWeight += shipment.getTotalWeight() != null ? appUtil.roundNumber(shipment.getTotalWeight(), 3) : 0;
+                    totalCbm += shipment.getTotalCbm() != null ? appUtil.roundNumber(shipment.getTotalCbm(), 3) : 0;
+                }
+
+                cargoContainerData.setTotalPackageAmount(totalPackageAmount);
+                cargoContainerData.setTotalPieceAmount(totalPieceAmount);
+                cargoContainerData.setTotalWeight(appUtil.roundNumber(totalWeight, 3));
+                cargoContainerData.setTotalCbm(appUtil.roundNumber(totalCbm, 3));
+
+                cargoContainerRepository.save(cargoContainerData);
+
+                cargoTotalPackageAmount += totalPackageAmount;
+                cargoTotalPieceAmount += totalPieceAmount;
+                cargoTotalWeight += totalWeight;
+                cargoTotalCbm += totalCbm;
+
+            }
+
+            Cargo cargoData = cargoRepository.findByCargoId(cargo.getCargoId());
+
+            cargoData.setTotalPackageAmount(cargoTotalPackageAmount);
+            cargoData.setTotalPieceAmount(cargoTotalPieceAmount);
+            cargoData.setTotalWeight(appUtil.roundNumber(cargoTotalWeight, 3));
+            cargoData.setTotalCbm(appUtil.roundNumber(cargoTotalCbm, 3));
+
+            cargoRepository.save(cargoData);
+
         }
 
 

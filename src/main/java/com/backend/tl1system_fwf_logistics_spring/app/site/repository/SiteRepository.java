@@ -11,6 +11,7 @@ public interface SiteRepository extends CrudRepository<Site, UUID> {
     @Query(
             value = "select * from site " +
                     "where site_id = :siteId " +
+                    "and (active_at <= now() and (expire_at > now() or expire_at is null)) " +
                     "and enable_status = 1 " +
                     "and deleted_status = 0",
             nativeQuery = true

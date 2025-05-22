@@ -10,5 +10,6 @@ public record CargoContainerSaveDto(
         String containerNumber,
         UUID containerSizeId,
         String containerSealNumber,
-        List<ShipmentSaveDto> shipments
+        List<ShipmentSaveDto> shipments,
+        List<UUID> deletedShipmentIds
 ) {}

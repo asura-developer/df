@@ -9,6 +9,7 @@ import java.util.*;
 public record ShippingMethodFilterDto(
                 String search,
                 List<UUID> includeShippingMethodIds,
+                List<UUID> cargoServiceIds,
                 List<String> shippingMethodCodes,
                 String shippingMethodTitle,
                 Integer activeStatus,

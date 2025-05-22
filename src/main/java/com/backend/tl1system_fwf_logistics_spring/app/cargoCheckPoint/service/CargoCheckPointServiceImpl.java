@@ -1,9 +1,13 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.service;
 
+import com.backend.tl1system_fwf_logistics_spring.app.cargo.model.Cargo;
+import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository.CargoCheckPointDao;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository.CargoCheckPointRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.model.CheckPoint;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.repository.CheckPointRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -30,6 +34,8 @@ public class CargoCheckPointServiceImpl implements CargoCheckPointService {
     private final CargoCheckPointRepository cargoCheckPointRepository;
     private final CargoCheckPointMapStruct cargoCheckPointMapStruct;
     private final JdbcTemplate jdbcTemplate;
+    private final CargoRepository cargoRepository;
+    private final CheckPointRepository checkPointRepository;
 
     @Override
     public Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting) {
@@ -65,9 +71,26 @@ public class CargoCheckPointServiceImpl implements CargoCheckPointService {
     @Transactional
     public UUID save(Headers headers, CargoCheckPoint cargoCheckPoint) {
 
-        CargoCheckPoint cargo = cargoCheckPointRepository.save(cargoCheckPoint);
+        cargoCheckPointRepository.save(cargoCheckPoint);
 
-        return cargo.getCargoCheckPointId();
+
+        // UPDATE LAST PRIMARY ID TO CARGO
+        Cargo cargoData = cargoRepository.findByCargoId(cargoCheckPoint.getCargo().getCargoId());
+        cargoData.setLastCargoCheckPoint(cargoCheckPoint);
+
+
+        // UPDATE CARGO CLOSED FOR CHECK POINT DELIVERY AND CANCELLED
+        CheckPoint checkPoint = checkPointRepository.findByCheckPointId(cargoCheckPoint.getCheckPoint().getCheckPointId());
+
+        if (checkPoint != null && (Objects.equals(checkPoint.getCheckPointCode(), "2025004") || Objects.equals(checkPoint.getCheckPointCode(), "2025005"))) {
+            cargoData.setCargoClosedStatus(1);
+            cargoData.setCargoClosedBy(headers.getOperatedBy());
+            cargoData.setCargoClosedAt(headers.getOperatedAt());
+        }
+
+        cargoRepository.save(cargoData);
+
+        return cargoCheckPoint.getCargoCheckPointId();
 
     }
 

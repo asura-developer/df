@@ -66,12 +66,16 @@ public class SiteController {
         // HEADER
         Headers headers = headerUtil.initHeader(request);
 
+        List<String> reqFields = new ArrayList<>();
         if (filterDto.showLocationStatus() != null && filterDto.showLocationStatus() == 1){
-            headers.setRequestFields(List.of("location"));
+            reqFields.add("location");
         }
-        else {
-            headers.setRequestFields(List.of(""));
+        if (filterDto.showContactStatus() != null && filterDto.showContactStatus() == 1){
+            reqFields.add("contactPerson");
+            reqFields.add("contactPhone");
         }
+
+        headers.setRequestFields(reqFields);
 
         List<String> requestFields = headers.getRequestFields() != null ? new ArrayList<>(headers.getRequestFields()) : new ArrayList<>();
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();

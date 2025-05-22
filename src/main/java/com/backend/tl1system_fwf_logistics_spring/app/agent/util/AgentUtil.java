@@ -315,6 +315,7 @@ public class AgentUtil {
         sql.SELECT("agn.agent_name");
         sql.SELECT("agn.contact_name");
         sql.SELECT("agn.contact_phone");
+        sql.SELECT("agn.fax_number");
         sql.SELECT("agn.email");
         sql.SELECT("agn.vat_number");
         sql.SELECT("agn.fmc_number");
@@ -331,6 +332,7 @@ public class AgentUtil {
             objMap.put("agentName", appUtil.hasColumn(rs, "agent_name"));
             objMap.put("contactName", appUtil.hasColumn(rs, "contact_name"));
             objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
+            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
             objMap.put("email", appUtil.hasColumn(rs, "email"));
             objMap.put("vatNumber", appUtil.hasColumn(rs, "vat_number"));
             objMap.put("fmcNumber", appUtil.hasColumn(rs, "fmc_number"));

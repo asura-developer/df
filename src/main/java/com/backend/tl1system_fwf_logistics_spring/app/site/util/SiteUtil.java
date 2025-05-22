@@ -156,6 +156,14 @@ public class SiteUtil {
 
                     switch (requestField) {
 
+                        case "contactPerson":
+                            fields.add("sit.contact_person");
+                            break;
+
+                        case "contactPhone":
+                            fields.add("sit.contact_phone");
+                            break;
+
                         case "company":
                         case "companyTitle":
                             fields.add("cpn.company_id");

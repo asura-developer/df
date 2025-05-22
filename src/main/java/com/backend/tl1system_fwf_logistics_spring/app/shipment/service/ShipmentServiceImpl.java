@@ -68,6 +68,10 @@ public class ShipmentServiceImpl implements ShipmentService {
     @Transactional
     public void saveAll(Headers headers, List<Shipment> shipments, List<UUID> deletedShipmentIds) {
 
+        if (deletedShipmentIds != null && !deletedShipmentIds.isEmpty()) {
+            shipmentRepository.deleteByShipmentIds(deletedShipmentIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        }
+
         if (!shipments.isEmpty()){
 
             for (Shipment shipment : shipments){

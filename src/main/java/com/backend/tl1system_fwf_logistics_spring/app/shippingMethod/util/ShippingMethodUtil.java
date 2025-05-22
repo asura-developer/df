@@ -81,6 +81,7 @@ public class ShippingMethodUtil {
 
         //** SAMPLE CHECK NULL VALUE
         filter.put("includeShippingMethodIds", filterDto != null && filterDto.includeShippingMethodIds() != null ? filterDto.includeShippingMethodIds() : new ArrayList<>());
+        filter.put("cargoServiceIds", filterDto != null && filterDto.cargoServiceIds() != null ? filterDto.cargoServiceIds() : new ArrayList<>());
         filter.put("shippingMethodCodes", filterDto != null && filterDto.shippingMethodCodes() != null ? filterDto.shippingMethodCodes() : new ArrayList<>());
         filter.put("shippingMethodTitle", filterDto != null ? filterDto.shippingMethodTitle() : null);
 

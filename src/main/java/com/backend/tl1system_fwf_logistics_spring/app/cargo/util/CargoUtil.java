@@ -7,9 +7,13 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.Cargo
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.model.CargoServiceOption;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.repository.CargoServiceOptionRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingMethod.model.ShippingMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.ShippingTermStatus;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.repository.ShippingTermStatusRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
@@ -43,6 +47,7 @@ public class CargoUtil {
     private CargoServiceRepository cargoServiceRepository;
     private ShippingTermStatusRepository shippingTermStatusRepository;
     private CargoContainerRepository cargoContainerRepository;
+    private CargoServiceOptionRepository cargoServiceOptionRepository;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -79,6 +84,10 @@ public class CargoUtil {
     @Autowired
     public void setCargoContainerRepository(CargoContainerRepository cargoContainerRepository) {
         this.cargoContainerRepository = cargoContainerRepository;
+    }
+    @Autowired
+    public void setCargoServiceOptionRepository(CargoServiceOptionRepository cargoServiceOptionRepository) {
+        this.cargoServiceOptionRepository = cargoServiceOptionRepository;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -153,7 +162,68 @@ public class CargoUtil {
 
         return String.valueOf(accountNumber);
     }
+    private void routeValidation(Headers headers, UUID cargoServiceId, List<CargoRouteSaveDto> routes){
 
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        List<CargoServiceOption> cargoServiceOptions = cargoServiceOptionRepository.findByCargoServiceId(cargoServiceId);
+
+        List<UUID> shippingMethodIds = !cargoServiceOptions.isEmpty() ? cargoServiceOptions.stream().map(CargoServiceOption::getShippingMethod).map(ShippingMethod::getShippingMethodId).toList() : new ArrayList<>();
+
+        if (!routes.isEmpty()) {
+
+            int index = 0;
+
+            for (CargoRouteSaveDto route : routes) {
+
+                if (cargoServiceId == null){
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_SERVICE_ID_REQUIRED");
+                    break;
+                }
+
+                if (!shippingMethodIds.contains(route.shippingMethodId())) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "INVALID_SHIPPING_METHOD");
+                    break;
+                }
+
+                if ((route.etdAt() != null && route.etaAt() != null) && route.etdAt().isAfter(route.etaAt())) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ETD_MUST_BE_LESS_THAN_ETA") + " :(Route: " + index + 1 + ")";
+                    break;
+                }
+
+                if (index > 0){
+                    for (int i = index - 1; i >= 0 ; i--) {
+                        if ((route.etdAt() != null && routes.get(i).etaAt() != null) && route.etdAt().isBefore(routes.get(i).etaAt())) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ETD_MUST_BE_GREATER_THAN_ETA") + " :(Route: " + (index + 1) + " & Route: " + (i + 1) + ")";
+                            break;
+                        }
+                    }
+                }
+
+                if (errStatus) {
+                    break;
+                }
+
+                index++;
+            }
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
+    }
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, CargoFilterDto filterDto){
 
@@ -185,7 +255,7 @@ public class CargoUtil {
         Map<String, Object> filter = new LinkedHashMap<>();
 
         filter.put("cargoId", filterDto != null ? filterDto.cargoId() : null);
-        filter.put("agentIds", filterDto != null && filterDto.agentIds() != null ? filterDto.agentIds() : new ArrayList<>());
+        filter.put("cargoRouteIds", filterDto != null && filterDto.cargoRouteIds() != null ? filterDto.cargoRouteIds() : new ArrayList<>());
 
         return filter;
     }
@@ -882,20 +952,9 @@ public class CargoUtil {
             }
         }
 
-//        if (!errStatus){
-//            if (!createDto.cargoRoutes().isEmpty()) {
-//                for (CargoRouteSaveDto cargoRouteSaveDto : createDto.cargoRoutes()) {
-//
-//                    if (cargoRouteSaveDto.agentId() == null){
-//                        errStatus = true;
-//                        errCode = HttpStatus.BAD_REQUEST;
-//                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
-//
-//                        break;
-//                    }
-//                }
-//            }
-//        }
+        if (!errStatus && (!createDto.cargoRoutes().isEmpty())) {
+            routeValidation(headers, createDto.cargoServiceId(), createDto.cargoRoutes());
+        }
 
         if(errStatus){
 
@@ -923,6 +982,13 @@ public class CargoUtil {
                 errStatus = true;
                 errCode = HttpStatus.BAD_REQUEST;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_NOT_FOUND");
+            }
+            else {
+                if (cargo.getCargoClosedStatus() != null && cargo.getCargoClosedStatus() == 1){
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_CLOSED");
+                }
             }
 
             if (!errStatus) {
@@ -961,21 +1027,10 @@ public class CargoUtil {
                     }
                 }
             }
+        }
 
-//            if (!errStatus) {
-//                if (!updateDto.cargoRoutes().isEmpty()) {
-//                    for (CargoRouteSaveDto cargoRouteSaveDto : updateDto.cargoRoutes()) {
-//
-//                        if (cargoRouteSaveDto.agentId() == null) {
-//                            errStatus = true;
-//                            errCode = HttpStatus.BAD_REQUEST;
-//                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_REQUIRED");
-//
-//                            break;
-//                        }
-//                    }
-//                }
-//            }
+        if (!errStatus && (!updateDto.cargoRoutes().isEmpty())) {
+            routeValidation(headers, updateDto.cargoServiceId(), updateDto.cargoRoutes());
         }
 
         if(errStatus){
@@ -1082,7 +1137,10 @@ public class CargoUtil {
         data.setCargoRemark(cargo.getCargoRemark().strAccept(500));
         data.setDescription(cargo.getDescription());
 
+        List<UUID> deletedCargoContainerIds = cargo.getDeletedCargoContainerIds() != null ? appUtil.excludeUUIDBlank(cargo.getDeletedCargoContainerIds()) : new ArrayList<>();
         List<CargoContainer> cargoContainers = cargo.getCargoContainers() != null ? cargo.getCargoContainers() : new ArrayList<>();
+
+        List<UUID> deletedCargoRouteIds = cargo.getDeletedCargoRouteIds() != null ? appUtil.excludeUUIDBlank(cargo.getDeletedCargoRouteIds()) : new ArrayList<>();
         List<CargoRoute> cargoRoutes = cargo.getCargoRoutes() != null ? cargo.getCargoRoutes() : new ArrayList<>();
 
         int cargoTotalPackageAmount = 0;
@@ -1097,15 +1155,53 @@ public class CargoUtil {
                 cargoContainer.setCargoContainerTrackingNumber(generateCargoContainerTrackingNumber());
             }
 
+            // REMOVE DELETED CARGO CONTAINER ID ARRAY IF IT EXIST IN CARGO CONTAINER LIST
+            boolean deleteExist = false;
+            for (UUID deletedCargoContainerId : deletedCargoContainerIds) {
+
+                if (deletedCargoContainerId.equals(cargoContainer.getCargoContainerId())) {
+
+                    deleteExist = true;
+                    break;
+
+                }
+            }
+
+            if (deleteExist) {
+                deletedCargoContainerIds = appUtil.removeArrayElement(deletedCargoContainerIds, cargoContainer.getCargoContainerId());
+            }
+
+
             int totalPackageAmount = 0;
             int totalPieceAmount = 0;
             double totalWeight = 0;
             double totalCbm = 0;
 
+            deleteExist = false;
+
+            List<UUID> deletedShipmentIds = cargoContainer.getDeletedShipmentIds() != null ? appUtil.excludeUUIDBlank(cargoContainer.getDeletedShipmentIds()) : new ArrayList<>();
+
             for (Shipment shipment : cargoContainer.getShipments()) {
+
+                for (UUID deletedShipmentId : deletedShipmentIds) {
+
+                    if (deletedShipmentId.equals(shipment.getShipmentId())) {
+
+                        deleteExist = true;
+                        break;
+
+                    }
+                }
+
+                if (deleteExist) {
+                    deletedShipmentIds = appUtil.removeArrayElement(deletedShipmentIds, shipment.getShipmentId());
+                }
+
+
                 if (shipment.getShipmentId() == null) {
                     shipment.setShipmentTrackingNumber(generateShipmentTrackingNumber());
                 }
+
                 shipment.setCommodityRemark(shipment.getCommodityRemark().strAccept(100));
                 shipment.setHsCode(shipment.getHsCode().strAccept(100));
                 shipment.setUom(cargo.getUom());
@@ -1116,6 +1212,7 @@ public class CargoUtil {
                 totalCbm += shipment.getTotalCbm() != null ? appUtil.roundNumber(shipment.getTotalCbm(), 3) : 0;
             }
 
+            cargoContainer.setDeletedShipmentIds(cargo.getCargoId() != null ? deletedShipmentIds : new ArrayList<>());
             cargoContainer.setContainerNumber(cargoContainer.getContainerNumber().strAccept(50));
             cargoContainer.setContainerSealNumber(cargoContainer.getContainerSealNumber().strAccept(50));
             cargoContainer.setTotalPackageAmount(totalPackageAmount);
@@ -1133,6 +1230,24 @@ public class CargoUtil {
 
         // ROUTE
         for (CargoRoute cargoRoute : cargoRoutes){
+
+            // REMOVE DELETED CARGO ROUTE ID ARRAY IF IT EXIST IN CARGO ROUTE LIST
+            boolean deleteExist = false;
+            for (UUID deletedCargoRouteId : deletedCargoRouteIds) {
+
+                if (deletedCargoRouteId.equals(cargoRoute.getCargoRouteId())) {
+
+                    deleteExist = true;
+                    break;
+
+                }
+            }
+
+            if (deleteExist) {
+                deletedCargoRouteIds = appUtil.removeArrayElement(deletedCargoRouteIds, cargoRoute.getCargoRouteId());
+            }
+
+
             if(cargoRoute.getCargoRouteId() == null){
                 cargoRoute.setCargoRouteTrackingNumber(generateCargoRouteTrackingNumber().strAccept(20));
                 cargoRoute.setMblNumber(cargoRoute.getMblNumber().strAccept(20));
@@ -1155,7 +1270,10 @@ public class CargoUtil {
         data.setTotalCbm(appUtil.roundNumber(cargoTotalCbm, 3));
 
         data.setCargoContainers(cargoContainers);
+        data.setDeletedCargoContainerIds(cargo.getCargoId() != null ? deletedCargoContainerIds : new ArrayList<>());
+
         data.setCargoRoutes(cargoRoutes);
+        data.setDeletedCargoRouteIds(cargo.getCargoId() != null ? deletedCargoRouteIds : new ArrayList<>());
 
         data.setActiveAt(headers.getOperatedAt());
         data.setExpireAt(null);

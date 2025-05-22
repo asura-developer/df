@@ -1,11 +1,9 @@
 
 package com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service;
 
-import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteDao;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.base.Paginate;
 import com.backend.tl1system_fwf_logistics_spring.exportUtil.ColumnUtil;
@@ -75,6 +73,10 @@ public class CargoRouteServiceImpl implements CargoRouteService {
     @Override
     @Transactional
     public void saveAll(Headers headers, List<CargoRoute> cargoRoutes, List<UUID> deletedCargoRouteIds) {
+
+        if (deletedCargoRouteIds != null && !deletedCargoRouteIds.isEmpty()) {
+            cargoRouteRepository.deleteByCargoRouteIds(deletedCargoRouteIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        }
 
         if (!cargoRoutes.isEmpty()){
 

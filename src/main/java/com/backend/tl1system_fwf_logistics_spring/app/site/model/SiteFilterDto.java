@@ -14,6 +14,7 @@ public record SiteFilterDto(
                 List<String> siteCodes,
                 String siteTitle,
                 Integer showLocationStatus,
+                Integer showContactStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,

@@ -71,6 +71,14 @@ public class SiteDaoImpl implements SiteDao {
                 for (String field : listFields) {
                     switch (field) {
 
+                        case "contactPerson":
+                            objMap.put("contactPerson", appUtil.hasColumn(rs, "contact_person"));
+                            break;
+
+                        case "contactPhone":
+                            objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
+                            break;
+
                         case "company":
                             Map<String, Object> companyMap = new LinkedHashMap<>();
                             companyMap.put("companyId", appUtil.hasColumn(rs, "company_id"));

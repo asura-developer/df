@@ -570,7 +570,7 @@ public class CargoDaoImpl implements CargoDao {
     public List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter) {
 
         UUID cargoId = (UUID) filter.get("cargoId");
-        List<UUID> agentIds = (List<UUID>) filter.get("agentIds");
+        List<UUID> cargoRouteIds = (List<UUID>) filter.get("cargoRouteIds");
 
         SQL sql = new SQL();
 
@@ -584,6 +584,13 @@ public class CargoDaoImpl implements CargoDao {
 
             sql.AND();
             sql.WHERE("cag.cargo_id = " + appUtil.uuidToStringWithQuote(cargoId));
+        }
+
+        if (cargoRouteIds != null && !cargoRouteIds.isEmpty()) {
+
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, cargoRouteIds, 1);
+            sql.AND();
+            sql.WHERE("crt.cargo_route_id"  + strCondition);
         }
 
         sql.SELECT("cag.cargo_id");
@@ -612,6 +619,7 @@ public class CargoDaoImpl implements CargoDao {
 
         sql.SELECT("cag.notify_party");
 
+        sql.SELECT("crt.cargo_route_id");
         sql.SELECT("crt.mbl_number as route_mbl_number");
         sql.SELECT("crt.hbl_number as route_hbl_number");
         sql.SELECT("crt.agent_id");
@@ -630,6 +638,7 @@ public class CargoDaoImpl implements CargoDao {
         sql.SELECT("crt.destination_commune_id");
         sql.SELECT("crt.destination_village_id");
         sql.SELECT("crt.eta_at");
+        sql.SELECT("crt.order_level");
 
         sql.SELECT("cag.place_of_receipt_country_id");
         sql.SELECT("cag.place_of_receipt_province_id");
@@ -668,6 +677,8 @@ public class CargoDaoImpl implements CargoDao {
         sql.SELECT("cag.updated_by");
         sql.SELECT("cag.updated_at");
 
+        sql.ORDER_BY("crt.order_level asc");
+
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
@@ -682,8 +693,6 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("cargoService", cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
 
             objMap.put("shippingTermStatus", shippingTermStatusUtil.getSelectionByShippingTermStatusId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_status_id"), false));
-
-//            objMap.put("incoterm", incotermUtil.getSelectionByIncotermId(headers, (UUID) appUtil.hasColumn(rs, "incoterm_id"), false));
 
             objMap.put("shipper", appUtil.hasColumn(rs, "shipper"));
             objMap.put("shipperCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "shipper_country_id"), false));
@@ -740,6 +749,7 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("firstOriginDepartureAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"origin_departure_at")));
 
             Map<String, Object> cargoRouteMap = new LinkedHashMap<>();
+            cargoRouteMap.put("cargoRouteId", appUtil.hasColumn(rs, "cargo_route_id"));
             cargoRouteMap.put("mblNumber", appUtil.hasColumn(rs, "route_mbl_number"));
             cargoRouteMap.put("hblNumber", appUtil.hasColumn(rs, "route_hbl_number"));
             cargoRouteMap.put("agent", agentUtil.getByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
@@ -758,6 +768,7 @@ public class CargoDaoImpl implements CargoDao {
             cargoRouteMap.put("destinationCommune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "destination_commune_id"), false));
             cargoRouteMap.put("destinationVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "destination_village_id"), false));
             cargoRouteMap.put("etaAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs,"eta_at")));
+            cargoRouteMap.put("orderLevel", appUtil.hasColumn(rs, "order_level"));
             objMap.put("cargoRoute", cargoRouteMap);
 
             // created info

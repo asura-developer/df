@@ -77,6 +77,7 @@ public class ShippingMethodController {
                .builder()
                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
                .includeShippingMethodIds(filterDto.includeShippingMethodIds())
+               .cargoServiceIds(filterDto.cargoServiceIds())
                .activeStatus(1)
                .enableStatus(1)
                .sorting(sorts)

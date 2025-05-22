@@ -85,4 +85,7 @@ public class CargoContainer {
     @OneToMany(mappedBy = "cargoContainer")
     private List<Shipment> shipments;
 
+    @Transient
+    private List<UUID> deletedShipmentIds;
+
 }

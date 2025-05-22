@@ -21,6 +21,15 @@ public interface CargoRepository extends CrudRepository<Cargo, UUID> {
    @Query(
            value = "select * from cargo " +
                    "where cargo_id = :cargoId " +
+                   "and enable_status = 1 " +
+                   "and deleted_status = 0",
+           nativeQuery = true
+   )
+   Cargo findByCargoIdActive(UUID cargoId);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where cargo_id = :cargoId " +
                    "and issued_bill_status = 1 " +
                    "and enable_status = 1 " +
                    "and deleted_status = 0",

@@ -1,16 +1,28 @@
 package com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.cargo.model.Cargo;
+import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository.CargoCheckPointRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.model.CheckPoint;
+import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.repository.CheckPointRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.site.model.Site;
+import com.backend.tl1system_fwf_logistics_spring.app.site.repository.SiteRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.userAuth.repository.UserAuthRepository;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
+import com.backend.tl1system_fwf_logistics_spring.util.AuthorityUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -19,8 +31,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
+@ExtensionMethod(Extension.class)
 public class CargoCheckPointUtil {
 
     private AppUtil appUtil;
@@ -28,6 +42,11 @@ public class CargoCheckPointUtil {
     private CargoCheckPointRepository cargoCheckPointRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private CargoCheckPointMapStruct cargoCheckPointMapStruct;
+    private CargoRepository cargoRepository;
+    private SiteRepository siteRepository;
+    private CheckPointRepository checkPointRepository;
+    private UserAuthRepository userAuthRepository;
+    private AuthorityUtil authorityUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -48,6 +67,26 @@ public class CargoCheckPointUtil {
     @Autowired
     public void setCargoCheckPointMapStruct(CargoCheckPointMapStruct cargoCheckPointMapStruct) {
         this.cargoCheckPointMapStruct = cargoCheckPointMapStruct;
+    }
+    @Autowired
+    public void setCargoRepository(CargoRepository cargoRepository) {
+        this.cargoRepository = cargoRepository;
+    }
+    @Autowired
+    public void setCheckPointRepository(CheckPointRepository checkPointRepository) {
+        this.checkPointRepository = checkPointRepository;
+    }
+    @Autowired
+    public void setSiteRepository(SiteRepository siteRepository) {
+        this.siteRepository = siteRepository;
+    }
+    @Autowired
+    public void setUserAuthRepository(UserAuthRepository userAuthRepository) {
+        this.userAuthRepository = userAuthRepository;
+    }
+    @Autowired
+    public void setAuthorityUtil(AuthorityUtil authorityUtil) {
+        this.authorityUtil = authorityUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -357,7 +396,22 @@ public class CargoCheckPointUtil {
 
     public CargoCheckPoint cargoCheckPointCreateDtoToCargoCheckPoint(CargoCheckPointCreateDto createDto){
 
-        return cargoCheckPointMapStruct.cargoCheckPointCreateDtoToCargoCheckPoint(createDto);
+        CargoCheckPoint cargoCheckPoint = cargoCheckPointMapStruct.cargoCheckPointCreateDtoToCargoCheckPoint(createDto);
+
+        if (createDto.cargoId() == null) {
+            cargoCheckPoint.setCargo(null);
+        }
+        if (createDto.siteId() == null) {
+            cargoCheckPoint.setSite(null);
+        }
+        if (createDto.checkPointId() == null) {
+            cargoCheckPoint.setCheckPoint(null);
+        }
+        if (createDto.checkPointBy() == null) {
+            cargoCheckPoint.setCheckPointBy(null);
+        }
+
+        return cargoCheckPoint;
     }
 
     public CargoCheckPoint cargoCheckPointUpdateDtoToCargoCheckPoint(CargoCheckPointUpdateDto updateDto){
@@ -365,24 +419,137 @@ public class CargoCheckPointUtil {
         return cargoCheckPointMapStruct.cargoCheckPointUpdateDtoToCargoCheckPoint(updateDto);
     }
 
-    public void createValidation(Headers headers, CargoCheckPointCreateDto cargoCheckPointCreateDto){
-        //LOGIC HERE
+    public void createValidation(Headers headers, CargoCheckPointCreateDto createDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Cargo cargo = cargoRepository.findByCargoIdActive(createDto.cargoId());
+        if(cargo == null){
+            errStatus = true;
+            errCode = HttpStatus.NOT_FOUND;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_NOT_FOUND") + " :(" + createDto.cargoId() + ").";;
+        }
+
+        if(!errStatus){
+            if (createDto.siteId() != null) {
+                Site site = siteRepository.findBySiteIdActive(createDto.siteId());
+                if (site == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.NOT_FOUND;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "SITE_ID_NOT_FOUND") + " :(" + createDto.siteId() + ").";
+                }
+            }
+        }
+
+        if (!errStatus){
+            if (createDto.checkPointAt() != null && !authorityUtil.verify(headers, List.of("CMDCAP"), 0)){
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CUSTOMIZE_DATE_DENIED");
+            }
+        }
+
+        if(!errStatus){
+
+            CheckPoint checkPoint = checkPointRepository.findByCheckPointIdActive(createDto.checkPointId());
+            if(checkPoint == null){
+                errStatus = true;
+                errCode = HttpStatus.NOT_FOUND;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CHECK_POINT_ID_NOT_FOUND") + " :(" + createDto.checkPointId() + ").";
+            }
+            else {
+                if (checkPoint.getOnceOperationStatus() != null && checkPoint.getOnceOperationStatus() == 1) {
+
+                    List<CheckPoint> checkPoints = checkPointRepository.findByCheckPointCode(List.of("2025004", "2025005")); // Delivered, Cancel
+
+                    if (!checkPoints.isEmpty()) {
+                        List<UUID> checkPointIds = checkPoints.stream().map(CheckPoint::getCheckPointId).toList();
+                        List<CargoCheckPoint> cargoCheckPoints = cargoCheckPointRepository.findCheckPoint(createDto.cargoId(), checkPointIds);
+                        if (!cargoCheckPoints.isEmpty()) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_CLOSED");
+                        }
+                    }
+
+                    if (!errStatus) {
+
+                        List<CargoCheckPoint> cargoCheckPoints = cargoCheckPointRepository.findCheckPoint(createDto.cargoId(), checkPoint.getCheckPointId());
+                        if (!cargoCheckPoints.isEmpty()) {
+                            errStatus = true;
+                            errCode = HttpStatus.BAD_REQUEST;
+                            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_EXIST");
+                        }
+                    }
+
+                }
+            }
+        }
+
+        if(!errStatus){
+            UserAuth userAuth = userAuthRepository.findByUserAuthIdActive(createDto.checkPointBy());
+            if(userAuth == null){
+                errStatus = true;
+                errCode = HttpStatus.NOT_FOUND;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_NOT_FOUND") + " :(" + createDto.checkPointBy() + ").";
+            }
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
-    public void updateValidation(Headers headers, CargoCheckPointUpdateDto cargoCheckPointUpdateDto){
+    public void updateValidation(Headers headers, CargoCheckPointUpdateDto updateDto){
         //LOGIC HERE
     }
     public CargoCheckPoint data(Headers headers, CargoCheckPoint cargoCheckPoint, Integer updateStatus){
 
         CargoCheckPoint data = null;
 
+        Site site = siteRepository.findBySiteId(cargoCheckPoint.getSite() != null ? cargoCheckPoint.getSite().getSiteId() : null);
+
         if (updateStatus == 0){
 
+            data = new CargoCheckPoint();
+            data.setBranch(headers.getCurrentBranch());
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
         }
         else {
-
+            data = cargoCheckPointRepository.findByCargoCheckPointId(cargoCheckPoint.getCargoCheckPointId());
+            data.setUpdatedBy(headers.getOperatedBy());
+            data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        //LOGIC HERE
+        data.setCargo(cargoCheckPoint.getCargo());
+        data.setCheckPoint(cargoCheckPoint.getCheckPoint());
+        data.setSite(site);
+
+        data.setCountry(site != null ? site.getCountry() : data.getBranch().getCountry());
+        data.setProvince(site != null ? site.getProvince() : data.getBranch().getProvince());
+        data.setDistrict(site != null ? site.getDistrict() : data.getBranch().getDistrict());
+        data.setCommune(site != null ? site.getCommune() : data.getBranch().getCommune());
+        data.setVillage(site != null ? site.getVillage() : data.getBranch().getVillage());
+
+        data.setContactPerson(cargoCheckPoint.getContactPerson());
+        data.setContactPhone(cargoCheckPoint.getContactPhone());
+
+        data.setCheckPoint(cargoCheckPoint.getCheckPoint());
+        data.setCheckPointBy(cargoCheckPoint.getCheckPointBy());
+        data.setCheckPointAt(cargoCheckPoint.getCheckPointAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), cargoCheckPoint.getCheckPointAt()) : headers.getOperatedAt());
+
+        data.setRemarkDescription(cargoCheckPoint.getRemarkDescription().strAccept(250));
+
+        data.setActiveAt(headers.getOperatedAt());
+        data.setExpireAt(null);
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(1);
+        data.setDeletedStatus(0);
 
         return data;
     }

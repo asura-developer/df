@@ -238,6 +238,14 @@ public class Cargo {
 
     private LocalDateTime issuedBillAt;
 
+    private Integer cargoClosedStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cargo_closed_by")
+    private UserAuth cargoClosedBy;
+
+    private LocalDateTime cargoClosedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "last_cargo_check_point_id")
     private CargoCheckPoint lastCargoCheckPoint;
@@ -282,7 +290,11 @@ public class Cargo {
     @OneToMany(mappedBy = "cargo")
     private List<CargoRoute> cargoRoutes;
 
-//    @Transient
-//    private List<UUID> deletedCargoContainerIds;
+
+    @Transient
+    private List<UUID> deletedCargoContainerIds;
+    @Transient
+    private List<UUID> deletedCargoRouteIds;
+
 
 }

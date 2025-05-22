@@ -1,11 +1,23 @@
- package com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.repository;
+package com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.repository;
 
- import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.model.CargoServiceOption;
- import org.springframework.data.repository.CrudRepository;
- import org.springframework.stereotype.Repository;
- import java.util.UUID;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.model.CargoServiceOption;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
 
- @Repository
- public interface CargoServiceOptionRepository extends CrudRepository<CargoServiceOption, UUID> {
+import java.util.List;
+import java.util.UUID;
 
- }
+@Repository
+public interface CargoServiceOptionRepository extends CrudRepository<CargoServiceOption, UUID> {
+
+   @Query(
+           value = "select * from cargo_service_option " +
+                   "where cargo_service_id = :cargoServiceId " +
+                   "and (active_at <= now() and (expire_at > now() or expire_at is null)) " +
+                   "and enable_status = 1 " +
+                   "and deleted_status = 0 ",
+           nativeQuery = true
+   )
+   List<CargoServiceOption> findByCargoServiceId(UUID cargoServiceId);
+}

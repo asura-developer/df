@@ -65,5 +65,8 @@ public record CargoUpdateDto(
         String description,
 
         List<CargoContainerSaveDto> cargoContainers,
-        List<CargoRouteSaveDto> cargoRoutes
+        List<UUID> deletedCargoContainerIds,
+
+        List<CargoRouteSaveDto> cargoRoutes,
+        List<UUID> deletedCargoRouteIds
 ) {}

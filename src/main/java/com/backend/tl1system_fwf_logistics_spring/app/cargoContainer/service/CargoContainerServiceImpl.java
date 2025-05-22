@@ -77,6 +77,10 @@ public class CargoContainerServiceImpl implements CargoContainerService {
     @Transactional
     public void saveAll(Headers headers, List<CargoContainer> cargoContainers, List<UUID> deletedCargoContainerIds) {
 
+        if (deletedCargoContainerIds != null && !deletedCargoContainerIds.isEmpty()) {
+            cargoContainerRepository.deleteByCargoContainerIds(deletedCargoContainerIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+        }
+
         if (!cargoContainers.isEmpty()){
 
             for (CargoContainer cargoContainer : cargoContainers){
@@ -134,14 +138,13 @@ public class CargoContainerServiceImpl implements CargoContainerService {
 
                 cargoContainerRepository.save(data);
 
-
                 // SHIPMENT
                 List<Shipment> shipments = cargoContainer.getShipments();
                 for (Shipment shipment : shipments) {
                     shipment.setCargoContainer(data);
                 }
 
-                shipmentService.saveAll(headers, shipments, new ArrayList<>());
+                shipmentService.saveAll(headers, shipments, cargoContainer.getDeletedShipmentIds());
             }
         }
     }
