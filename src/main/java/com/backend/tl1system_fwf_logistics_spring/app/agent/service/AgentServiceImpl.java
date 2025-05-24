@@ -48,7 +48,6 @@ public class AgentServiceImpl implements AgentService {
         // Match Data & Columns
         List<Map<String, Object>> rowData = new ArrayList<>();
 
-
         Map<String, Object> exportData = new LinkedHashMap<>();
         exportData.put("columnData", columnData);
         exportData.put("rowData", rowData);
@@ -65,8 +64,9 @@ public class AgentServiceImpl implements AgentService {
     @Transactional
     public UUID save(Headers headers, Agent agent) {
 
+        agentRepository.save(agent);
 
-        return null;
+        return agent.getAgentId();
 
     }
 

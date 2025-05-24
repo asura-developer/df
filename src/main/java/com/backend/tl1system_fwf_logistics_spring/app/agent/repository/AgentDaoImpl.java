@@ -5,6 +5,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.agent.util.AgentUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.commune.util.CommuneUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.district.util.DistrictUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.fileManager.util.FileManagerUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.province.util.ProvinceUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.util.UserAuthUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.village.util.VillageUtil;
@@ -38,6 +39,7 @@ public class AgentDaoImpl implements AgentDao {
     private final CommuneUtil communeUtil;
     private final VillageUtil villageUtil;
     private final UserAuthUtil userAuthUtil;
+    private final FileManagerUtil fileManagerUtil;
 
     private RowMapper<Map<String, Object>> listMapper(Headers headers, List<String> fields) {
 
@@ -60,8 +62,12 @@ public class AgentDaoImpl implements AgentDao {
                 for (String field : listFields) {
                     switch (field) {
 
-                        case "phoneNumber":
-                            objMap.put("phoneNumber", appUtil.hasColumn(rs, "phone_number"));
+                        case "contactName":
+                            objMap.put("contactName", appUtil.hasColumn(rs, "contact_name"));
+                            break;
+
+                        case "contactPhone":
+                            objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
                             break;
 
                         case "email":
@@ -70,6 +76,14 @@ public class AgentDaoImpl implements AgentDao {
 
                         case "faxNumber":
                             objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
+                            break;
+
+                        case "fmcNumber":
+                            objMap.put("fmcNumber", appUtil.hasColumn(rs, "fmc_number"));
+                            break;
+
+                        case "vatNumber":
+                            objMap.put("vatNumber", appUtil.hasColumn(rs, "vat_number"));
                             break;
 
                         case "location":
@@ -180,9 +194,12 @@ public class AgentDaoImpl implements AgentDao {
 
         List<String> agentCodes = (List<String>) filter.get("agentCodes");
         String agentName = (String) filter.get("agentName");
-        String phoneNumber = (String) filter.get("phoneNumber");
+        String contactName = (String) filter.get("contactName");
+        String contactPhone = (String) filter.get("contactPhone");
         String email = (String) filter.get("email");
         String faxNumber = (String) filter.get("faxNumber");
+        String fmcNumber = (String) filter.get("fmcNumber");
+        String vatNumber = (String) filter.get("vatNumber");
         List<UUID> countryIds = (List<UUID>) filter.get("countryIds");
         List<UUID> provinceIds = (List<UUID>) filter.get("provinceIds");
         List<UUID> districtIds = (List<UUID>) filter.get("districtIds");
@@ -241,7 +258,7 @@ public class AgentDaoImpl implements AgentDao {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, agentCodes);
             sql.AND();
-            sql.WHERE("agn.agent_code"  + strCondition);
+            sql.WHERE("lower(agn.agent_code)"  + strCondition);
         }
 
         if (Strings.isNotBlank(agentName)){
@@ -251,11 +268,18 @@ public class AgentDaoImpl implements AgentDao {
             sql.WHERE("lower(agn.agent_name)" + strCondition);
         }
 
-        if (Strings.isNotBlank(phoneNumber)){
+        if (Strings.isNotBlank(contactName)){
 
-            String strCondition = sqlUtil.setQueryCondition(headers, phoneNumber);
+            String strCondition = sqlUtil.setQueryCondition(headers, contactName);
             sql.AND();
-            sql.WHERE("lower(agn.phone_number)" + strCondition);
+            sql.WHERE("lower(agn.contact_name)" + strCondition);
+        }
+
+        if (Strings.isNotBlank(contactPhone)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, contactPhone);
+            sql.AND();
+            sql.WHERE("lower(agn.contact_phone)" + strCondition);
         }
 
         if (Strings.isNotBlank(email)){
@@ -270,6 +294,20 @@ public class AgentDaoImpl implements AgentDao {
             String strCondition = sqlUtil.setQueryCondition(headers, faxNumber);
             sql.AND();
             sql.WHERE("lower(agn.fax_number)" + strCondition);
+        }
+
+        if (Strings.isNotBlank(fmcNumber)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, fmcNumber);
+            sql.AND();
+            sql.WHERE("lower(agn.fmc_number)" + strCondition);
+        }
+
+        if (Strings.isNotBlank(vatNumber)){
+
+            String strCondition = sqlUtil.setQueryCondition(headers, vatNumber);
+            sql.AND();
+            sql.WHERE("lower(agn.vat_number)" + strCondition);
         }
 
         if (countryIds != null && !countryIds.isEmpty()) {
@@ -332,7 +370,7 @@ public class AgentDaoImpl implements AgentDao {
             sql.WHERE("(" +
                     "lower(agn.agent_code)" + strCondition +
                     "or lower(agn.agent_name)" + strCondition +
-                    "or lower(agn.phone_number)" + strCondition +
+                    "or lower(agn.contact_phone)" + strCondition +
                     "or lower(agn.email)" + strCondition +
                     "or lower(agn.fax_number)" + strCondition +
                     ")"
@@ -357,7 +395,7 @@ public class AgentDaoImpl implements AgentDao {
         sql = !isCount ? sqlUtil.groupBy(sql) : sql;
 
         // SORTING (SAMPLE)
-        // sql = !isCount ? sqlUtil.orderBy(sql, sorting, "id") : sql;
+         sql = !isCount ? sqlUtil.orderBy(sql, sorting, "agn.id") : sql;
 
         // PAGINATE
         if(!isCount) {
@@ -464,12 +502,53 @@ public class AgentDaoImpl implements AgentDao {
     @Override
     public Map<String, Object> getDetailByAgentId(Headers headers, UUID agentId) {
 
-        String language = appUtil.getLanguage(headers);
         SQL sql = new SQL();
+
+        sql.FROM("agent as agn");
+
+        sql.SELECT("*");
+
+        sql.WHERE("agn.agent_id = " + appUtil.uuidToStringWithQuote(agentId));
+
+        sql.AND();
+        sql.WHERE("agn.deleted_status = 0");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
             Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("agentId", appUtil.hasColumn(rs, "agent_id"));
+            objMap.put("agentCode", appUtil.hasColumn(rs, "agent_code"));
+            objMap.put("agentName", appUtil.hasColumn(rs, "agent_name"));
+            objMap.put("contactName", appUtil.hasColumn(rs, "contact_name"));
+            objMap.put("contactPhone", appUtil.hasColumn(rs, "contact_phone"));
+            objMap.put("email", appUtil.hasColumn(rs, "email"));
+            objMap.put("faxNumber", appUtil.hasColumn(rs, "fax_number"));
+            objMap.put("fmcNumber", appUtil.hasColumn(rs, "fmc_number"));
+            objMap.put("vatNumber", appUtil.hasColumn(rs, "vat_number"));
+
+            objMap.put("companyLogoFile", fileManagerUtil.getSelectionByFileManagerId(headers, (UUID) appUtil.hasColumn(rs, "company_logo_file_id"), false));
+            objMap.put("companyTitle", appUtil.hasColumn(rs, "company_title"));
+            objMap.put("companySubtitle", appUtil.hasColumn(rs, "company_subtitle"));
+            objMap.put("description", appUtil.hasColumn(rs, "description"));
+
+            objMap.put("country", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "country_id"), false));
+            objMap.put("province", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "province_id"), false));
+            objMap.put("district", districtUtil.getSelectionByDistrictId(headers, (UUID) appUtil.hasColumn(rs, "district_id"), false));
+            objMap.put("commune", communeUtil.getSelectionByCommuneId(headers, (UUID) appUtil.hasColumn(rs, "commune_id"), false));
+            objMap.put("village", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "village_id"), false));
+            objMap.put("address", appUtil.hasColumn(rs, "address"));
+
+            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
+
+            objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
+            objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));
+
+            objMap.put("createdBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs, "created_by"), false));
+            objMap.put("createdAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "created_at")));
+
+            objMap.put("updatedBy", userAuthUtil.getSelectionByUserAuthId(headers, (UUID) appUtil.hasColumn(rs, "updated_by"), false));
+            objMap.put("updatedAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "updated_at")));
 
             return objMap;
         };

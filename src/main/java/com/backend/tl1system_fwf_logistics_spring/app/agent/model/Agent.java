@@ -32,9 +32,12 @@ public class Agent {
 
     private String agentCode;
     private String agentName;
-    private String phoneNumber;
+    private String contactName;
+    private String contactPhone;
     private String email;
     private String faxNumber;
+    private String fmcNumber;
+    private String vatNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id")

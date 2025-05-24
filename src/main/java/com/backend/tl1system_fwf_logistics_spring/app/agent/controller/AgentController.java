@@ -118,7 +118,7 @@ public class AgentController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("LSTAGN"), 1);
 
         // LOGICAL VALIDATION
 
@@ -142,13 +142,13 @@ public class AgentController {
     }
 
     @PostMapping("/v1/agent/detail")
-    public PayloadApi<?> getDetail(@RequestBody AgentDetailDto agentDetailDto,
+    public PayloadApi<?> getDetail(@RequestBody @Valid AgentDetailDto agentDetailDto,
                                 HttpServletRequest request) {
 
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+         authorityUtil.verify(headers, List.of("DTLAGN", "VIWAGN"), 1);
 
         // LOGICAL VALIDATION
 
@@ -173,7 +173,7 @@ public class AgentController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("CRTAGN", "SAVAGN"), 1);
 
         // LOGICAL VALIDATION
         agentUtil.createValidation(headers, createDto);
@@ -208,7 +208,7 @@ public class AgentController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("UPDAGN", "SAVAGN"), 1);
 
         // LOGICAL VALIDATION
         agentUtil.updateValidation(headers, updateDto);

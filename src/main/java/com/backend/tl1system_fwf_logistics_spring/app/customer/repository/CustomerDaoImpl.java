@@ -770,7 +770,6 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("passwordExpireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "password_expire_at")));
             objMap.put("allowChangePassword", appUtil.hasColumn(rs, "allow_change_password") != null ? appUtil.hasColumn(rs, "allow_change_password") : 0);
             objMap.put("lastChangePasswordAt", appUtil.hasColumn(rs, "last_change_password_at"));
-            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
             objMap.put("verifyEmail", appUtil.hasColumn(rs, "verify_email"));
             objMap.put("verifyEmailAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "verify_email_at")));
             objMap.put("verifyPhoneNumber", appUtil.hasColumn(rs, "verify_phone_number"));
@@ -790,6 +789,8 @@ public class CustomerDaoImpl implements CustomerDao {
             objMap.put("salesmanTeam", salesmanTeamUtil.getSelectionBySalesmanTeamId(headers, (UUID) appUtil.hasColumn(rs, "salesman_team_id"), false));
 
             objMap.put("remarkDescription", appUtil.hasColumn(rs, "remark_description"));
+
+            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
 
             objMap.put("activeAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "active_at")));
             objMap.put("expireAt", appUtil.utcToLocalDateTime(headers.getTimezone(), appUtil.hasColumn(rs, "expire_at")));

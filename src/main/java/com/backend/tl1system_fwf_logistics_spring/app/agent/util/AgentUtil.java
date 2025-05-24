@@ -2,25 +2,26 @@ package com.backend.tl1system_fwf_logistics_spring.app.agent.util;
 
 import com.backend.tl1system_fwf_logistics_spring.app.agent.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.agent.repository.AgentRepository;
-
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
+import com.backend.tl1system_fwf_logistics_spring.extension.Extension;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
-import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
+import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
 
 @Component
+@ExtensionMethod(Extension.class)
 public class AgentUtil {
 
     private AppUtil appUtil;
@@ -83,9 +84,12 @@ public class AgentUtil {
         //** SAMPLE CHECK NULL VALUE
         filter.put("agentCodes", filterDto != null && filterDto.agentCodes() != null ? filterDto.agentCodes() : new ArrayList<>());
         filter.put("agentName", filterDto != null ? filterDto.agentName() : null);
-        filter.put("phoneNumber", filterDto != null ? filterDto.phoneNumber() : null);
+        filter.put("contactName", filterDto != null ? filterDto.contactName() : null);
+        filter.put("contactPhone", filterDto != null ? filterDto.contactPhone() : null);
         filter.put("email", filterDto != null ? filterDto.email() : null);
         filter.put("faxNumber", filterDto != null ? filterDto.faxNumber() : null);
+        filter.put("fmcNumber", filterDto != null ? filterDto.fmcNumber() : null);
+        filter.put("vatNumber", filterDto != null ? filterDto.vatNumber() : null);
         filter.put("countryIds", filterDto != null && filterDto.countryIds() != null ? filterDto.countryIds() : new ArrayList<>());
         filter.put("provinceIds", filterDto != null && filterDto.provinceIds() != null ? filterDto.provinceIds() : new ArrayList<>());
         filter.put("districtIds", filterDto != null && filterDto.districtIds() != null ? filterDto.districtIds() : new ArrayList<>());
@@ -133,8 +137,12 @@ public class AgentUtil {
 
                     switch (requestField) {
 
-                        case "phoneNumber":
-                            fields.add("agn.phone_number");
+                        case "contactName":
+                            fields.add("agn.contact_name");
+                            break;
+
+                        case "contactPhone":
+                            fields.add("agn.contact_phone");
                             break;
 
                         case "email":
@@ -143,6 +151,14 @@ public class AgentUtil {
 
                         case "faxNumber":
                             fields.add("agn.fax_number");
+                            break;
+
+                        case "fmcNumber":
+                            fields.add("agn.fmc_number");
+                            break;
+
+                        case "vatNumber":
+                            fields.add("agn.vat_number");
                             break;
 
                         case "location":
@@ -225,6 +241,7 @@ public class AgentUtil {
                         case "updatedAt":
                             fields.add("(agn.updated_at) as agn_updated_at");
                             break;
+
                         default:
                             break;
                     }
@@ -361,19 +378,112 @@ public class AgentUtil {
 
     public Agent agentCreateDtoToAgent(AgentCreateDto createDto){
 
-        return agentMapStruct.agentCreateDtoToAgent(createDto);
+        Agent agent = agentMapStruct.agentCreateDtoToAgent(createDto);
+
+        if (createDto.companyLogoFileId() == null) {
+            agent.setCompanyLogoFile(null);
+        }
+
+        if (createDto.countryId() == null) {
+            agent.setCountry(null);
+        }
+
+        if (createDto.provinceId() == null) {
+            agent.setProvince(null);
+        }
+
+        if (createDto.districtId() == null) {
+            agent.setDistrict(null);
+        }
+
+        if (createDto.communeId() == null) {
+            agent.setCommune(null);
+        }
+
+        if (createDto.villageId() == null) {
+            agent.setVillage(null);
+        }
+
+        return agent;
     }
 
     public Agent agentUpdateDtoToAgent(AgentUpdateDto updateDto){
 
-        return agentMapStruct.agentUpdateDtoToAgent(updateDto);
+        Agent agent = agentMapStruct.agentUpdateDtoToAgent(updateDto);
+
+        if (updateDto.companyLogoFileId() == null) {
+            agent.setCompanyLogoFile(null);
+        }
+
+        if (updateDto.countryId() == null) {
+            agent.setCountry(null);
+        }
+
+        if (updateDto.provinceId() == null) {
+            agent.setProvince(null);
+        }
+
+        if (updateDto.districtId() == null) {
+            agent.setDistrict(null);
+        }
+
+        if (updateDto.communeId() == null) {
+            agent.setCommune(null);
+        }
+
+        if (updateDto.villageId() == null) {
+            agent.setVillage(null);
+        }
+
+        return agent;
     }
 
-    public void createValidation(Headers headers, AgentCreateDto agentCreateDto){
-        //LOGIC HERE
+    public void createValidation(Headers headers, AgentCreateDto createDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        if (Strings.isBlank(createDto.agentCode())){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_CODE_REQUIRED");
+        }
+
+        if (!errStatus) {
+
+            Agent agent = agentRepository.findByAgentCode(createDto.agentCode().trim());
+
+            if (agent != null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_CODE_ALREADY_EXIST") + " :(" + createDto.agentCode() + ").";
+            }
+        }
+
+        if (errStatus) {
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
-    public void updateValidation(Headers headers, AgentUpdateDto agentUpdateDto){
-        //LOGIC HERE
+    public void updateValidation(Headers headers, AgentUpdateDto updateDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        Agent agent = agentRepository.findByAgentId(updateDto.agentId());
+
+        if (agent == null) {
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AGENT_ID_NOT_FOUND") + " :(" + updateDto.agentId() + ").";
+        }
+
+        if (errStatus) {
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
     public Agent data(Headers headers, Agent agent, Integer updateStatus){
 
@@ -381,12 +491,49 @@ public class AgentUtil {
 
         if (updateStatus == 0){
 
+            data = new Agent();
+
+            data.setCreatedBy(headers.getOperatedBy());
+            data.setCreatedAt(headers.getOperatedAt());
         }
         else {
 
+            data = agentRepository.findByAgentId(agent.getAgentId());
+
+            data.setUpdatedBy(headers.getOperatedBy());
+            data.setUpdatedAt(headers.getOperatedAt());
         }
 
-        //LOGIC HERE
+        if (data.getAgentId() == null || Strings.isBlank(data.getAgentCode())) {
+            data.setAgentCode(Strings.isNotBlank(agent.getAgentCode()) ? agent.getAgentCode().strAccept(36).replace(" ", "").trim() : null);
+        }
+        data.setAgentName(agent.getAgentName().strAccept(100));
+        data.setContactName(agent.getContactName().strAccept(100));
+        data.setContactPhone(Strings.isNotBlank(agent.getContactPhone()) ? agent.getContactPhone().replace(" ", "").strAccept(100) : null);
+        data.setEmail(Strings.isNotBlank(agent.getEmail()) ? agent.getEmail().replace(" ", "").strAccept(100) : null);
+        data.setFaxNumber(Strings.isNotBlank(agent.getFaxNumber()) ? agent.getFaxNumber().replace(" ", "").strAccept(50) : null);
+        data.setFmcNumber(Strings.isNotBlank(agent.getFmcNumber()) ? agent.getFmcNumber().replace(" ", "").strAccept(50) : null);
+        data.setVatNumber(Strings.isNotBlank(agent.getVatNumber()) ? agent.getVatNumber().replace(" ", "").strAccept(50) : null);
+
+        data.setAddress(agent.getAddress().strAccept(250));
+        data.setCountry(agent.getCountry());
+        data.setProvince(agent.getProvince());
+        data.setDistrict(agent.getDistrict());
+        data.setCommune(agent.getCommune());
+        data.setVillage(agent.getVillage());
+
+        data.setCompanyLogoFile(agent.getCompanyLogoFile());
+        data.setCompanyTitle(agent.getCompanyTitle().strAccept(250));
+        data.setCompanySubtitle(agent.getCompanySubtitle().strAccept(250));
+        data.setDescription(agent.getDescription().strAccept(500));
+
+        data.setActiveAt(agent.getActiveAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), agent.getActiveAt()) : data.getActiveAt());
+        data.setExpireAt(agent.getExpireAt() != null ? appUtil.localDateTimeToUTC(headers.getTimezone(), agent.getExpireAt()) : null);
+
+        data.setOperationStatus(1);
+        data.setVisibleStatus(1);
+        data.setEnableStatus(agent.getEnableStatus() != null ? agent.getEnableStatus() : 0);
+        data.setDeletedStatus(0);
 
         return data;
     }

@@ -1234,7 +1234,6 @@ public class CustomerUtil {
             data.setCreatedApproachStatus(customer.getCustomerStatus() == 1 ? 1 : 0);
 
             data.setAccountNumber(Strings.isNotBlank(customer.getAccountNumber()) ? customer.getAccountNumber().trim().replace(" ", "") : generateAccountNumber());
-            data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().strAccept(36).replace(" ", "").trim().toLowerCase() : null);
 
             // SET DEFAULT ROLE
             List<CustomerSystemRole> customerSystemRoles = new ArrayList<>();
@@ -1256,10 +1255,6 @@ public class CustomerUtil {
 
             data = customerRepository.findByCustomerId(customer.getCustomerId());
 
-            if (Strings.isBlank(data.getUsername())) {
-                data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().replace(" ", "").strAccept(36).trim().toLowerCase() : null);
-            }
-
             data.setUpdatedBy(headers.getOperatedBy());
             data.setUpdatedAt(headers.getOperatedAt());
         }
@@ -1272,6 +1267,10 @@ public class CustomerUtil {
             if (updateStatus == 1) {
                 data.setLastChangePasswordAt(headers.getOperatedAt());
             }
+        }
+
+        if (data.getCustomerId() == null || Strings.isBlank(data.getUsername())) {
+            data.setUsername(Strings.isNotBlank(customer.getUsername()) ? customer.getUsername().replace(" ", "").strAccept(36).trim().toLowerCase() : null);
         }
 
         data.setCustomerCategory(customer.getCustomerCategory());
