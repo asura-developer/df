@@ -861,11 +861,15 @@ public class UserAuthDaoImpl implements UserAuthDao {
         };
 
         try {
+
             return jdbcTemplate.queryForObject(sql, mapper);
+
         } catch (Exception e) {
+
             if (isCheckedExist) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_NOT_FOUND"));
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, msgLocaleUtil.setMessage(headers.getRequest(), "USERNAME_NOT_FOUND"));
             }
+
             return null;
         }
     }
