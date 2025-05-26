@@ -764,11 +764,17 @@ public class UserAuthUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_NOT_FOUND") + " :(" + updateDto.userAuthId() + ").";
         }
 
+        if (!errStatus && Objects.equals(userAuth.getUsername(), "admin") && !headers.getOperatedBy().getUsername().equals("admin")) {
+            errStatus = true;
+            errCode = HttpStatus.FORBIDDEN;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
+        }
+
         if (!errStatus && Objects.equals(userAuth.getUserAuthId(), headers.getOperatedBy().getUserAuthId())){
 
             if (!authorityUtil.verify(headers, List.of("OMDUAU"), 0)){
                 errStatus = true;
-                errCode = HttpStatus.BAD_REQUEST;
+                errCode = HttpStatus.FORBIDDEN;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CANNOT_DO_OWN_MODIFY");
             }
         }
