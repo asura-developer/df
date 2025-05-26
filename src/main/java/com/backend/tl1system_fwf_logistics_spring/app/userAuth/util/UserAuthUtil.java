@@ -764,7 +764,7 @@ public class UserAuthUtil {
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "USER_AUTH_ID_NOT_FOUND") + " :(" + updateDto.userAuthId() + ").";
         }
 
-        if (!errStatus && Objects.equals(userAuth.getUsername(), "admin") && !headers.getOperatedBy().getUsername().equals("admin")) {
+        if (!errStatus && Objects.equals(userAuth.getUsername(), "administrator") && !headers.getOperatedBy().getUsername().equals("administrator")) {
             errStatus = true;
             errCode = HttpStatus.FORBIDDEN;
             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PERMISSION_DENIED");
