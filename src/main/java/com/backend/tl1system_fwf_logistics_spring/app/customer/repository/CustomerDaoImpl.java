@@ -390,11 +390,6 @@ public class CustomerDaoImpl implements CustomerDao {
             sql.WHERE("csm.customer_id" + strCondition);
         }
 
-        if (headers.getCompany() != null && headers.getCompany().getCompanyId() != null) {
-            sql.AND();
-            sql.WHERE("csm.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
-        }
-
         if (subCompanyIds != null && !subCompanyIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, subCompanyIds,1);

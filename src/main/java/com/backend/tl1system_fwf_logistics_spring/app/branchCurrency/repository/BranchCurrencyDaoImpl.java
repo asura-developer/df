@@ -102,7 +102,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
         sql = !isCount ? sqlUtil.groupBy(sql) : sql;
 
         // SORTING (SAMPLE)
-        sql = !isCount ? sqlUtil.orderBy(sql, sorting, "bccy.branch_currency_id") : sql;
+        sql = !isCount ? sqlUtil.orderBy(sql, sorting, "bccy.id") : sql;
 
         // PAGINATE
         if(!isCount) {
@@ -134,7 +134,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
 
         RowMapper<Map<String, Object>> rowMapper = (rs, rowNum) -> {
             Map<String, Object> objMap = new LinkedHashMap<>();
-            objMap.put("excludeCurrencyId", appUtil.hasColumn(rs, "currency_id"));
+            objMap.put("currencyId", appUtil.hasColumn(rs, "currency_id"));
             objMap.put("currencyCode", appUtil.hasColumn(rs, "currency_code"));
             objMap.put("currencySymbol", appUtil.hasColumn(rs, "currency_symbol"));
             objMap.put("currencyTitle", appUtil.hasColumn(rs, "currency_title_lang"));
@@ -145,6 +145,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
             objMap.put("rateCrossSaleOut", appUtil.hasColumn(rs, "rate_cross_sale_out"));
             return objMap;
         };
+
         return jdbcTemplate.query(sql, rowMapper);
 
     }

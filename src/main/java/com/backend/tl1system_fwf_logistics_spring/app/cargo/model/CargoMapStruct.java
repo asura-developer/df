@@ -1,11 +1,16 @@
 package com.backend.tl1system_fwf_logistics_spring.app.cargo.model;
 
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerMapStruct;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.model.CargoInvoiceStatementMapStruct;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteMapStruct;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", uses = {CargoContainerMapStruct.class, CargoRouteMapStruct.class})
+@Mapper(componentModel = "spring", uses = {
+        CargoContainerMapStruct.class,
+        CargoRouteMapStruct.class,
+        CargoInvoiceStatementMapStruct.class
+})
 public interface CargoMapStruct {
 
      @Mapping(target = "customer.customerId", source = "customerId")
@@ -71,5 +76,7 @@ public interface CargoMapStruct {
      @Mapping(target = "companyPaymentMethod.companyPaymentMethodId", source = "companyPaymentMethodId")
      @Mapping(target = "chargeableOption.chargeableOptionId", source = "chargeableOptionId")
      Cargo cargoUpdateDtoToCargo(CargoUpdateDto updateDto);
+
+     Cargo cargoInvoiceStatementCreateDtoToCargo(CargoInvoiceStatementCreateDto createDto);
 
 }

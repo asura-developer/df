@@ -258,6 +258,41 @@ public class CargoController {
 
     }
 
+    @PostMapping("/v1/cargo/cargo-invoice-statement/create")
+    public PayloadApi<?> createCargoInvoiceStatement(@RequestBody @Valid CargoInvoiceStatementCreateDto createDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("SAVCAG", "CRTCAG"), 1);
+
+        // LOGICAL VALIDATION
+        cargoUtil.createCargoInvoiceStatementValidation(headers, createDto);
+
+        // DATA MAPPING
+        Cargo cargo = cargoUtil.cargoInvoiceStatementCreateDtoToCargo(createDto);
+
+        // DATA GENERATE
+        Cargo cargoData = cargoUtil.cargoInvoiceStatementData(headers, cargo);
+
+        // DATA EXECUTE
+        UUID cargoId = cargoService.saveInvoiceStatement(headers, cargoData);
+
+        Map<String, UUID> data = new LinkedHashMap<>();
+        data.put("cargoId", cargoId);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
     @PostMapping("/v1/cargo/report-excel/list")
     public void getReportList(@RequestBody CargoFilterDto filterDto,
                                     HttpServletRequest request,

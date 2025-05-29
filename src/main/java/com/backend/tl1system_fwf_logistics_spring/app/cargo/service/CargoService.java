@@ -16,5 +16,7 @@ public interface CargoService {
 
      UUID save(Headers headers, Cargo cargo);
 
+     UUID saveInvoiceStatement(Headers headers, Cargo cargo);
+
      Map<String, Object> getDetailByCargoId(Headers headers, UUID cargoId);
 }

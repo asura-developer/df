@@ -248,17 +248,17 @@ public class CurrencyUtil {
 
     public Map<String, Object> getSelectionByCurrencyId(Headers headers, UUID currencyId, Boolean isCheckedExist) {
 
-        String language = appUtil.getLanguage(headers);
-
         SQL sql = new SQL();
 
         sql.FROM("currency as ccy");
+        sql.LEFT_OUTER_JOIN("currency_title as ccyt on ccyt.currency_id = ccy.currency_id and ccyt.lang = '"+ headers.getLanguage() +"' and ccyt.enable_status = 1 and ccyt.deleted_status = 0");
 
         sql.WHERE("ccy.currency_id = " + appUtil.uuidToStringWithQuote(currencyId));
 
-        sql.WHERE("ccy.enable_status = 1 and ccy.deleted_status = 0");
-
-        sql.SELECT("*");
+        sql.SELECT("ccy.currency_id");
+        sql.SELECT("ccy.currency_code");
+        sql.SELECT("ccy.currency_symbol");
+        sql.SELECT("COALESCE(ccyt.currency_title, ccy.currency_title) as currency_title_lang");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -267,7 +267,7 @@ public class CurrencyUtil {
             objMap.put("currencyId", appUtil.hasColumn(rs, "currency_id"));
             objMap.put("currencyCode", appUtil.hasColumn(rs, "currency_code"));
             objMap.put("currencySymbol", appUtil.hasColumn(rs, "currency_symbol"));
-            objMap.put("currencyTitle", appUtil.hasColumn(rs, "currency_title"));
+            objMap.put("currencyTitle", appUtil.hasColumn(rs, "currency_title_lang"));
 
             return objMap;
         };

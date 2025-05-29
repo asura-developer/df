@@ -9,6 +9,8 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargoCheckPoint.repository
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.service.CargoContainerService;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.model.CargoInvoiceStatement;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.repository.CargoInvoiceStatementRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.service.CargoRouteService;
 import com.backend.tl1system_fwf_logistics_spring.app.checkPoint.model.CheckPoint;
@@ -36,6 +38,7 @@ public class CargoServiceImpl implements CargoService {
     private final CheckPointRepository checkPointRepository;
     private final CargoCheckPointRepository cargoCheckPointRepository;
     private final CargoContainerRepository cargoContainerRepository;
+    private final CargoInvoiceStatementRepository cargoInvoiceStatementRepository;
     private final AppUtil appUtil;
     private final ShipmentRepository shipmentRepository;
 
@@ -137,8 +140,6 @@ public class CargoServiceImpl implements CargoService {
             cargoRepository.save(cargoData);
         }
 
-
-
         // RE-UPDATE TOTAL AMOUNT
         if (!isNew) {
 
@@ -193,10 +194,19 @@ public class CargoServiceImpl implements CargoService {
 
         }
 
-
         return cargo.getCargoId();
 
     }
 
+    @Override
+    @Transactional
+    public UUID saveInvoiceStatement(Headers headers, Cargo cargo) {
+
+        List<CargoInvoiceStatement> cargoInvoiceStatements = new ArrayList<>(cargo.getCargoInvoiceStatements());
+
+        cargoInvoiceStatementRepository.saveAll(cargoInvoiceStatements);
+
+        return cargo.getCargoId();
+    }
 }
 

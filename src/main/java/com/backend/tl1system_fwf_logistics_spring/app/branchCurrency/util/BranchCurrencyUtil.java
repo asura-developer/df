@@ -190,7 +190,7 @@ public class BranchCurrencyUtil {
                             break;
 
                         case "currencyTitle":
-                            sort.put("field", "ccy.currency_title_lang");
+                            sort.put("field", "currency_title_lang");
                             sortFields.add(sort);
                             break;
 

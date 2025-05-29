@@ -249,8 +249,6 @@ public class CompanyPaymentMethodUtil {
         sql.LEFT_OUTER_JOIN("company_payment_method_title as cpmt on cpmt.company_payment_method_id = cpm.company_payment_method_id and cpmt.lang = '"+ headers.getLanguage() +"' and cpmt.enable_status = 1 and cpmt.deleted_status = 0");
 
         sql.WHERE("cpm.company_payment_method_id = " + appUtil.uuidToStringWithQuote(companyPaymentMethodId));
-        sql.AND();
-        sql.WHERE("cpm.deleted_status = 0");
 
         sql.SELECT("cpm.company_payment_method_id");
         sql.SELECT("spm.system_payment_method_code");

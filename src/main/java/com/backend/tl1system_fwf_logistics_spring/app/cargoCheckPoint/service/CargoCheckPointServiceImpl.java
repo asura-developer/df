@@ -79,14 +79,14 @@ public class CargoCheckPointServiceImpl implements CargoCheckPointService {
         cargoData.setLastCargoCheckPoint(cargoCheckPoint);
 
 
-        // UPDATE CARGO CLOSED FOR CHECK POINT DELIVERY AND CANCELLED
-        CheckPoint checkPoint = checkPointRepository.findByCheckPointId(cargoCheckPoint.getCheckPoint().getCheckPointId());
-
-        if (checkPoint != null && (Objects.equals(checkPoint.getCheckPointCode(), "2025004") || Objects.equals(checkPoint.getCheckPointCode(), "2025005"))) {
-            cargoData.setCargoClosedStatus(1);
-            cargoData.setCargoClosedBy(headers.getOperatedBy());
-            cargoData.setCargoClosedAt(headers.getOperatedAt());
-        }
+//        // UPDATE CARGO CLOSED FOR CHECK POINT DELIVERY AND CANCELLED
+//        CheckPoint checkPoint = checkPointRepository.findByCheckPointId(cargoCheckPoint.getCheckPoint().getCheckPointId());
+//
+//        if (checkPoint != null && (Objects.equals(checkPoint.getCheckPointCode(), "2025004") || Objects.equals(checkPoint.getCheckPointCode(), "2025005"))) {
+//            cargoData.setCargoClosedStatus(1);
+//            cargoData.setCargoClosedBy(headers.getOperatedBy());
+//            cargoData.setCargoClosedAt(headers.getOperatedAt());
+//        }
 
         cargoRepository.save(cargoData);
 

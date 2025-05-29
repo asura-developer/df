@@ -135,14 +135,14 @@ public class CurrencyDaoImpl implements CurrencyDao {
 
         sql.LEFT_OUTER_JOIN("currency_title as ccyt on ccyt.currency_id = ccy.currency_id and ccyt.lang = '"+ headers.getLanguage() +"' and ccyt.enable_status = 1 and ccyt.deleted_status = 0");
 
-        if (aliasTables.contains("ccycrb")) {
+        if (aliasTables.contains("ccycrb")){
 
-            sql.LEFT_OUTER_JOIN("currency as ccycrb on ccycrb.currency_id = ccy.created_by");
+            sql.LEFT_OUTER_JOIN("user_auth as ccycrb on ccycrb.user_auth_id = ccy.created_by");
         }
 
         if (aliasTables.contains("ccyupb")) {
 
-            sql.LEFT_OUTER_JOIN("currency as ccyupb on ccyupb.currency_id = ccy.updated_by");
+            sql.LEFT_OUTER_JOIN("user_auth as ccyupb on ccyupb.user_auth_id = ccy.updated_by");
         }
 
         // WHERE

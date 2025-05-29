@@ -1,17 +1,25 @@
 package com.backend.tl1system_fwf_logistics_spring.app.cargo.util;
 
+import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargo.repository.CargoRepository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainerSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.repository.CargoContainerRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.model.CargoInvoiceStatement;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.model.CargoInvoiceStatementSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.model.CargoServiceOption;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.repository.CargoServiceOptionRepository;
+import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
+import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
+import com.backend.tl1system_fwf_logistics_spring.app.currency.model.Currency;
+import com.backend.tl1system_fwf_logistics_spring.app.currencyRate.model.CurrencyRate;
+import com.backend.tl1system_fwf_logistics_spring.app.currencyRate.repository.CurrencyRateRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingMethod.model.ShippingMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.ShippingTermStatus;
@@ -24,6 +32,7 @@ import com.backend.tl1system_fwf_logistics_spring.util.SqlUtil;
 
 import lombok.experimental.ExtensionMethod;
 import org.apache.ibatis.jdbc.SQL;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -44,10 +53,12 @@ public class CargoUtil {
     private MsgLocaleUtil msgLocaleUtil;
     private CargoMapStruct cargoMapStruct;
     private SqlUtil sqlUtil;
+    private CountryUtil countryUtil;
     private CargoServiceRepository cargoServiceRepository;
     private ShippingTermStatusRepository shippingTermStatusRepository;
     private CargoContainerRepository cargoContainerRepository;
     private CargoServiceOptionRepository cargoServiceOptionRepository;
+    private CurrencyRateRepository currencyRateRepository;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -74,6 +85,11 @@ public class CargoUtil {
         this.sqlUtil = sqlUtil;
     }
     @Autowired
+    public void setCountryUtil(CountryUtil countryUtil) {
+        this.countryUtil = countryUtil;
+    }
+
+    @Autowired
     public void setCargoServiceRepository(CargoServiceRepository cargoServiceRepository) {
         this.cargoServiceRepository = cargoServiceRepository;
     }
@@ -88,6 +104,10 @@ public class CargoUtil {
     @Autowired
     public void setCargoServiceOptionRepository(CargoServiceOptionRepository cargoServiceOptionRepository) {
         this.cargoServiceOptionRepository = cargoServiceOptionRepository;
+    }
+    @Autowired
+    public void setCurrencyRateRepository(CurrencyRateRepository currencyRateRepository) {
+        this.currencyRateRepository = currencyRateRepository;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -223,6 +243,64 @@ public class CargoUtil {
             throw new ResponseStatusException(errCode, errMessage);
         }
 
+    }
+
+    private void originDestinationValidation(Headers headers, UUID cargoServiceId, UUID originCountryId, UUID destinationCountryId){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        if (cargoServiceId != null) {
+
+            CargoService cargoService = cargoServiceRepository.findByCargoServiceIdActive(cargoServiceId);
+            Branch currentBranch = headers.getCurrentBranch();
+            Map<String, Object> operationCountry = countryUtil.getSelectionByCountryId(headers, currentBranch.getCountry().getCountryId(), false);
+
+            if (cargoService != null) {
+
+                if(originCountryId != null && originCountryId.equals(destinationCountryId)){
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ORIGIN_DESTINATION_MUST_BE_DIFFERENT");
+                }
+
+                if (!errStatus) {
+
+                    // IMPORT
+                    if (cargoService.getServiceStatus() == 1) {
+                        if (destinationCountryId != null) {
+                            if (!currentBranch.getCountry().getCountryId().equals(destinationCountryId)) {
+                                errStatus = true;
+                                errCode = HttpStatus.BAD_REQUEST;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DESTINATION_COUNTRY_MUST_BE_IN") + " " + operationCountry.get("countryTitle");
+                            }
+                        }
+                    }
+                    // EXPORT
+                    else if (cargoService.getServiceStatus() == 2) {
+                        if (originCountryId != null) {
+                            if (!currentBranch.getCountry().getCountryId().equals(originCountryId)) {
+                                errStatus = true;
+                                errCode = HttpStatus.BAD_REQUEST;
+                                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ORIGIN_COUNTRY_MUST_BE_IN") + " " + operationCountry.get("countryTitle");
+                            }
+                        }
+                    }
+                }
+            }
+            else {
+                errStatus = true;
+                errCode = HttpStatus.NOT_FOUND;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_SERVICE_ID_NOT_FOUND");
+            }
+
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
     }
 
     public Map<String, Object> generateListingFilter(Headers headers, Integer pageNum, Integer pageSize, boolean isAllRecord, CargoFilterDto filterDto){
@@ -877,6 +955,33 @@ public class CargoUtil {
         return cargo;
     }
 
+    public Cargo cargoInvoiceStatementCreateDtoToCargo(CargoInvoiceStatementCreateDto createDto){
+
+        Cargo cargo = cargoMapStruct.cargoInvoiceStatementCreateDtoToCargo(createDto);
+
+
+        if (!createDto.cargoInvoiceStatements().isEmpty()){
+
+            for (CargoInvoiceStatement cargoInvoiceStatement : cargo.getCargoInvoiceStatements()) {
+
+                if (cargoInvoiceStatement.getInvoiceStatementType().getInvoiceStatementTypeId() == null){
+                    cargoInvoiceStatement.setInvoiceStatementType(null);
+                }
+
+                if (cargoInvoiceStatement.getCompanyPaymentMethod().getCompanyPaymentMethodId() == null){
+                    cargoInvoiceStatement.setCompanyPaymentMethod(null);
+                }
+
+                cargoInvoiceStatement.setTaxRate(cargoInvoiceStatement.getTaxRate() != null ? cargoInvoiceStatement.getTaxRate() : 0);
+                cargoInvoiceStatement.setQuantity(cargoInvoiceStatement.getQuantity() != null ? cargoInvoiceStatement.getQuantity() : 0);
+                cargoInvoiceStatement.setAmount(cargoInvoiceStatement.getAmount() != null ? cargoInvoiceStatement.getAmount() : 0);
+
+            }
+        }
+
+        return cargo;
+    }
+
     public void createValidation(Headers headers, CargoCreateDto createDto){
 
         boolean errStatus = false;
@@ -913,6 +1018,18 @@ public class CargoUtil {
                 errCode = HttpStatus.BAD_REQUEST;
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "JOB_NUMBER_ALREADY_EXIST");
             }
+        }
+
+        if (!errStatus){
+
+            originDestinationValidation(headers, createDto.cargoServiceId(), createDto.shipperCountryId(), createDto.consigneeCountryId());
+
+        }
+
+        if (!errStatus && createDto.uomId() == null && !createDto.cargoContainers().isEmpty()){
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "UOM_ID_REQUIRED");
         }
 
         if (!errStatus){
@@ -984,11 +1101,31 @@ public class CargoUtil {
                 errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_NOT_FOUND");
             }
             else {
+
                 if (cargo.getCargoClosedStatus() != null && cargo.getCargoClosedStatus() == 1){
                     errStatus = true;
                     errCode = HttpStatus.BAD_REQUEST;
                     errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_CLOSED");
                 }
+
+                if (!errStatus && cargo.getFreightCurrency() != null && !cargo.getFreightCurrency().getCurrencyId().equals(updateDto.freightCurrencyId()) && !cargo.getCargoInvoiceStatements().isEmpty()) {
+
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CURRENCY_CANNOT_BE_CHANGED");
+                }
+            }
+
+            if (!errStatus){
+
+                originDestinationValidation(headers, updateDto.cargoServiceId(), updateDto.shipperCountryId(), updateDto.consigneeCountryId());
+
+            }
+
+            if (!errStatus && updateDto.uomId() == null && !updateDto.cargoContainers().isEmpty()){
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "UOM_ID_REQUIRED");
             }
 
             if (!errStatus) {
@@ -1039,6 +1176,88 @@ public class CargoUtil {
         }
 
     }
+
+    public void createCargoInvoiceStatementValidation(Headers headers, CargoInvoiceStatementCreateDto createDto){
+
+        boolean errStatus = false;
+        HttpStatusCode errCode = null;
+        String errMessage = "";
+
+        if (createDto.cargoId() == null) {
+            errStatus = true;
+            errCode = HttpStatus.BAD_REQUEST;
+            errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_REQUIRED");
+        }
+
+        if (!errStatus) {
+
+            Cargo cargo;
+
+            cargo = cargoRepository.findByCargoId(createDto.cargoId());
+
+            if (cargo == null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CARGO_ID_NOT_FOUND");
+            }
+            else {
+
+                if (cargo.getCargoClosedStatus() != null && cargo.getCargoClosedStatus() == 1){
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "OPERATION_CLOSED");
+                }
+
+                if (!errStatus && cargo.getFreightCurrency() == null){
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "PLEASE_CHOOSE_CURRENCY");
+                }
+            }
+        }
+
+        if (!errStatus) {
+            for (CargoInvoiceStatementSaveDto statement : createDto.cargoInvoiceStatements()){
+                if (statement.invoiceStatementTypeId() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "STATEMENT_TYPE_ID_REQUIRED");
+                    break;
+                }
+                if (Strings.isBlank(statement.invoiceStatementTitle())) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "STATEMENT_TITLE_REQUIRED");
+                    break;
+                }
+                if (statement.companyPaymentMethodId() == null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "COMPANY_PAYMENT_METHOD_ID_REQUIRED");
+                    break;
+                }
+                if (statement.quantity() == null || statement.quantity() <= 0) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "QUANTITY_REQUIRED");
+                    break;
+                }
+                if (statement.amount() == null || statement.amount() <= 0) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "AMOUNT_REQUIRED");
+                    break;
+                }
+            }
+        }
+
+        if(errStatus){
+
+            throw new ResponseStatusException(errCode, errMessage);
+        }
+
+    }
+
     public Cargo data(Headers headers, Cargo cargo, Integer updateStatus){
 
         Cargo data = null;
@@ -1285,6 +1504,67 @@ public class CargoUtil {
         return data;
     }
 
+    public Cargo cargoInvoiceStatementData(Headers headers, Cargo cargo){
+
+        Cargo data = cargoRepository.findByCargoId(cargo.getCargoId());
+
+        List<CargoInvoiceStatement> cargoInvoiceStatements = cargo.getCargoInvoiceStatements() != null ? cargo.getCargoInvoiceStatements() : new ArrayList<>();
+
+        for (CargoInvoiceStatement cargoInvoiceStatement : cargoInvoiceStatements) {
+
+            Currency currency = data.getFreightCurrency();
+
+            CurrencyRate baseExchangeRate = currencyRateRepository.findByCurrencyIdActive(headers.getCompany().getCompanyId(), currency.getCurrencyId());
+            CurrencyRate usdExchangeRate = currencyRateRepository.findByCurrencyIdActive(headers.getCompany().getCompanyId(), UUID.fromString("b1fc53ab-a2b7-41a9-afca-0c6d6760c111"));
+
+            cargoInvoiceStatement.setCompany(headers.getCompany());
+            cargoInvoiceStatement.setBranch(headers.getCurrentBranch());
+            cargoInvoiceStatement.setCargo(cargo);
+            cargoInvoiceStatement.setCurrency(currency);
+
+            Double baseRate = baseExchangeRate.getRateExchange() != null ?  baseExchangeRate.getRateExchange() : 0;
+            Double usdRate = usdExchangeRate.getRateExchange() != null ?  usdExchangeRate.getRateExchange() : 0;
+            Double taxRate = cargoInvoiceStatement.getTaxRate() != null ? cargoInvoiceStatement.getTaxRate() : 0;
+            Integer quantity = cargoInvoiceStatement.getQuantity() != null ? cargoInvoiceStatement.getQuantity() : 0;
+
+            Double amount = cargoInvoiceStatement.getAmount() != null ? cargoInvoiceStatement.getAmount() : 0;
+            Double amountUsd = (baseRate > 0 &&  usdRate > 0) ? amount / baseRate * usdRate : 0;
+
+            Double taxAmount = amount * taxRate / 100;
+            Double taxAmountUsd = (baseRate > 0 &&  usdRate > 0) ? taxAmount / baseRate * usdRate : 0;
+
+            Double totalAmount = (amount + taxAmount) * quantity;
+            Double totalAmountUsd = (baseRate > 0 &&  usdRate > 0) ? totalAmount / baseRate * usdRate : 0;
+
+            cargoInvoiceStatement.setInvoiceStatementTitle(cargoInvoiceStatement.getInvoiceStatementTitle().strAccept(100));
+            cargoInvoiceStatement.setTaxRate(taxRate);
+            cargoInvoiceStatement.setTaxAmount(taxAmount);
+            cargoInvoiceStatement.setTaxAmountUsd(taxAmountUsd);
+
+            cargoInvoiceStatement.setAmount(amount);
+            cargoInvoiceStatement.setAmountUsd(amountUsd);
+
+            cargoInvoiceStatement.setTotalAmount(totalAmount);
+            cargoInvoiceStatement.setTotalAmountUsd(totalAmountUsd);
+
+            cargoInvoiceStatement.setRateExchange(baseRate);
+
+            cargoInvoiceStatement.setCreatedBy(headers.getOperatedBy());
+            cargoInvoiceStatement.setCreatedAt(headers.getOperatedAt());
+
+            cargoInvoiceStatement.setActiveAt(headers.getOperatedAt());
+            cargoInvoiceStatement.setExpireAt(null);
+            cargoInvoiceStatement.setOperationStatus(1);
+            cargoInvoiceStatement.setVisibleStatus(1);
+            cargoInvoiceStatement.setEnableStatus(1);
+            cargoInvoiceStatement.setDeletedStatus(0);
+
+        }
+
+        data.setCargoInvoiceStatements(cargoInvoiceStatements);
+
+        return data;
+    }
 
 }
 
