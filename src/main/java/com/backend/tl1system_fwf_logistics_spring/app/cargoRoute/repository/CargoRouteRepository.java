@@ -37,4 +37,19 @@ public interface CargoRouteRepository extends CrudRepository<CargoRoute, UUID> {
             nativeQuery = true
     )
     Integer deleteByCargoRouteIds(List<UUID> cargoRouteIds, UUID deletedBy, LocalDateTime deletedAt);
+
+    @Query(
+            value = "select * from cargo_route " +
+                    "where hbl_number = :hblNumber " ,
+            nativeQuery = true
+    )
+    CargoRoute findByHBLNumber(String hblNumber);
+
+    @Query(
+            value = "select * from cargo_route " +
+                    "where hbl_number = :hblNumber " +
+                    "and cargo_route_id != :excludeCargoRouteId" ,
+            nativeQuery = true
+    )
+    CargoRoute findByHBLNumber(String hblNumber, UUID excludeCargoRouteId);
 }

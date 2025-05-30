@@ -11,11 +11,11 @@ import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.mode
 import com.backend.tl1system_fwf_logistics_spring.app.cargoInvoiceStatement.model.CargoInvoiceStatementSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRoute;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.model.CargoRouteSaveDto;
+import com.backend.tl1system_fwf_logistics_spring.app.cargoRoute.repository.CargoRouteRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.CargoService;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.model.CargoServiceOption;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.repository.CargoServiceOptionRepository;
-import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
 import com.backend.tl1system_fwf_logistics_spring.app.country.util.CountryUtil;
 import com.backend.tl1system_fwf_logistics_spring.app.currency.model.Currency;
 import com.backend.tl1system_fwf_logistics_spring.app.currencyRate.model.CurrencyRate;
@@ -59,6 +59,7 @@ public class CargoUtil {
     private CargoContainerRepository cargoContainerRepository;
     private CargoServiceOptionRepository cargoServiceOptionRepository;
     private CurrencyRateRepository currencyRateRepository;
+    private CargoRouteRepository cargoRouteRepository;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -108,6 +109,10 @@ public class CargoUtil {
     @Autowired
     public void setCurrencyRateRepository(CurrencyRateRepository currencyRateRepository) {
         this.currencyRateRepository = currencyRateRepository;
+    }
+    @Autowired
+    public void setCargoRouteRepository(CargoRouteRepository cargoRouteRepository) {
+        this.cargoRouteRepository = cargoRouteRepository;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -205,6 +210,23 @@ public class CargoUtil {
                     break;
                 }
 
+                if (Strings.isNotBlank(route.hblNumber())) {
+
+                    CargoRoute cargoRoute;
+                    if (route.cargoRouteId() == null) {
+                        cargoRoute = cargoRouteRepository.findByHBLNumber(route.hblNumber());
+                    } else {
+                        cargoRoute = cargoRouteRepository.findByHBLNumber(route.hblNumber(), route.cargoRouteId());
+                    }
+                    if (cargoRoute != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "HBL_NUMBER_ALREADY_EXIST") + " :(Route: " + (index + 1) + ").";
+
+                        break;
+                    }
+                }
+
                 if (!shippingMethodIds.contains(route.shippingMethodId())) {
                     errStatus = true;
                     errCode = HttpStatus.BAD_REQUEST;
@@ -215,7 +237,7 @@ public class CargoUtil {
                 if ((route.etdAt() != null && route.etaAt() != null) && route.etdAt().isAfter(route.etaAt())) {
                     errStatus = true;
                     errCode = HttpStatus.BAD_REQUEST;
-                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ETD_MUST_BE_LESS_THAN_ETA") + " :(Route: " + index + 1 + ")";
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "ETD_MUST_BE_LESS_THAN_ETA") + " :(Route: " + (index + 1) + ")";
                     break;
                 }
 
