@@ -8,5 +8,6 @@ import java.util.UUID;
 public record SalesmanTeamSaveDto(
         UUID salesmanTeamId,
         UUID salesmanId,
-        String salesReferenceId
+        String salesReferenceId,
+        Integer enableStatus
 ) {}

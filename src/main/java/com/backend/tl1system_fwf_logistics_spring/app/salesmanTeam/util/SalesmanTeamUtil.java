@@ -249,6 +249,7 @@ public class SalesmanTeamUtil {
         sql.SELECT("smt.salesman_team_id");
         sql.SELECT("smt.sales_reference_id");
         sql.SELECT("smt.salesman_id");
+        sql.SELECT("smt.enable_status");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -257,6 +258,7 @@ public class SalesmanTeamUtil {
             objMap.put("salesmanTeamId", appUtil.hasColumn(rs, "salesman_team_id"));
             objMap.put("salesReferenceId", appUtil.hasColumn(rs, "sales_reference_id"));
             objMap.put("salesman", salesmanUtil.getSelectionBySalesmanId(headers, (UUID) appUtil.hasColumn(rs, "salesman_id"), false));
+            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
 
             return objMap;
         };

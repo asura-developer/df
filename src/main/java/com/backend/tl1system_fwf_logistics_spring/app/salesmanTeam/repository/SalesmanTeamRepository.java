@@ -15,6 +15,13 @@ public interface SalesmanTeamRepository extends CrudRepository<SalesmanTeam, UUI
 
    @Query(
            value = "select * from salesman_team " +
+                   "where salesman_team_id = :salesmanTeamId ",
+           nativeQuery = true
+   )
+   SalesmanTeam findBySalesmanTeamId(UUID salesmanTeamId);
+
+   @Query(
+           value = "select * from salesman_team " +
                    "where salesman_id = :salesmanId " +
                    "and enable_status = 1 " +
                    "and deleted_status = 0 ",

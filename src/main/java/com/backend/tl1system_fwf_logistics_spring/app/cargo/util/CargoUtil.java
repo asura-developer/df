@@ -1143,7 +1143,13 @@ public class CargoUtil {
 
                         CargoContainer cargoContainer;
 
-                        cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber(), containerSaveDto.cargoContainerId());
+
+                        if (containerSaveDto.cargoContainerId() == null) {
+                            cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber());
+                        }
+                        else {
+                            cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber(), containerSaveDto.cargoContainerId());
+                        }
                         if (cargoContainer != null) {
                             errStatus = true;
                             errCode = HttpStatus.BAD_REQUEST;
@@ -1152,7 +1158,13 @@ public class CargoUtil {
                             break;
                         }
 
-                        cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber(), containerSaveDto.cargoContainerId());
+
+                        if (containerSaveDto.cargoContainerId() == null) {
+                            cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber());
+                        }
+                        else {
+                            cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber(), containerSaveDto.cargoContainerId());
+                        }
                         if (cargoContainer != null) {
                             errStatus = true;
                             errCode = HttpStatus.BAD_REQUEST;

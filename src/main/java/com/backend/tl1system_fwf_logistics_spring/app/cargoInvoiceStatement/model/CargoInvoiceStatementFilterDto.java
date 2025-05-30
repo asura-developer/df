@@ -10,6 +10,7 @@ public record CargoInvoiceStatementFilterDto(
                 String search,
                 List<UUID> cargoIds,
                 List<String> cargoInvoiceStatementCodes,
+                Integer showAllRecordStatus,
                 Integer activeStatus,
                 Integer enableStatus,
                 Integer operationStatus,

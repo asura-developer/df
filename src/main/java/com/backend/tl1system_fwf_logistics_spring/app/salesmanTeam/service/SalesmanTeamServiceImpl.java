@@ -76,36 +76,64 @@ public class SalesmanTeamServiceImpl implements SalesmanTeamService {
     @Transactional
     public void saveAll(Headers headers, List<SalesmanTeam> salesmanTeams, List<UUID> deletedSalesmanTeamIds) {
 
-        if (!deletedSalesmanTeamIds.isEmpty()) {
-            salesmanTeamRepository.deleteBySalesmanTeamIds(deletedSalesmanTeamIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
-        }
+//        if (!deletedSalesmanTeamIds.isEmpty()) {
+//            salesmanTeamRepository.deleteBySalesmanTeamIds(deletedSalesmanTeamIds, headers.getOperatedBy().getUserAuthId(), headers.getOperatedAt());
+//        }
 
         if (!salesmanTeams.isEmpty()){
 
             for (SalesmanTeam salesmanTeam : salesmanTeams){
 
-                SalesmanTeam data = new SalesmanTeam();
+                SalesmanTeam data = null;
 
-                data.setSalesTeam(salesmanTeam.getSalesTeam());
-                data.setSalesman(salesmanTeam.getSalesman());
-                data.setSalesReferenceId(salesmanTeam.getSalesReferenceId());
+                if (salesmanTeam.getSalesmanTeamId() == null) {
 
-                data.setOperationStatus(1);
-                data.setVisibleStatus(1);
-                data.setEnableStatus(1);
-                data.setDeletedStatus(0);
+                    data = new SalesmanTeam();
+                    data.setSalesTeam(salesmanTeam.getSalesTeam());
+                    data.setSalesman(salesmanTeam.getSalesman());
+                    data.setSalesReferenceId(salesmanTeam.getSalesReferenceId());
 
-                data.setCreatedBy(headers.getOperatedBy());
-                data.setCreatedAt(headers.getOperatedAt());
+                    data.setCreatedBy(headers.getOperatedBy());
+                    data.setCreatedAt(headers.getOperatedAt());
 
-                data.setActiveAt(headers.getOperatedAt());
-                data.setExpireAt(null);
+                    data.setActiveAt(headers.getOperatedAt());
+                    data.setExpireAt(null);
 
-                if (salesmanTeam.getSalesmanTeamId() == null){
-
-                    salesmanTeamRepository.save(data);
+                    data.setOperationStatus(1);
+                    data.setVisibleStatus(1);
+                    data.setDeletedStatus(0);
                 }
+                else {
+
+                    data = salesmanTeamRepository.findBySalesmanTeamId(salesmanTeam.getSalesmanTeamId());
+
+                    if (data != null) {
+
+                        data.setUpdatedBy(headers.getOperatedBy());
+                        data.setUpdatedAt(headers.getOperatedAt());
+
+                    } else {
+
+                        data = new SalesmanTeam();
+                        data.setCreatedBy(headers.getOperatedBy());
+                        data.setCreatedAt(headers.getOperatedAt());
+
+                        data.setActiveAt(headers.getOperatedAt());
+                        data.setExpireAt(null);
+
+                        data.setOperationStatus(1);
+                        data.setVisibleStatus(1);
+                        data.setDeletedStatus(0);
+                    }
+
+                }
+
+                data.setEnableStatus(salesmanTeam.getEnableStatus() != null ? salesmanTeam.getEnableStatus() : 0);
+
+                salesmanTeamRepository.save(data);
+
             }
+
         }
     }
 }

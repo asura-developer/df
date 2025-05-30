@@ -82,7 +82,7 @@ public class CargoInvoiceStatementController {
                .build();
 
         // DATA GENERATE
-        Map<String, Object> filter = cargoInvoiceStatementUtil.generateListingFilter(headers, pageNum, pageSize, false, defaultFilter);
+        Map<String, Object> filter = cargoInvoiceStatementUtil.generateListingFilter(headers, pageNum, pageSize, true, defaultFilter);
         List<String> fields = cargoInvoiceStatementUtil.generateListingFields(headers, requestFields, defaultFilter.sorting(), 0);
         List<Map<String, String>> sorting = cargoInvoiceStatementUtil.generateListingSorting(defaultFilter.sorting());
 
@@ -118,7 +118,7 @@ public class CargoInvoiceStatementController {
         // LOGICAL VALIDATION
 
         // DATA GENERATE
-        Map<String, Object> filter = cargoInvoiceStatementUtil.generateListingFilter(headers, pageNum, pageSize, false, filterDto);
+        Map<String, Object> filter = cargoInvoiceStatementUtil.generateListingFilter(headers, pageNum, pageSize, filterDto != null && filterDto.showAllRecordStatus() != null && filterDto.showAllRecordStatus() == 1, filterDto);
         List<String> fields = cargoInvoiceStatementUtil.generateListingFields(headers, requestFields, sorts, 0);
         List<Map<String, String>> sorting = cargoInvoiceStatementUtil.generateListingSorting(sorts);
 

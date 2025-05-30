@@ -361,7 +361,7 @@ public class SalesTeamDaoImpl implements SalesTeamDao {
 
         sql.WHERE("smt.sales_team_id = " + appUtil.uuidToStringWithQuote(salesTeamId));
 
-        sql.WHERE("smt.enable_status = 1", "smt.deleted_status = 0");
+        sql.WHERE("smt.deleted_status = 0");
 
         sql.SELECT("*");
 
@@ -372,6 +372,7 @@ public class SalesTeamDaoImpl implements SalesTeamDao {
             objMap.put("salesmanTeamId", appUtil.hasColumn(rs, "salesman_team_id"));
             objMap.put("salesReferenceId", appUtil.hasColumn(rs, "sales_reference_id"));
             objMap.put("salesman", salesmanUtil.getSelectionBySalesmanId(headers, (UUID) appUtil.hasColumn(rs, "salesman_id"), false));
+            objMap.put("enableStatus", appUtil.hasColumn(rs, "enable_status"));
 
             return objMap;
         };
