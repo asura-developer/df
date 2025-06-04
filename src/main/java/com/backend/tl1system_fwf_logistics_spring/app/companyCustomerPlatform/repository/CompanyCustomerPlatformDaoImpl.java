@@ -142,12 +142,14 @@ public class CompanyCustomerPlatformDaoImpl implements CompanyCustomerPlatformDa
 
         // WHERE
         sql.WHERE("ccp.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
+
         sql.AND();
-        sql.WHERE("ccp.deleted_status = 0");
+        sql.WHERE("ccp.visible_status = 1", "ccp.deleted_status = 0");
 
         if ((excludeCompanyCustomerPlatformIds != null) && !excludeCompanyCustomerPlatformIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyCustomerPlatformIds, 0);
+            sql.AND();
             sql.WHERE("ccp.company_customer_platform_id" + strCondition);
         }
 

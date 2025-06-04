@@ -162,7 +162,7 @@ public class CustomerFileManagerDaoImpl implements CustomerFileManagerDao {
         }
 
         // WHERE
-        sql.WHERE("cfm.enable_status = 1", "cfm.deleted_status = 0");
+        sql.WHERE("cfm.visible_status = 1", "cfm.enable_status = 1", "cfm.deleted_status = 0");
 
         if (customerId != null){
 

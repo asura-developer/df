@@ -883,7 +883,7 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
         sql.JOIN("system_authority as sau on sau.system_authority_id = csa.system_authority_id");
         sql.LEFT_OUTER_JOIN("company_system_authority_title as csat on csat.company_system_authority_id = csa.company_system_authority_id and csat.lang = '"+ headers.getLanguage() +"' and csat.enable_status = 1 and csat.deleted_status = 0");
 
-        sql.WHERE("csa.deleted_status = 0");
+        sql.WHERE("csa.visible_status = 1", "csa.deleted_status = 0");
 
         if (aliasTables.contains("csacrb")) {
 
@@ -904,6 +904,7 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
             if (companyIds != null && !companyIds.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+                sql.AND();
                 sql.WHERE("cpn.company_id" + strCondition);
             }
         }
@@ -912,19 +913,21 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
         if (companySystemModuleIds != null && !companySystemModuleIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companySystemModuleIds, 1);
+            sql.AND();
             sql.WHERE("csa.company_system_module_id" + strCondition);
         }
 
         if ((excludeCompanySystemAuthorityIds != null) && !excludeCompanySystemAuthorityIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanySystemAuthorityIds, 0);
+            sql.AND();
             sql.WHERE("csa.company_system_authority_id" + strCondition);
         }
 
         if (Strings.isNotBlank(authorityTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, authorityTitle.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(csa.authority_title)" + strCondition +
                     "or lower(csat.authority_title)" + strCondition +
@@ -937,12 +940,13 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
             if (!systemAuthorityCodes.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemAuthorityCodes);
+                sql.AND();
                 sql.WHERE("lower(sau.system_authority_code)" + strCondition);
             }
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (csa.active_at <= now() and (csa.expire_at > now( ) or csa.expire_at is null)) and csa.enable_status = 1 and csa.deleted_status = 0 " +
@@ -954,7 +958,7 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("csa.enable_status = " + enableStatus);
         }
 
@@ -962,7 +966,7 @@ public class CompanySystemAuthorityDaoImpl implements CompanySystemAuthorityDao 
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(csa.authority_title)" + strCondition +
                     "or lower(csat.authority_title)" + strCondition +

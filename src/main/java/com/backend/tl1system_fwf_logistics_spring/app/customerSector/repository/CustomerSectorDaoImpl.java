@@ -148,7 +148,7 @@ public class CustomerSectorDaoImpl implements CustomerSectorDao {
         }
 
         // WHERE
-        sql.WHERE("cse.deleted_status = 0");
+        sql.WHERE("cse.visible_status = 1", "cse.deleted_status = 0");
 
         if (customerSectorCodes != null && !customerSectorCodes.isEmpty()) {
 

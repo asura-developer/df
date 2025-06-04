@@ -168,7 +168,7 @@ public class CommodityDaoImpl implements CommodityDao {
         }
 
         // WHERE
-        sql.WHERE("cmd.deleted_status = 0");
+        sql.WHERE("cmd.visible_status = 1", "cmd.deleted_status = 0");
 
         if (!commodityTypeIds.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, commodityTypeIds, 1);

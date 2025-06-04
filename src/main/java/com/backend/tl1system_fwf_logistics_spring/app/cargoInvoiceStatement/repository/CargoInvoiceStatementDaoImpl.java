@@ -192,7 +192,7 @@ public class CargoInvoiceStatementDaoImpl implements CargoInvoiceStatementDao {
         sql.WHERE("cis.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("cis.enable_status = 1", "cis.deleted_status = 0");
+        sql.WHERE("cis.visible_status = 1", "cis.enable_status = 1", "cis.deleted_status = 0");
 
 
 

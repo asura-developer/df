@@ -142,21 +142,26 @@ public class CompanyBranchTypeDaoImpl implements CompanyBranchTypeDao {
         }
 
         // WHERE
+        sql.WHERE("cbt.visible_status = 1", "cbt.deleted_status = 0");
+
         if (!companyBranchTypeIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyBranchTypeIds, 1);
+            sql.AND();
             sql.WHERE("cbt.company_branch_type_id" + strCondition);
         }
 
         if (!companyBranchTypeCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, companyBranchTypeCodes);
+            sql.AND();
             sql.WHERE("lower(cbt.company_branch_type_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(branchTypeTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, branchTypeTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cbt.branch_type_title)" + strCondition +
                     "or lower(cbtt.branch_type_title)" + strCondition +
@@ -164,7 +169,7 @@ public class CompanyBranchTypeDaoImpl implements CompanyBranchTypeDao {
             );
         }
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (cbt.active_at <= now() and (cbt.expire_at > now( ) or cbt.expire_at is null)) and cbt.enable_status = 1 and cbt.deleted_status = 0 " +
@@ -177,7 +182,7 @@ public class CompanyBranchTypeDaoImpl implements CompanyBranchTypeDao {
 
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("cbt.enable_status = " + enableStatus);
         }
 
@@ -185,6 +190,7 @@ public class CompanyBranchTypeDaoImpl implements CompanyBranchTypeDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cbt.company_branch_type_code)" + strCondition +
                     "or lower(cbt.branch_type_title)" + strCondition +

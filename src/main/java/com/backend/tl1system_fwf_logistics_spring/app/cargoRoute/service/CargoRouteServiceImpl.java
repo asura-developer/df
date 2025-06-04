@@ -136,6 +136,7 @@ public class CargoRouteServiceImpl implements CargoRouteService {
                 data.setDestinationVillage(cargoRoute.getDestinationVillage());
 
                 data.setCarrierName(cargoRoute.getCarrierName());
+                data.setVesselName(cargoRoute.getVesselName());
                 data.setVoyageNumber(cargoRoute.getVoyageNumber());
 
                 data.setShippingMethod(cargoRoute.getShippingMethod());

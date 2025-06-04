@@ -168,7 +168,7 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
         sql.JOIN("system_authority as sau on sau.system_authority_id = ccsa.system_authority_id");
         sql.LEFT_OUTER_JOIN("company_customer_system_authority_title as ccsat on ccsat.company_customer_system_authority_id = ccsa.company_customer_system_authority_id and ccsat.lang = '"+ headers.getLanguage() +"' and ccsat.enable_status = 1 and ccsat.deleted_status = 0");
 
-        sql.WHERE("ccsa.deleted_status = 0");
+        sql.WHERE("ccsa.visible_status = 1", "ccsa.deleted_status = 0");
 
         if (aliasTables.contains("ccsacrb")) {
 
@@ -189,6 +189,7 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
             if (companyIds != null && !companyIds.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+                sql.AND();
                 sql.WHERE("cpn.company_id" + strCondition);
             }
         }
@@ -197,19 +198,21 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
         if (companyCustomerSystemModuleIds != null && !companyCustomerSystemModuleIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyCustomerSystemModuleIds, 1);
+            sql.AND();
             sql.WHERE("ccsa.company_customer_system_module_id" + strCondition);
         }
 
         if ((excludeCompanyCustomerSystemAuthorityIds != null) && !excludeCompanyCustomerSystemAuthorityIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyCustomerSystemAuthorityIds, 0);
+            sql.AND();
             sql.WHERE("ccsa.company_customer_system_authority_id" + strCondition);
         }
 
         if (Strings.isNotBlank(authorityTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, authorityTitle.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ccsa.authority_title)" + strCondition +
                     "or lower(ccsat.authority_title)" + strCondition +
@@ -222,12 +225,13 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
             if (!systemAuthorityCodes.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemAuthorityCodes);
+                sql.AND();
                 sql.WHERE("lower(sau.system_authority_code)" + strCondition);
             }
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (ccsa.active_at <= now() and (ccsa.expire_at > now( ) or ccsa.expire_at is null)) and ccsa.enable_status = 1 and ccsa.deleted_status = 0 " +
@@ -239,7 +243,7 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("ccsa.enable_status = " + enableStatus);
         }
 
@@ -247,7 +251,7 @@ public class CompanyCustomerSystemAuthorityDaoImpl implements CompanyCustomerSys
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ccsa.authority_title)" + strCondition +
                     "or lower(ccsat.authority_title)" + strCondition +

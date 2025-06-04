@@ -140,7 +140,7 @@ public class CompanySiteTypeDaoImpl implements CompanySiteTypeDao {
         sql.LEFT_OUTER_JOIN("company_site_type_title as cstt on cstt.company_site_type_id = cst.company_site_type_id and cstt.lang = '"+ headers.getLanguage() +"' and cstt.enable_status = 1 and cstt.deleted_status = 0");
 
         // WHERE
-        sql.WHERE("cst.deleted_status = 0");
+        sql.WHERE("cst.visible_status = 1", "cst.deleted_status = 0");
 
         if (!systemSiteTypeCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemSiteTypeCodes);

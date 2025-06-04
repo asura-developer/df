@@ -198,12 +198,12 @@ public class SalesmanTeamDaoImpl implements SalesmanTeamDao {
         sql.WHERE("slt.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("slt.enable_status = 1", "slt.deleted_status = 0");
+        sql.WHERE("slt.visible_status = 1", "slt.enable_status = 1", "slt.deleted_status = 0");
         sql.AND();
         sql.WHERE("(slt.active_at <= now() and (slt.expire_at > now() or slt.expire_at is null))");
 
         sql.AND();
-        sql.WHERE("slm.enable_status = 1", "slm.deleted_status = 0");
+        sql.WHERE("slm.visible_status = 1", "slm.enable_status = 1", "slm.deleted_status = 0");
         sql.AND();
         sql.WHERE("(slm.active_at <= now() and (slm.expire_at > now() or slm.expire_at is null))");
 

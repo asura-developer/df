@@ -83,6 +83,7 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
             objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
             objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
+            objMap.put("blCode", appUtil.hasColumn(rs, "bl_code"));
 
             Map<String, Object> createdByMap = null;
             Map<String, Object> updatedByMap = null;
@@ -413,7 +414,7 @@ public class CargoDaoImpl implements CargoDao {
         }
 
         // WHERE
-        sql.WHERE("cag.deleted_status = 0");
+        sql.WHERE("cag.visible_status = 1", "cag.deleted_status = 0");
 
         if (mblNumbers != null && !mblNumbers.isEmpty()) {
 
@@ -596,6 +597,7 @@ public class CargoDaoImpl implements CargoDao {
         sql.SELECT("cag.cargo_id");
         sql.SELECT("cag.cargo_tracking_number");
         sql.SELECT("cag.job_number");
+        sql.SELECT("cag.bl_code");
         sql.SELECT("cag.mbl_number");
         sql.SELECT("cag.hbl_number");
         sql.SELECT("cag.customer_id");
@@ -664,7 +666,6 @@ public class CargoDaoImpl implements CargoDao {
 
         sql.SELECT("cag.freight_currency_id");
         sql.SELECT("cag.company_payment_method_id");
-        sql.SELECT("cag.chargeable_option_id");
         sql.SELECT("cag.issued_bill_status");
         sql.SELECT("cag.issued_bill_branch_id");
         sql.SELECT("cag.issued_bill_at");
@@ -688,6 +689,7 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
             objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
             objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
+            objMap.put("blCode", appUtil.hasColumn(rs, "bl_code"));
 
             objMap.put("customer", customerUtil.getSelectionByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "customer_id"), false));
             objMap.put("cargoService", cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
@@ -734,7 +736,6 @@ public class CargoDaoImpl implements CargoDao {
 
             objMap.put("freightCurrency", currencyUtil.getSelectionByCurrencyId(headers, (UUID) appUtil.hasColumn(rs, "freight_currency_id"), false));
             objMap.put("companyPaymentMethod", companyPaymentMethodUtil.getSelectionByCompanyPaymentMethodId(headers, (UUID) appUtil.hasColumn(rs, "company_payment_method_id"), false));
-            objMap.put("chargeableOption", chargeableOptionUtil.getSelectionByChargeableOptionId(headers, (UUID) appUtil.hasColumn(rs, "chargeable_option_id"), false));
 
             objMap.put("issuedBillStatus", appUtil.hasColumn(rs, "issued_bill_status"));
             objMap.put("issuedBillBranch", branchUtil.getSelectionWithLocationByBranchId(headers, (UUID) appUtil.hasColumn(rs, "issued_bill_branch_id"), false));
@@ -842,10 +843,11 @@ public class CargoDaoImpl implements CargoDao {
             objMap.put("mblNumber", appUtil.hasColumn(rs, "mbl_number"));
             objMap.put("hblNumber", appUtil.hasColumn(rs, "hbl_number"));
             objMap.put("jobNumber", appUtil.hasColumn(rs, "job_number"));
+            objMap.put("blCode", appUtil.hasColumn(rs, "bl_code"));
 
             objMap.put("customer", customerUtil.getByCustomerId(headers, (UUID) appUtil.hasColumn(rs, "customer_id"), false));
             objMap.put("finalDestinationAgent", agentUtil.getSelectionByAgentId(headers, (UUID) appUtil.hasColumn(rs, "final_destination_agent_id"), false));
-            objMap.put("cargoService", cargoServiceUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
+            objMap.put("cargoService", cargoServiceUtil.getByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id"), false));
 
             objMap.put("shippingTermStatus", shippingTermStatusUtil.getSelectionByShippingTermStatusId(headers, (UUID) appUtil.hasColumn(rs, "shipping_term_status_id"), false));
 
@@ -887,7 +889,6 @@ public class CargoDaoImpl implements CargoDao {
 
             objMap.put("freightCurrency", currencyUtil.getSelectionByCurrencyId(headers, (UUID) appUtil.hasColumn(rs, "freight_currency_id"), false));
             objMap.put("companyPaymentMethod", companyPaymentMethodUtil.getSelectionByCompanyPaymentMethodId(headers, (UUID) appUtil.hasColumn(rs, "company_payment_method_id"), false));
-            objMap.put("chargeableOption", chargeableOptionUtil.getSelectionByChargeableOptionId(headers, (UUID) appUtil.hasColumn(rs, "chargeable_option_id"), false));
             objMap.put("issuedBillStatus", appUtil.hasColumn(rs, "issued_bill_status"));
             objMap.put("shippingMark", appUtil.hasColumn(rs, "shipping_mark"));
             objMap.put("cargoRemark", appUtil.hasColumn(rs, "cargo_remark"));

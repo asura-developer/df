@@ -87,6 +87,7 @@ public class CargoRoute {
     private Village destinationVillage;
 
     private String carrierName;
+    private String vesselName;
     private String voyageNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)

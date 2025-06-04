@@ -164,7 +164,7 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
             sql.LEFT_OUTER_JOIN("user_auth as cmrupb on cmrupb.user_auth_id = cmr.updated_by");
         }
 
-        sql.WHERE("cmr.deleted_status = 0");
+        sql.WHERE("cmr.visible_status = 1", "cmr.deleted_status = 0");
 
         if (companyIds != null) {
 
@@ -176,6 +176,7 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
                 if (companyIds != null && !companyIds.isEmpty()) {
 
                     String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+                    sql.AND();
                     sql.WHERE("cpn.company_id" + strCondition);
                 }
             }
@@ -184,13 +185,14 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
         if ((excludeCompanyMobileRoleIds != null) && !excludeCompanyMobileRoleIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyMobileRoleIds, 0);
+            sql.AND();
             sql.WHERE("cmr.company_mobile_role_id" + strCondition);
         }
 
         if (Strings.isNotBlank(roleTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, roleTitle.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cmr.role_title)" + strCondition +
                     "or lower(cmrt.role_title)" + strCondition +
@@ -203,12 +205,13 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
             if (!companyMobileRoleCodes.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueString(headers, companyMobileRoleCodes);
+                sql.AND();
                 sql.WHERE("lower(cmr.company_mobile_role_code)" + strCondition);
             }
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (cmr.active_at <= now() and (cmr.expire_at > now( ) or cmr.expire_at is null)) and cmr.enable_status = 1 and cmr.deleted_status = 0 " +
@@ -220,7 +223,7 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("cmr.enable_status = " + enableStatus);
         }
 
@@ -228,7 +231,7 @@ public class CompanyMobileRoleDaoImpl implements CompanyMobileRoleDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cmr.company_mobile_role_code)" + strCondition +
                     "or lower(cmr.role_title)" + strCondition +

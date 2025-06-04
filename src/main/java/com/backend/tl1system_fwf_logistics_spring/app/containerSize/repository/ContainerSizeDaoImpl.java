@@ -156,7 +156,7 @@ public class ContainerSizeDaoImpl implements ContainerSizeDao {
         }
 
         // WHERE
-        sql.WHERE("cnts.deleted_status = 0");
+        sql.WHERE("cnts.visible_status = 1", "cnts.deleted_status = 0");
 
         if (containerSizeCodes != null && !containerSizeCodes.isEmpty()) {
 

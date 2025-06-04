@@ -47,8 +47,15 @@ public class Shipment {
     private Uom uom;
 
     private Integer pieceAmount;
-    private Double totalWeight;
-    private Double totalCbm;
+
+    private Double dimensionLength;
+    private Double dimensionWidth;
+    private Double dimensionHeight;
+    private Double dimensionVolume;
+    private Double volumeCbm;
+    private Double volumeWeight;
+    private Double weightValue;
+    private Double cbmValue;
 
     private LocalDateTime activeAt;
     private LocalDateTime expireAt;

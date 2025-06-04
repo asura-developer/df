@@ -232,34 +232,40 @@ public class VillageDaoImpl implements VillageDao {
         }
 
         // WHERE
+        sql.WHERE("vlg.visible_status = 1", "vlg.deleted_status = 0");
 
         if (countryIds != null && !countryIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.AND();
             sql.WHERE("prv.country_id" + strCondition);
         }
 
         if (provinceIds != null && !provinceIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, provinceIds, 1);
+            sql.AND();
             sql.WHERE("dst.province_id" + strCondition);
         }
 
         if (districtIds != null && !districtIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, districtIds, 1);
+            sql.AND();
             sql.WHERE("com.district_id"  + strCondition);
         }
 
         if (communeIds !=null && !communeIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, communeIds, 1);
+            sql.AND();
             sql.WHERE("vlg.commune_id"  + strCondition);
         }
 
         if (!villageCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, villageCodes);
+            sql.AND();
             sql.WHERE("lower(vlg.village_code)" + strCondition);
 
         }
@@ -267,6 +273,7 @@ public class VillageDaoImpl implements VillageDao {
         if (!villageShortCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, villageShortCodes);
+            sql.AND();
             sql.WHERE("lower(vlg.village_short_code)" + strCondition);
 
         }
@@ -274,6 +281,7 @@ public class VillageDaoImpl implements VillageDao {
         if (Strings.isNotBlank(villageTitle)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, villageTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(vlg.village_title)" + strCondition +
                     "or lower(vlgt.village_title)" + strCondition +
@@ -285,7 +293,7 @@ public class VillageDaoImpl implements VillageDao {
 
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (vlg.active_at <= now() and (vlg.expire_at > now( ) or vlg.expire_at is null)) and vlg.enable_status = 1 and vlg.deleted_status = 0 " +
@@ -297,7 +305,7 @@ public class VillageDaoImpl implements VillageDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("vlg.enable_status = " + enableStatus);
         }
 
@@ -305,6 +313,7 @@ public class VillageDaoImpl implements VillageDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(vlg.village_code)" + strCondition +
                     "or lower(vlg.village_short_code)" + strCondition +

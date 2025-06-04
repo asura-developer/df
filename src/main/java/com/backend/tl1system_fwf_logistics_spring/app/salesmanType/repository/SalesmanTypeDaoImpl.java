@@ -143,7 +143,7 @@ public class SalesmanTypeDaoImpl implements SalesmanTypeDao {
         sql.WHERE("slmt.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("slmt.deleted_status = 0");
+        sql.WHERE("slmt.visible_status = 1", "slmt.deleted_status = 0");
         
         
         if (!salesmanTypeCodes.isEmpty()) {

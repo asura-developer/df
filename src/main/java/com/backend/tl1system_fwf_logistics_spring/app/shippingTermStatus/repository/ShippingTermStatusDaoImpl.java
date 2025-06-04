@@ -163,7 +163,7 @@ public class ShippingTermStatusDaoImpl implements ShippingTermStatusDao {
         }
 
         // WHERE
-        sql.WHERE("sts.deleted_status = 0");
+        sql.WHERE("sts.visible_status = 1", "sts.deleted_status = 0");
 
         if (shippingTermStatusCodes != null && !shippingTermStatusCodes.isEmpty()) {
 

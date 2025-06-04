@@ -21,6 +21,7 @@ import com.backend.tl1system_fwf_logistics_spring.app.currency.model.Currency;
 import com.backend.tl1system_fwf_logistics_spring.app.currencyRate.model.CurrencyRate;
 import com.backend.tl1system_fwf_logistics_spring.app.currencyRate.repository.CurrencyRateRepository;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
+import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.ShipmentSaveDto;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingMethod.model.ShippingMethod;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.ShippingTermStatus;
 import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.repository.ShippingTermStatusRepository;
@@ -126,6 +127,7 @@ public class CargoUtil {
         fields.add("cag.mbl_number");
         fields.add("cag.hbl_number");
         fields.add("cag.job_number");
+        fields.add("cag.bl_code");
 
         return fields;
     }
@@ -734,9 +736,6 @@ public class CargoUtil {
         if (createDto.companyPaymentMethodId() == null) {
             cargo.setCompanyPaymentMethod(null);
         }
-        if (createDto.chargeableOptionId() == null) {
-            cargo.setChargeableOption(null);
-        }
 
         if(!createDto.cargoContainers().isEmpty()){
             for (CargoContainer cargoContainer : cargo.getCargoContainers()){
@@ -904,9 +903,6 @@ public class CargoUtil {
         if (updateDto.companyPaymentMethodId() == null) {
             cargo.setCompanyPaymentMethod(null);
         }
-        if (updateDto.chargeableOptionId() == null) {
-            cargo.setChargeableOption(null);
-        }
 
         if(!updateDto.cargoContainers().isEmpty()){
             for (CargoContainer cargoContainer : cargo.getCargoContainers()){
@@ -1044,6 +1040,17 @@ public class CargoUtil {
 
         if (!errStatus){
 
+            cargo = cargoRepository.findByBLCode(createDto.blCode());
+
+            if (cargo != null) {
+                errStatus = true;
+                errCode = HttpStatus.BAD_REQUEST;
+                errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "BL_CODE_ALREADY_EXIST");
+            }
+        }
+
+        if (!errStatus){
+
             originDestinationValidation(headers, createDto.cargoServiceId(), createDto.shipperCountryId(), createDto.consigneeCountryId());
 
         }
@@ -1059,7 +1066,7 @@ public class CargoUtil {
             if (!createDto.cargoContainers().isEmpty()) {
                 for (CargoContainerSaveDto containerSaveDto : createDto.cargoContainers()) {
 
-                    if (containerSaveDto.containerNumber() == null) {
+                    if (!errStatus && containerSaveDto.containerNumber() == null) {
                         errStatus = true;
                         errCode = HttpStatus.BAD_REQUEST;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_REQUIRED");
@@ -1070,7 +1077,7 @@ public class CargoUtil {
                     CargoContainer cargoContainer;
 
                     cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber());
-                    if (cargoContainer != null) {
+                    if (!errStatus && cargoContainer != null) {
                         errStatus = true;
                         errCode = HttpStatus.BAD_REQUEST;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerNumber() + ").";
@@ -1079,12 +1086,38 @@ public class CargoUtil {
                     }
 
                     cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber());
-                    if (cargoContainer != null) {
+                    if (!errStatus && cargoContainer != null) {
                         errStatus = true;
                         errCode = HttpStatus.BAD_REQUEST;
                         errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_SEAL_NUMBER_ALREADY_EXIST")  + " :(" + containerSaveDto.containerSealNumber() + ").";
 
                         break;
+                    }
+
+
+                    if (!errStatus) {
+                        for (ShipmentSaveDto shipment : containerSaveDto.shipments()) {
+                            if (shipment.dimensionLength() != null || shipment.dimensionWidth() != null || shipment.dimensionHeight() != null) {
+                                if (shipment.dimensionLength() == null) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.BAD_REQUEST;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_LENGTH_REQUIRED");
+                                    break;
+                                }
+                                if (shipment.dimensionWidth() == null) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.BAD_REQUEST;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_WIDTH_REQUIRED");
+                                    break;
+                                }
+                                if (shipment.dimensionHeight() == null) {
+                                    errStatus = true;
+                                    errCode = HttpStatus.BAD_REQUEST;
+                                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_HEIGHT_REQUIRED");
+                                    break;
+                                }
+                            }
+                        }
                     }
 
                 }
@@ -1136,6 +1169,51 @@ public class CargoUtil {
                     errCode = HttpStatus.BAD_REQUEST;
                     errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CURRENCY_CANNOT_BE_CHANGED");
                 }
+
+
+
+                Cargo cargoCheck;
+                cargoCheck = cargoRepository.findByMblNumber(updateDto.mblNumber(), cargo.getCargoId());
+
+                if (cargoCheck != null) {
+                    errStatus = true;
+                    errCode = HttpStatus.BAD_REQUEST;
+                    errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "MBL_NUMBER_ALREADY_EXIST");
+                }
+
+                if (!errStatus){
+
+                    cargoCheck = cargoRepository.findByHblNumber(updateDto.hblNumber(), cargo.getCargoId());
+
+                    if (cargoCheck != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "HBL_NUMBER_ALREADY_EXIST");
+                    }
+                }
+
+                if (!errStatus){
+
+                    cargoCheck = cargoRepository.findByJobNumber(updateDto.jobNumber(), cargo.getCargoId());
+
+                    if (cargoCheck != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "JOB_NUMBER_ALREADY_EXIST");
+                    }
+                }
+
+                if (!errStatus){
+
+                    cargoCheck = cargoRepository.findByBLCode(updateDto.blCode(), cargo.getCargoId());
+
+                    if (cargoCheck != null) {
+                        errStatus = true;
+                        errCode = HttpStatus.BAD_REQUEST;
+                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "BL_CODE_ALREADY_EXIST");
+                    }
+                }
+
             }
 
             if (!errStatus){
@@ -1155,7 +1233,7 @@ public class CargoUtil {
                 if (!updateDto.cargoContainers().isEmpty()) {
                     for (CargoContainerSaveDto containerSaveDto : updateDto.cargoContainers()) {
 
-                        if (containerSaveDto.containerNumber() == null) {
+                        if (!errStatus && containerSaveDto.containerNumber() == null) {
                             errStatus = true;
                             errCode = HttpStatus.BAD_REQUEST;
                             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_REQUIRED");
@@ -1166,13 +1244,13 @@ public class CargoUtil {
                         CargoContainer cargoContainer;
 
 
-                        if (containerSaveDto.cargoContainerId() == null) {
+                        if (!errStatus && containerSaveDto.cargoContainerId() == null) {
                             cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber());
                         }
                         else {
                             cargoContainer = cargoContainerRepository.findByContainerNumber(containerSaveDto.containerNumber(), containerSaveDto.cargoContainerId());
                         }
-                        if (cargoContainer != null) {
+                        if (!errStatus && cargoContainer != null) {
                             errStatus = true;
                             errCode = HttpStatus.BAD_REQUEST;
                             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerNumber() + ").";
@@ -1181,18 +1259,44 @@ public class CargoUtil {
                         }
 
 
-                        if (containerSaveDto.cargoContainerId() == null) {
-                            cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber());
+                        if (!errStatus) {
+                            if (containerSaveDto.cargoContainerId() == null) {
+                                cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber());
+                            } else {
+                                cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber(), containerSaveDto.cargoContainerId());
+                            }
                         }
-                        else {
-                            cargoContainer = cargoContainerRepository.findByContainerSealNumber(containerSaveDto.containerSealNumber(), containerSaveDto.cargoContainerId());
-                        }
-                        if (cargoContainer != null) {
+                        if (!errStatus && cargoContainer != null) {
                             errStatus = true;
                             errCode = HttpStatus.BAD_REQUEST;
                             errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "CONTAINER_SEAL_NUMBER_ALREADY_EXIST") + " :(" + containerSaveDto.containerSealNumber() + ").";
 
                             break;
+                        }
+
+                        if (!errStatus) {
+                            for (ShipmentSaveDto shipment : containerSaveDto.shipments()) {
+                                if (shipment.dimensionLength() != null || shipment.dimensionWidth() != null || shipment.dimensionHeight() != null) {
+                                    if (shipment.dimensionLength() == null) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.BAD_REQUEST;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_LENGTH_REQUIRED");
+                                        break;
+                                    }
+                                    if (shipment.dimensionWidth() == null) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.BAD_REQUEST;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_WIDTH_REQUIRED");
+                                        break;
+                                    }
+                                    if (shipment.dimensionHeight() == null) {
+                                        errStatus = true;
+                                        errCode = HttpStatus.BAD_REQUEST;
+                                        errMessage = msgLocaleUtil.setMessage(headers.getRequest(), "DIMENSION_HEIGHT_REQUIRED");
+                                        break;
+                                    }
+                                }
+                            }
                         }
 
                     }
@@ -1321,6 +1425,7 @@ public class CargoUtil {
         data.setMblNumber(cargo.getMblNumber().strAccept(20));
         data.setHblNumber(cargo.getHblNumber().strAccept(20));
         data.setJobNumber(cargo.getJobNumber().strAccept(20));
+        data.setBlCode(cargo.getBlCode().strAccept(20));
 
         data.setCustomer(cargo.getCustomer());
         data.setCargoService(cargoService);
@@ -1373,7 +1478,6 @@ public class CargoUtil {
 
         data.setFreightCurrency(cargo.getFreightCurrency());
         data.setCompanyPaymentMethod(cargo.getCompanyPaymentMethod());
-        data.setChargeableOption(cargo.getChargeableOption());
 
         // After issued cannot remove issue
         Cargo cargoIssued = cargo.getCargoId() != null ? cargoRepository.findCargoIssuedByCargoId(cargo.getCargoId()) : null;
@@ -1427,8 +1531,8 @@ public class CargoUtil {
 
             int totalPackageAmount = 0;
             int totalPieceAmount = 0;
-            double totalWeight = 0;
-            double totalCbm = 0;
+            double totalWeightValue = 0;
+            double totalCbmValue = 0;
 
             deleteExist = false;
 
@@ -1458,11 +1562,33 @@ public class CargoUtil {
                 shipment.setCommodityRemark(shipment.getCommodityRemark().strAccept(100));
                 shipment.setHsCode(shipment.getHsCode().strAccept(100));
                 shipment.setUom(cargo.getUom());
+
+                Double shipmentDimensionLength = shipment.getDimensionLength() != null ? appUtil.roundNumber(shipment.getDimensionLength(), 3) : null;
+                Double shipmentDimensionWidth = shipment.getDimensionWidth() != null ? appUtil.roundNumber(shipment.getDimensionWidth(), 3) : null;
+                Double shipmentDimensionHeight = shipment.getDimensionHeight() != null ? appUtil.roundNumber(shipment.getDimensionHeight(), 3) : null;
+                Double shipmentDimensionVolume = null;
+                Double shipmentVolumeCbm = null;
+                Double shipmentWeightValue = shipment.getWeightValue() != null ? appUtil.roundNumber(shipment.getWeightValue(), 3) : 0;
+                Double shipmentCbmValue = shipment.getCbmValue() != null ? appUtil.roundNumber(shipment.getCbmValue(), 3) : 0;
+
+                shipment.setDimensionLength(shipmentDimensionLength);
+                shipment.setDimensionWidth(shipmentDimensionWidth);
+                shipment.setDimensionHeight(shipmentDimensionHeight);
+
+                if (shipmentDimensionLength != null && shipmentDimensionWidth != null && shipmentDimensionHeight != null) {
+                    shipmentDimensionVolume = shipmentDimensionLength * shipmentDimensionWidth * shipmentDimensionHeight;
+                    shipmentVolumeCbm = shipmentDimensionVolume / 1000000;
+                }
+                shipment.setDimensionVolume(shipmentDimensionVolume);
+                shipment.setVolumeCbm(shipmentVolumeCbm);
+                shipment.setWeightValue(shipmentWeightValue > 0 ? shipmentWeightValue : null);
+                shipment.setCbmValue(shipmentCbmValue > 0 ? shipmentCbmValue : null);
+
                 totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
                 totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
 
-                totalWeight += shipment.getTotalWeight() != null ? appUtil.roundNumber(shipment.getTotalWeight(), 3) : 0;
-                totalCbm += shipment.getTotalCbm() != null ? appUtil.roundNumber(shipment.getTotalCbm(), 3) : 0;
+                totalWeightValue += shipmentWeightValue;
+                totalCbmValue += shipmentCbmValue;
             }
 
             cargoContainer.setDeletedShipmentIds(cargo.getCargoId() != null ? deletedShipmentIds : new ArrayList<>());
@@ -1471,13 +1597,13 @@ public class CargoUtil {
             cargoContainer.setTotalPackageAmount(totalPackageAmount);
             cargoContainer.setUom(cargo.getUom());
             cargoContainer.setTotalPieceAmount(totalPieceAmount);
-            cargoContainer.setTotalWeight(appUtil.roundNumber(totalWeight, 3));
-            cargoContainer.setTotalCbm(appUtil.roundNumber(totalCbm, 3));
+            cargoContainer.setTotalWeight(appUtil.roundNumber(totalWeightValue, 3));
+            cargoContainer.setTotalCbm(appUtil.roundNumber(totalCbmValue, 3));
 
             cargoTotalPackageAmount += totalPackageAmount;
             cargoTotalPieceAmount += totalPieceAmount;
-            cargoTotalWeight += totalWeight;
-            cargoTotalCbm += totalCbm;
+            cargoTotalWeight += totalWeightValue;
+            cargoTotalCbm += totalCbmValue;
 
         }
 
@@ -1506,6 +1632,7 @@ public class CargoUtil {
                 cargoRoute.setMblNumber(cargoRoute.getMblNumber().strAccept(20));
                 cargoRoute.setHblNumber(cargoRoute.getHblNumber().strAccept(20));
                 cargoRoute.setCarrierName(cargoRoute.getCarrierName().strAccept(100));
+                cargoRoute.setVesselName(cargoRoute.getVesselName().strAccept(100));
                 cargoRoute.setVoyageNumber(cargoRoute.getVoyageNumber().strAccept(100));
             }
         }

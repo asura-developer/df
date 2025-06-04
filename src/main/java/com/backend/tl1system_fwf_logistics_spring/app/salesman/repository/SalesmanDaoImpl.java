@@ -230,7 +230,7 @@ public class SalesmanDaoImpl implements SalesmanDao {
         sql.WHERE("slm.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("slm.deleted_status = 0");
+        sql.WHERE("slm.visible_status = 1", "slm.deleted_status = 0");
 
         if (inAuthStatus != null && inAuthStatus == 1){
 

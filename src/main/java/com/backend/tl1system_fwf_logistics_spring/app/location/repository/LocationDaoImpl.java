@@ -89,7 +89,7 @@ public class LocationDaoImpl implements LocationDao {
         sql.FROM("location as loc");
 
         // WHERE
-        sql.WHERE("loc.enable_status = 1", "loc.deleted_status = 0");
+        sql.WHERE("loc.visible_status = 1","loc.enable_status = 1", "loc.deleted_status = 0");
 
         // Global Search ( Only Primary Table and Indexer )
         if (Strings.isNotBlank(search)) {

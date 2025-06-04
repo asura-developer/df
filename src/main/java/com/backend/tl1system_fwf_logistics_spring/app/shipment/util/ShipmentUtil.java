@@ -219,8 +219,13 @@ public class ShipmentUtil {
         sql.SELECT("sp.hs_code");
         sql.SELECT("sp.package_amount");
         sql.SELECT("sp.piece_amount");
-        sql.SELECT("sp.total_weight");
-        sql.SELECT("sp.total_cbm");
+        sql.SELECT("sp.dimension_length");
+        sql.SELECT("sp.dimension_width");
+        sql.SELECT("sp.dimension_height");
+        sql.SELECT("sp.dimension_volume");
+        sql.SELECT("sp.volume_cbm");
+        sql.SELECT("sp.weight_value");
+        sql.SELECT("sp.cbm_value");
 
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
 
@@ -232,8 +237,15 @@ public class ShipmentUtil {
             objMap.put("hsCode", appUtil.hasColumn(rs, "hs_code"));
             objMap.put("packageAmount", appUtil.hasColumn(rs, "package_amount"));
             objMap.put("pieceAmount", appUtil.hasColumn(rs, "piece_amount"));
-            objMap.put("totalWeight", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_weight"), 3));
-            objMap.put("totalCbm", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "total_cbm"), 3));
+
+            objMap.put("dimensionLength", appUtil.hasColumn(rs, "dimension_length"));
+            objMap.put("dimensionWidth", appUtil.hasColumn(rs, "dimension_width"));
+            objMap.put("dimensionHeight", appUtil.hasColumn(rs, "dimension_height"));
+            objMap.put("dimensionVolume", appUtil.hasColumn(rs, "dimension_volume"));
+            objMap.put("volumeCbm", appUtil.hasColumn(rs, "volume_cbm"));
+
+            objMap.put("weightValue", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "weight_value"), 3));
+            objMap.put("cbmValue", appUtil.roundNumber((Double) appUtil.hasColumn(rs, "cbm_value"), 3));
             return objMap;
         };
 

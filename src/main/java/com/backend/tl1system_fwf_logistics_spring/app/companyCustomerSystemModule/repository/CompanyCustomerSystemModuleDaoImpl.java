@@ -156,6 +156,8 @@ public class CompanyCustomerSystemModuleDaoImpl implements CompanyCustomerSystem
         sql.JOIN("system_module as sm on sm.system_module_id = ccsm.system_module_id");
         sql.LEFT_OUTER_JOIN("company_customer_system_module_title as ccsmt on ccsmt.company_customer_system_module_id = ccsm.company_customer_system_module_id and ccsmt.lang = '" + headers.getLanguage() + "' and ccsmt.enable_status = 1 and ccsmt.deleted_status = 0");
 
+        sql.WHERE("ccsm.visible_status = 1", "ccsm.deleted_status = 0");
+
         if (aliasTables.contains("cpn") || !companyIds.isEmpty()) {
 
             sql.LEFT_OUTER_JOIN("company as cpn on cpn.company_id = ccsm.company_id");
@@ -164,21 +166,23 @@ public class CompanyCustomerSystemModuleDaoImpl implements CompanyCustomerSystem
             if (!companyIds.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+                sql.AND();
                 sql.WHERE("cpn.company_id" + strCondition);
             }
         }
 
-        // WHERE CLAUSE
 
         if ((systemModuleCodes != null) && !systemModuleCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemModuleCodes);
+            sql.AND();
             sql.WHERE("lower(sm.system_module_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(moduleTitle)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, moduleTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ccsm.module_title)" + strCondition +
                     "or lower(ccsmt.module_title)" + strCondition +
@@ -189,11 +193,12 @@ public class CompanyCustomerSystemModuleDaoImpl implements CompanyCustomerSystem
         if ((excludeCompanyCustomerSystemModuleIds != null) && !excludeCompanyCustomerSystemModuleIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyCustomerSystemModuleIds, 0);
+            sql.AND();
             sql.WHERE("ccsm.company_customer_system_module_id" + strCondition);
         }
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (ccsm.active_at <= now() and (ccsm.expire_at > now( ) or ccsm.expire_at is null)) and ccsm.enable_status = 1 and ccsm.deleted_status = 0 " +
@@ -205,7 +210,7 @@ public class CompanyCustomerSystemModuleDaoImpl implements CompanyCustomerSystem
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("ccsm.enable_status = " + enableStatus);
         }
 
@@ -213,6 +218,7 @@ public class CompanyCustomerSystemModuleDaoImpl implements CompanyCustomerSystem
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(sm.system_module_code)" + strCondition +
                     "or lower(ccsm.module_title)" + strCondition +

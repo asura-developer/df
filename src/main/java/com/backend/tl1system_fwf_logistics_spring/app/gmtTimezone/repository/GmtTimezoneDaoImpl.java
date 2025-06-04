@@ -89,7 +89,7 @@ public class GmtTimezoneDaoImpl implements GmtTimezoneDao {
         sql.FROM("gmt_timezone as gt");
 
         // WHERE
-        sql.WHERE("gt.deleted_status = 0");
+        sql.WHERE("gt.visible_status = 1", "gt.deleted_status = 0");
 
         if (Strings.isNotBlank(timezone)){
 

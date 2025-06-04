@@ -43,6 +43,14 @@ public interface CargoRepository extends CrudRepository<Cargo, UUID> {
            nativeQuery = true
    )
    Cargo findByMblNumber(String mblNumber);
+   @Query(
+           value = "select * from cargo " +
+                   "where mbl_number = :mblNumber " +
+                   "and cargo_id != :excludeCargoId ",
+           nativeQuery = true
+   )
+   Cargo findByMblNumber(String mblNumber, UUID excludeCargoId);
+
 
    @Query(
            value = "select * from cargo " +
@@ -53,8 +61,39 @@ public interface CargoRepository extends CrudRepository<Cargo, UUID> {
 
    @Query(
            value = "select * from cargo " +
+                   "where hbl_number = :hblNumber " +
+                   "and cargo_id != :excludeCargoId ",
+           nativeQuery = true
+   )
+   Cargo findByHblNumber(String hblNumber, UUID excludeCargoId);
+
+   @Query(
+           value = "select * from cargo " +
                    "where job_number = :jobNumber ",
            nativeQuery = true
    )
    Cargo findByJobNumber(String jobNumber);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where job_number = :jobNumber " +
+                   "and cargo_id != :excludeCargoId ",
+           nativeQuery = true
+   )
+   Cargo findByJobNumber(String jobNumber, UUID excludeCargoId);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where bl_code = :blCode ",
+           nativeQuery = true
+   )
+   Cargo findByBLCode(String blCode);
+
+   @Query(
+           value = "select * from cargo " +
+                   "where bl_code = :blCode " +
+                   "and cargo_id != :excludeCargoId ",
+           nativeQuery = true
+   )
+   Cargo findByBLCode(String blCode, UUID excludeCargoId);
 }

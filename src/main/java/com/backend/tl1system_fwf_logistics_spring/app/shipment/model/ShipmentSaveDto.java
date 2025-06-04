@@ -9,7 +9,10 @@ public record ShipmentSaveDto(
         String hsCode,
         Integer packageAmount,
         Integer pieceAmount,
-        Double totalWeight,
-        Double totalCbm
+        Double dimensionLength,
+        Double dimensionWidth,
+        Double dimensionHeight,
+        Double weightValue,
+        Double cbmValue
 
 ) {}

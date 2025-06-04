@@ -135,12 +135,14 @@ public class CompanyCustomerTypeDaoImpl implements CompanyCustomerTypeDao {
 
         // WHERE
         sql.WHERE("cct.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
+
         sql.AND();
-        sql.WHERE("cct.deleted_status = 0");
+        sql.WHERE("cct.visible_status = 1", "cct.deleted_status = 0");
 
         if ((excludeCompanyCustomerTypeIds != null) && !excludeCompanyCustomerTypeIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyCustomerTypeIds, 0);
+            sql.AND();
             sql.WHERE("cct.company_customer_type_id" + strCondition);
         }
 
@@ -153,6 +155,7 @@ public class CompanyCustomerTypeDaoImpl implements CompanyCustomerTypeDao {
         if (Strings.isNotBlank(customerTypeTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, customerTypeTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cct.customer_type_title)" + strCondition +
                     "or lower(cctt.customer_type_title)" + strCondition +

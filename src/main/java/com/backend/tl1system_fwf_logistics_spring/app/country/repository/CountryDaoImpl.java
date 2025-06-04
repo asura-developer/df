@@ -143,21 +143,27 @@ public class CountryDaoImpl implements CountryDao {
         sql.LEFT_OUTER_JOIN("country_title as ctrt on ctrt.country_id = ctr.country_id and ctrt.lang = '"+ headers.getLanguage() +"' and ctrt.enable_status = 1 and ctrt.deleted_status = 0");
 
         // WHERE
+
+        sql.WHERE("ctr.visible_status = 1", "ctr.deleted_status = 0");
+
         if (countryCodes != null && !countryCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, countryCodes);
+            sql.AND();
             sql.WHERE("lower(ctr.country_code)" + strCondition);
         }
 
         if (countryShortCodes != null && !countryShortCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, countryShortCodes);
+            sql.AND();
             sql.WHERE("lower(ctr.country_short_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(countryTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, countryTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ctr.country_title)" + strCondition +
                     "or lower(ctrt.country_title)" + strCondition +
@@ -166,7 +172,7 @@ public class CountryDaoImpl implements CountryDao {
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (ctr.active_at <= now() and (ctr.expire_at > now( ) or ctr.expire_at is null)) and ctr.enable_status = 1 and ctr.deleted_status = 0 " +
@@ -178,7 +184,7 @@ public class CountryDaoImpl implements CountryDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("ctr.enable_status = " + enableStatus);
         }
 
@@ -186,6 +192,7 @@ public class CountryDaoImpl implements CountryDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ctr.country_code)" + strCondition +
                     "or lower(ctr.country_short_code)" + strCondition +

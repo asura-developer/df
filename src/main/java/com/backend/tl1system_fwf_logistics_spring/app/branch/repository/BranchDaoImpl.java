@@ -224,7 +224,7 @@ public class BranchDaoImpl implements BranchDao {
         }
 
         // WHERE
-        sql.WHERE("brn.deleted_status = 0");
+        sql.WHERE("brn.visible_status = 1", "brn.deleted_status = 0");
 
         if (subCompanyIds != null && !subCompanyIds.isEmpty()) {
 

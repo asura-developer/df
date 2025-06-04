@@ -154,8 +154,8 @@ public class CargoServiceImpl implements CargoService {
 
                 int totalPackageAmount = 0;
                 int totalPieceAmount = 0;
-                double totalWeight = 0;
-                double totalCbm = 0;
+                double totalWeightValue = 0;
+                double totalCbmValue = 0;
 
                 CargoContainer cargoContainerData = cargoContainerRepository.findByCargoContainerId(cargoContainer.getCargoContainerId());
 
@@ -165,21 +165,21 @@ public class CargoServiceImpl implements CargoService {
                     totalPackageAmount += shipment.getPackageAmount() != null ? shipment.getPackageAmount() : 0;
                     totalPieceAmount += shipment.getPieceAmount() != null ? shipment.getPieceAmount() : 0;
 
-                    totalWeight += shipment.getTotalWeight() != null ? appUtil.roundNumber(shipment.getTotalWeight(), 3) : 0;
-                    totalCbm += shipment.getTotalCbm() != null ? appUtil.roundNumber(shipment.getTotalCbm(), 3) : 0;
+                    totalWeightValue += shipment.getWeightValue() != null ? appUtil.roundNumber(shipment.getWeightValue(), 3) : 0;
+                    totalCbmValue += shipment.getCbmValue() != null ? appUtil.roundNumber(shipment.getCbmValue(), 3) : 0;
                 }
 
                 cargoContainerData.setTotalPackageAmount(totalPackageAmount);
                 cargoContainerData.setTotalPieceAmount(totalPieceAmount);
-                cargoContainerData.setTotalWeight(appUtil.roundNumber(totalWeight, 3));
-                cargoContainerData.setTotalCbm(appUtil.roundNumber(totalCbm, 3));
+                cargoContainerData.setTotalWeight(appUtil.roundNumber(totalWeightValue, 3));
+                cargoContainerData.setTotalCbm(appUtil.roundNumber(totalCbmValue, 3));
 
                 cargoContainerRepository.save(cargoContainerData);
 
                 cargoTotalPackageAmount += totalPackageAmount;
                 cargoTotalPieceAmount += totalPieceAmount;
-                cargoTotalWeight += totalWeight;
-                cargoTotalCbm += totalCbm;
+                cargoTotalWeight += totalWeightValue;
+                cargoTotalCbm += totalCbmValue;
 
             }
 

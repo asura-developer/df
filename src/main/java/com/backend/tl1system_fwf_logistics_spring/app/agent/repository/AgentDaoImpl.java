@@ -252,7 +252,7 @@ public class AgentDaoImpl implements AgentDao {
         }
 
         // WHERE
-        sql.WHERE("agn.deleted_status = 0");
+        sql.WHERE("agn.visible_status = 1", "agn.deleted_status = 0");
 
         if (agentCodes != null && !agentCodes.isEmpty()){
 

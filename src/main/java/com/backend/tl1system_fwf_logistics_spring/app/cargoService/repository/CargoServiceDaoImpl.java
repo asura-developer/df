@@ -160,7 +160,7 @@ public class CargoServiceDaoImpl implements CargoServiceDao {
         }
 
         // WHERE
-        sql.WHERE("cgs.deleted_status = 0");
+        sql.WHERE("cgs.visible_status = 1", "cgs.deleted_status = 0");
 
         if (cargoServiceCodes != null && !cargoServiceCodes.isEmpty()) {
 

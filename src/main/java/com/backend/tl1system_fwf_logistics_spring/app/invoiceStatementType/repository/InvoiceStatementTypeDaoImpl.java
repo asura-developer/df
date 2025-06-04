@@ -150,7 +150,7 @@ public class InvoiceStatementTypeDaoImpl implements InvoiceStatementTypeDao {
         sql.WHERE("ist.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("ist.deleted_status = 0");
+        sql.WHERE("ist.visible_status = 1", "ist.deleted_status = 0");
 
         if (!invoiceStatementTypeCodes.isEmpty()) {
 

@@ -3,6 +3,7 @@ package com.backend.tl1system_fwf_logistics_spring.app.cargoService.util;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.model.*;
 import com.backend.tl1system_fwf_logistics_spring.app.cargoService.repository.CargoServiceRepository;
 
+import com.backend.tl1system_fwf_logistics_spring.app.cargoServiceOption.util.CargoServiceOptionUtil;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 import com.backend.tl1system_fwf_logistics_spring.util.AppUtil;
 import com.backend.tl1system_fwf_logistics_spring.util.MsgLocaleUtil;
@@ -27,6 +28,7 @@ public class CargoServiceUtil {
     private CargoServiceRepository cargoServiceRepository;
     private MsgLocaleUtil msgLocaleUtil;
     private CargoServiceMapStruct cargoServiceMapStruct;
+    private CargoServiceOptionUtil cargoServiceOptionUtil;
 
     @Autowired
     public void setAppUtil(AppUtil appUtil) {
@@ -47,6 +49,10 @@ public class CargoServiceUtil {
     @Autowired
     public void setCargoServiceMapStruct(CargoServiceMapStruct cargoServiceMapStruct) {
         this.cargoServiceMapStruct = cargoServiceMapStruct;
+    }
+    @Autowired
+    public void setCargoServiceOptionUtil(CargoServiceOptionUtil cargoServiceOptionUtil) {
+        this.cargoServiceOptionUtil = cargoServiceOptionUtil;
     }
 
     private List<String> listingDefaultFields(Headers headers){
@@ -271,6 +277,46 @@ public class CargoServiceUtil {
             objMap.put("cargoServiceId", appUtil.hasColumn(rs, "cargo_service_id"));
             objMap.put("cargoServiceCode", appUtil.hasColumn(rs, "cargo_service_code"));
             objMap.put("cargoServiceTitle", appUtil.hasColumn(rs, "cargo_service_title_lang"));
+
+            return objMap;
+        };
+
+        try {
+
+            return jdbcTemplate.queryForObject(sql.toString(), mapper);
+
+        } catch (Exception e) {
+
+            if (isCheckedExist) {
+
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ID_NOT_FOUND");
+            }
+        }
+
+        return null;
+    }
+    public Map<String, Object> getByCargoServiceId(Headers headers, UUID cargoServiceId, Boolean isCheckedExist) {
+
+        SQL sql = new SQL();
+
+        sql.FROM("cargo_service as cgs");
+
+        sql.LEFT_OUTER_JOIN("cargo_service_title as cgst on cgst.cargo_service_id = cgs.cargo_service_id and cgst.lang = '"+ headers.getLanguage() +"' and cgst.enable_status = 1 and cgst.deleted_status = 0");
+
+        sql.WHERE("cgs.cargo_service_id = " + appUtil.uuidToStringWithQuote(cargoServiceId));
+
+        sql.SELECT("cgs.cargo_service_id");
+        sql.SELECT("cgs.cargo_service_code");
+        sql.SELECT("COALESCE(cgst.cargo_service_title, cgs.cargo_service_title) as cargo_service_title_lang");
+
+        RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
+
+            Map<String, Object> objMap = new LinkedHashMap<>();
+
+            objMap.put("cargoServiceId", appUtil.hasColumn(rs, "cargo_service_id"));
+            objMap.put("cargoServiceCode", appUtil.hasColumn(rs, "cargo_service_code"));
+            objMap.put("cargoServiceTitle", appUtil.hasColumn(rs, "cargo_service_title_lang"));
+            objMap.put("cargoServiceOptions", cargoServiceOptionUtil.getSelectionByCargoServiceId(headers, (UUID) appUtil.hasColumn(rs, "cargo_service_id")));
 
             return objMap;
         };

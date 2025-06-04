@@ -209,40 +209,48 @@ public class CommuneDaoImpl implements CommuneDao {
         }
 
         // WHERE
+
+        sql.WHERE("com.visible_status = 1", "com.deleted_status = 0");
+
         if (countryIds != null && !countryIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.AND();
             sql.WHERE("prv.country_id" + strCondition);
         }
 
         if (provinceIds != null && !provinceIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, provinceIds, 1);
+            sql.AND();
             sql.WHERE("dst.province_id" + strCondition);
         }
 
         if (districtIds != null && !districtIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, districtIds, 1);
+            sql.AND();
             sql.WHERE("com.district_id"  + strCondition);
         }
 
         if (communeCodes != null && !communeCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, communeCodes);
+            sql.AND();
             sql.WHERE("lower(com.commune_code)" + strCondition);
         }
 
         if (communeShortCodes != null && !communeShortCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, communeShortCodes);
+            sql.AND();
             sql.WHERE("lower(com.commune_short_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(communeTitle)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, communeTitle.trim().toLowerCase());
-
+            sql.AND();
             sql.WHERE("(" +
                     "lower(com.commune_title)" + strCondition +
                     "or lower(comt.commune_title)" + strCondition +
@@ -251,7 +259,7 @@ public class CommuneDaoImpl implements CommuneDao {
         }
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (com.active_at <= now() and (com.expire_at > now( ) or com.expire_at is null)) and com.enable_status = 1 and com.deleted_status = 0 " +
@@ -263,7 +271,7 @@ public class CommuneDaoImpl implements CommuneDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("com.enable_status = " + enableStatus);
         }
 
@@ -271,6 +279,7 @@ public class CommuneDaoImpl implements CommuneDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(com.commune_code)" + strCondition +
                     "or lower(com.commune_short_code)" + strCondition +

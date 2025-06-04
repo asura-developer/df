@@ -175,27 +175,33 @@ public class ProvinceDaoImpl implements ProvinceDao {
         }
 
         // WHERE
+        sql.WHERE("prv.visible_status = 1", "prv.deleted_status = 0");
+
         if (countryIds != null && !countryIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.AND();
             sql.WHERE("prv.country_id"  + strCondition);
         }
 
         if (provinceCodes != null && !provinceCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, provinceCodes);
+            sql.AND();
             sql.WHERE("lower(prv.province_code)" + strCondition);
         }
 
         if (provinceShortCodes != null && !provinceShortCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, provinceShortCodes);
+            sql.AND();
             sql.WHERE("lower(prv.province_short_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(provinceTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, provinceTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(prv.province_title)" + strCondition +
                     "or lower(prvt.province_title)" + strCondition +
@@ -204,7 +210,7 @@ public class ProvinceDaoImpl implements ProvinceDao {
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (prv.active_at <= now() and (prv.expire_at > now( ) or prv.expire_at is null)) and prv.enable_status = 1 and prv.deleted_status = 0 " +
@@ -216,7 +222,7 @@ public class ProvinceDaoImpl implements ProvinceDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("prv.enable_status = " + enableStatus);
         }
 
@@ -224,6 +230,7 @@ public class ProvinceDaoImpl implements ProvinceDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(prv.province_code)" + strCondition +
                     "or lower(prv.province_short_code)" + strCondition +

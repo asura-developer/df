@@ -23,6 +23,7 @@ public record CargoRouteSaveDto(
         UUID destinationCommuneId,
         UUID destinationVillageId,
         String carrierName,
+        String vesselName,
         String voyageNumber,
         UUID shippingMethodId,
         @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")

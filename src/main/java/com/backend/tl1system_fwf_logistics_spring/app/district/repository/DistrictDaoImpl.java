@@ -197,34 +197,40 @@ public class DistrictDaoImpl implements DistrictDao {
         }
 
         // WHERE
+        sql.WHERE("dst.visible_status = 1", "dst.deleted_status = 0");
 
         if (countryIds != null && !countryIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, countryIds, 1);
+            sql.AND();
             sql.WHERE("prv.country_id" + strCondition);
         }
 
         if (provinceIds != null && !provinceIds.isEmpty()){
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, provinceIds, 1);
+            sql.AND();
             sql.WHERE("dst.province_id"  + strCondition);
         }
 
         if (districtCodes != null && !districtCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, districtCodes);
+            sql.AND();
             sql.WHERE("lower(dst.district_code)" + strCondition);
         }
 
         if (districtShortCodes != null && !districtShortCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, districtShortCodes);
+            sql.AND();
             sql.WHERE("lower(dst.district_short_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(districtTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, districtTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(dst.district_title)" + strCondition +
                     "or lower(dstt.district_title)" + strCondition +
@@ -233,7 +239,7 @@ public class DistrictDaoImpl implements DistrictDao {
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (dst.active_at <= now() and (dst.expire_at > now( ) or dst.expire_at is null)) and dst.enable_status = 1 and dst.deleted_status = 0 " +
@@ -245,7 +251,7 @@ public class DistrictDaoImpl implements DistrictDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("dst.enable_status = " + enableStatus);
         }
 
@@ -253,6 +259,7 @@ public class DistrictDaoImpl implements DistrictDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(dst.district_code)" + strCondition +
                     "or lower(dst.district_short_code)" + strCondition +

@@ -149,7 +149,7 @@ public class UomDaoImpl implements UomDao {
         }
 
         // WHERE
-        sql.WHERE("uom.deleted_status = 0");
+        sql.WHERE("uom.visible_status = 1", "uom.deleted_status = 0");
 
         if (uomCodes != null && !uomCodes.isEmpty()) {
 

@@ -407,57 +407,64 @@ public class UserAuthDaoImpl implements UserAuthDao {
 
         // WHERE
 
-        sql.WHERE("uau.deleted_status = 0");
+        sql.WHERE("uau.visible_status = 1", "uau.deleted_status = 0");
 
         if (headers.getCompany() != null && headers.getCompany().getCompanyId() != null) {
-
+            sql.AND();
             sql.WHERE("uau.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
         }
 
         if (subCompanyIds != null && !subCompanyIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, subCompanyIds,1);
+            sql.AND();
             sql.WHERE("uau.sub_company_id" + strCondition);
         }
 
         if (branchIds != null && !branchIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, branchIds, 1);
+            sql.AND();
             sql.WHERE("uau.branch_id" + strCondition);
         }
 
         if (operationBranchIds != null && !operationBranchIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, operationBranchIds, 1);
+            sql.AND();
             sql.WHERE("uau.operation_branch_id" + strCondition);
         }
 
         if (companyUserPositionIds != null && !companyUserPositionIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyUserPositionIds, 1);
+            sql.AND();
             sql.WHERE("uau.company_user_position_id" + strCondition);
         }
 
         if (companyUserDepartmentIds != null && !companyUserDepartmentIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyUserDepartmentIds, 1);
+            sql.AND();
             sql.WHERE("uau.company_user_department_id" + strCondition);
         }
 
         if (accountNumbers != null && !accountNumbers.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, accountNumbers);
+            sql.AND();
             sql.WHERE("lower(uau.account_number)" + strCondition);
         }
 
         if (usernames != null && !usernames.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, usernames);
+            sql.AND();
             sql.WHERE("lower(uau.username)" + strCondition);
         }
 
         if (operationActiveStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (uau.operation_active_at <= now() and (uau.operation_expire_at > now( ) or uau.operation_expire_at is null)) " +
@@ -469,7 +476,7 @@ public class UserAuthDaoImpl implements UserAuthDao {
         }
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (uau.active_at <= now() and (uau.expire_at > now( ) or uau.expire_at is null)) and uau.enable_status = 1 and uau.deleted_status = 0 " +
@@ -481,7 +488,7 @@ public class UserAuthDaoImpl implements UserAuthDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("uau.enable_status = " + enableStatus);
         }
 
@@ -489,6 +496,7 @@ public class UserAuthDaoImpl implements UserAuthDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(uau.username)" + strCondition +
                     "or lower(uau.account_number)" + strCondition +

@@ -13,6 +13,7 @@ public record CargoCreateDto(
         String mblNumber,
         String hblNumber,
         String jobNumber,
+        String blCode,
 
         UUID customerId,
 
@@ -57,7 +58,6 @@ public record CargoCreateDto(
 
         UUID freightCurrencyId,
         UUID companyPaymentMethodId,
-        UUID chargeableOptionId,
         Integer issuedBillStatus,
 
         String shippingMark,

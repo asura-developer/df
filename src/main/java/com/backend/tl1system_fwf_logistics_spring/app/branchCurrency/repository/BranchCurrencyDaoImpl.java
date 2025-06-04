@@ -44,20 +44,23 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
         }
 
         // WHERE
+        sql.WHERE("bccy.visible_status = 1", "bccy.deleted_status = 0");
 
         if ((excludeCurrencyIds != null) && !excludeCurrencyIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCurrencyIds, 0);
+            sql.AND();
             sql.WHERE("bccy.currency_id" + strCondition);
 
         }
 
         if (branchId != null) {
+            sql.AND();
             sql.WHERE("bccy.branch_id = " + appUtil.uuidToStringWithQuote(branchId));
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (bccy.active_at <= now() and (bccy.expire_at > now( ) or bccy.expire_at is null)) and bccy.enable_status = 1 and bccy.deleted_status = 0 " +
@@ -69,7 +72,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("bccy.enable_status = " + enableStatus);
         }
 
@@ -77,6 +80,7 @@ public class BranchCurrencyDaoImpl implements BranchCurrencyDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(ccy.currency_code)" + strCondition +
                     "or lower(ccy.currency_title)" + strCondition +

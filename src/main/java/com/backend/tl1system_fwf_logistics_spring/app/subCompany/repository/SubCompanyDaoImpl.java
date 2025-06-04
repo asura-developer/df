@@ -106,6 +106,8 @@ public class SubCompanyDaoImpl implements SubCompanyDao {
         sql.FROM("sub_company as scpn");
         sql.LEFT_OUTER_JOIN("sub_company_title as scpnt on scpnt.sub_company_id = scpn.sub_company_id and scpnt.lang = '"+ headers.getLanguage() +"' and scpnt.enable_status = 1 and scpnt.deleted_status = 0");
 
+        sql.WHERE("scpn.visible_status = 1", "scpn.deleted_status = 0");
+
         if(aliasTables.contains("cpn")){
 
             sql.LEFT_OUTER_JOIN("company as cpn on cpn.company_id = scpn.company_id");
@@ -114,42 +116,36 @@ public class SubCompanyDaoImpl implements SubCompanyDao {
 
         if (!subCompanyIds.isEmpty()){
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers,subCompanyIds, 1);
+            sql.AND();
             sql.WHERE("scpn.sub_company_id" + strCondition);
         }
 
         if (!subCompanyCodes.isEmpty()){
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers,subCompanyCodes);
+            sql.AND();
             sql.WHERE("lower(scpn.sub_company_code)"+ strCondition);
         }
 
         if (!companyIds.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+            sql.AND();
             sql.WHERE("scpn.company_id" + strCondition);
         }
 
         if (Strings.isNotBlank(subCompanyTitle)){
 
             String strCondition = sqlUtil.setQueryCondition(headers, subCompanyTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(scpn.sub_company_title)" + strCondition +
                     "or lower(scpnt.sub_company_title)" + strCondition +
                     ")"
             );
         }
-        // WHERE
 
 
         if (activeStatus != null){
-
-//            if(activeStatus == 1){
-//
-//                sql.WHERE("(scpn.active_at <= now() and (scpn.expire_at > now() or scpn.expire_at is null))");
-//            }
-//            else{
-//
-//                sql.WHERE("NOT(scpn.active_at <= now() and (scpn.expire_at > now() or scpn.expire_at is null))");
-//            }
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (scpn.active_at <= now() and (scpn.expire_at > now( ) or scpn.expire_at is null)) and scpn.enable_status = 1 and scpn.deleted_status = 0 " +
@@ -161,7 +157,7 @@ public class SubCompanyDaoImpl implements SubCompanyDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("scpn.enable_status = " + enableStatus);
         }
 
@@ -169,6 +165,7 @@ public class SubCompanyDaoImpl implements SubCompanyDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(scpn.sub_company_code)" + strCondition +
                     "or lower(scpn.sub_company_title)" + strCondition +

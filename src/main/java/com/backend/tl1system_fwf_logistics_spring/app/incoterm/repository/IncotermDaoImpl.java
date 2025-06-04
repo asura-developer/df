@@ -151,7 +151,7 @@ public class IncotermDaoImpl implements IncotermDao {
         }
 
         // WHERE
-        sql.WHERE("ico.deleted_status = 0");
+        sql.WHERE("ico.visible_status = 1", "ico.deleted_status = 0");
 
         if (incotermCodes != null && !incotermCodes.isEmpty()) {
 

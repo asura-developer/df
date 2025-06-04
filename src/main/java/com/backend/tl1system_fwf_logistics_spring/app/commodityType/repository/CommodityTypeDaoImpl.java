@@ -135,7 +135,7 @@ public class CommodityTypeDaoImpl implements CommodityTypeDao {
         sql.WHERE("cmt.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("cmt.deleted_status = 0");
+        sql.WHERE("cmt.visible_status = 1", "cmt.deleted_status = 0");
 
         if (!commodityTypeCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, commodityTypeCodes);

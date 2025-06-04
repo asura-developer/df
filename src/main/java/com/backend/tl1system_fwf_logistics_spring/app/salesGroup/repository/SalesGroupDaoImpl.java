@@ -138,7 +138,7 @@ public class SalesGroupDaoImpl implements SalesGroupDao {
         sql.WHERE("slg.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("slg.deleted_status = 0");
+        sql.WHERE("slg.visible_status = 1", "slg.deleted_status = 0");
 
         if (!salesGroupCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, salesGroupCodes);

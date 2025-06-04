@@ -313,7 +313,7 @@ public class SiteDaoImpl implements SiteDao {
 
         // WHERE
 
-        sql.WHERE("sit.deleted_status = 0");
+        sql.WHERE("sit.visible_status = 1", "sit.deleted_status = 0");
 
         if (subCompanyIds != null && !subCompanyIds.isEmpty()) {
 

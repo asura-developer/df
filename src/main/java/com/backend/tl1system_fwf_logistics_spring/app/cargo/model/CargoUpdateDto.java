@@ -13,6 +13,7 @@ public record CargoUpdateDto(
         String mblNumber,
         String hblNumber,
         String jobNumber,
+        String blCode,
 
         UUID customerId,
 
@@ -57,7 +58,6 @@ public record CargoUpdateDto(
 
         UUID freightCurrencyId,
         UUID companyPaymentMethodId,
-        UUID chargeableOptionId,
         Integer issuedBillStatus,
 
         String shippingMark,

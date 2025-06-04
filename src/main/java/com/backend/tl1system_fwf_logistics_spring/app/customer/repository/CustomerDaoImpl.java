@@ -382,7 +382,7 @@ public class CustomerDaoImpl implements CustomerDao {
         sql.WHERE("csm.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("csm.deleted_status = 0");
+        sql.WHERE("csm.visible_status = 1", "csm.deleted_status = 0");
 
         if ((excludeCustomerIds != null) && !excludeCustomerIds.isEmpty()) {
 

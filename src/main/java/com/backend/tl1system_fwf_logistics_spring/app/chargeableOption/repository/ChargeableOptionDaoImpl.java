@@ -149,7 +149,7 @@ public class ChargeableOptionDaoImpl implements ChargeableOptionDao {
         }
 
         // WHERE
-        sql.WHERE("chb.deleted_status = 0");
+        sql.WHERE("chb.visible_status = 1", "chb.deleted_status = 0");
 
         if (chargeableOptionCodes != null && !chargeableOptionCodes.isEmpty()) {
 

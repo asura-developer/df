@@ -163,7 +163,7 @@ public class CustomerAddressDaoImpl implements CustomerAddressDao {
         sql.WHERE("cadd.customer_id = " + appUtil.uuidToStringWithQuote(customerId));
 
         sql.AND();
-        sql.WHERE("cadd.deleted_status = 0");
+        sql.WHERE("cadd.visible_status = 1","cadd.deleted_status = 0");
 
         if (Strings.isNotBlank(addressTitle)){
             String strCondition = sqlUtil.setQueryCondition(headers, addressTitle);

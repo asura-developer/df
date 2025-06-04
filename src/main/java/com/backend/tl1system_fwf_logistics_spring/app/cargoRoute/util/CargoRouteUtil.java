@@ -269,6 +269,7 @@ public class CargoRouteUtil {
         sql.SELECT("crt.destination_village_id");
 
         sql.SELECT("crt.carrier_name");
+        sql.SELECT("crt.vessel_name");
         sql.SELECT("crt.voyage_number");
 
         sql.SELECT("crt.shipping_method_id");
@@ -299,6 +300,7 @@ public class CargoRouteUtil {
             objMap.put("destinationVillage", villageUtil.getSelectionByVillageId(headers, (UUID) appUtil.hasColumn(rs, "destination_village_id"), false));
 
             objMap.put("carrierName", appUtil.hasColumn(rs, "carrier_name"));
+            objMap.put("vesselName", appUtil.hasColumn(rs, "vessel_name"));
             objMap.put("voyageNumber", appUtil.hasColumn(rs, "voyage_number"));
 
             objMap.put("shippingMethod", shippingMethodUtil.getSelectionByShippingMethodId(headers, (UUID) appUtil.hasColumn(rs, "shipping_method_id"), false));

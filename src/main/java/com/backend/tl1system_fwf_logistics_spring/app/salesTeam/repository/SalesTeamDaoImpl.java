@@ -193,10 +193,10 @@ public class SalesTeamDaoImpl implements SalesTeamDao {
         sql.WHERE("slg.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("slt.deleted_status = 0");
+        sql.WHERE("slt.visible_status = 1", "slt.deleted_status = 0");
 
         sql.AND();
-        sql.WHERE("slg.deleted_status = 0");
+        sql.WHERE("slg.visible_status = 1", "slg.deleted_status = 0");
 
 
         if (!salesGroupIds.isEmpty()) {

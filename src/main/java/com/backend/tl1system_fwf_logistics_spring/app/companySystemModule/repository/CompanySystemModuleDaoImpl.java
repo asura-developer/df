@@ -76,16 +76,19 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
         }
 
         // WHERE CLAUSE
+        sql.WHERE("csm.visible_status = 1", "csm.deleted_status = 0");
 
         if ((systemModuleCodes != null) && !systemModuleCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, systemModuleCodes);
+            sql.AND();
             sql.WHERE("lower(sm.system_module_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(moduleTitle)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, moduleTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(csm.module_title)" + strCondition +
                     "or lower(csmt.module_title)" + strCondition +
@@ -96,11 +99,12 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
         if ((excludeCompanySystemModuleIds != null) && !excludeCompanySystemModuleIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanySystemModuleIds, 0);
+            sql.AND();
             sql.WHERE("csm.company_system_module_id" + strCondition);
         }
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (csm.active_at <= now() and (csm.expire_at > now( ) or csm.expire_at is null)) and csm.enable_status = 1 and csm.deleted_status = 0 " +
@@ -112,7 +116,7 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("csm.enable_status = " + enableStatus);
         }
 
@@ -120,6 +124,7 @@ public class CompanySystemModuleDaoImpl implements CompanySystemModuleDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(sm.system_module_code)" + strCondition +
                     "or lower(csm.module_title)" + strCondition +

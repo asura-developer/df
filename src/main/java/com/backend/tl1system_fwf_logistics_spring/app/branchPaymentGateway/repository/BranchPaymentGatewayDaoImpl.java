@@ -147,7 +147,7 @@ public class BranchPaymentGatewayDaoImpl implements BranchPaymentGatewayDao {
         }
 
         // WHERE
-        sql.WHERE("bpg.deleted_status = 0");
+        sql.WHERE("bpg.visible_status = 1", "bpg.deleted_status = 0");
 
         if (!branchPaymentGatewayCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, branchPaymentGatewayCodes);

@@ -118,8 +118,13 @@ public class ShipmentServiceImpl implements ShipmentService {
                 data.setPackageAmount(shipment.getPackageAmount());
                 data.setUom(shipment.getUom());
                 data.setPieceAmount(shipment.getPieceAmount());
-                data.setTotalWeight(shipment.getTotalWeight());
-                data.setTotalCbm(shipment.getTotalCbm());
+                data.setDimensionLength(shipment.getDimensionLength());
+                data.setDimensionWidth(shipment.getDimensionWidth());
+                data.setDimensionHeight(shipment.getDimensionHeight());
+                data.setDimensionVolume(shipment.getDimensionVolume());
+                data.setVolumeCbm(shipment.getVolumeCbm());
+                data.setWeightValue(shipment.getWeightValue());
+                data.setCbmValue(shipment.getCbmValue());
 
                 data.setOperationStatus(1);
                 data.setVisibleStatus(1);

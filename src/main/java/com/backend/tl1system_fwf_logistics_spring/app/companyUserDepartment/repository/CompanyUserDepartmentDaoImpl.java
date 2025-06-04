@@ -154,6 +154,8 @@ public class CompanyUserDepartmentDaoImpl implements CompanyUserDepartmentDao {
 
         }
 
+        sql.WHERE("cud.visible_status = 1", "cud.deleted_status = 0");
+
         if(aliasTables.contains("cpn")){
 
             sql.LEFT_OUTER_JOIN("company as cpn on cpn.company_id = cud.company_id");
@@ -162,25 +164,26 @@ public class CompanyUserDepartmentDaoImpl implements CompanyUserDepartmentDao {
             if (companyIds != null && !companyIds.isEmpty()) {
 
                 String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, companyIds, 1);
+                sql.AND();
                 sql.WHERE("cpn.company_id" + strCondition);
             }
         }
 
-        // WHERE
         if (headers.getCompany() != null && headers.getCompany().getCompanyId() != null) {
-
+            sql.AND();
             sql.WHERE("cud.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
         }
 
         if (!companyUserDepartmentCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, companyUserDepartmentCodes);
+            sql.AND();
             sql.WHERE("lower(cud.company_user_department_code)" + strCondition);
 
         }
 
         if (activeStatus != null){
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (cud.active_at <= now() and (cud.expire_at > now( ) or cud.expire_at is null)) and cud.enable_status = 1 and cud.deleted_status = 0 " +
@@ -193,7 +196,7 @@ public class CompanyUserDepartmentDaoImpl implements CompanyUserDepartmentDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("cud.enable_status = " + enableStatus);
 
         }
@@ -202,6 +205,7 @@ public class CompanyUserDepartmentDaoImpl implements CompanyUserDepartmentDao {
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(cud.company_user_department_code)" + strCondition +
                     "or lower(cud.user_department_title)" + strCondition +

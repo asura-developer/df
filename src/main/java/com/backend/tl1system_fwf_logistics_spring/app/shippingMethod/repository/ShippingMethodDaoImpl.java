@@ -150,7 +150,7 @@ public class ShippingMethodDaoImpl implements ShippingMethodDao {
         }
 
         // WHERE
-        sql.WHERE("shpm.deleted_status = 0");
+        sql.WHERE("shpm.visible_status = 1", "shpm.deleted_status = 0");
 
         if (includeShippingMethodIds != null && !includeShippingMethodIds.isEmpty()) {
 

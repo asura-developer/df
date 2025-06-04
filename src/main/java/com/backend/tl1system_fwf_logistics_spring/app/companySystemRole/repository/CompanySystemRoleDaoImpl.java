@@ -182,20 +182,24 @@ public class CompanySystemRoleDaoImpl implements CompanySystemRoleDao {
         }
 
         // WHERE CLAUSE
-        sql.WHERE("csr.deleted_status = 0");
 
         UUID companyId = headers.getCompany() != null ? headers.getCompany().getCompanyId() : null;
         sql.WHERE("csr.company_id = " + appUtil.uuidToStringWithQuote(companyId));
 
+        sql.AND();
+        sql.WHERE("csr.visible_status = 1", "csr.deleted_status = 0");
+
         if ((excludeCompanySystemRoleIds != null) && !excludeCompanySystemRoleIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanySystemRoleIds, 0);
+            sql.AND();
             sql.WHERE("csr.company_system_role_id" + strCondition);
         }
 
         if (Strings.isNotBlank(roleTitle)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, roleTitle.trim().toLowerCase());
+            sql.AND();
             sql.WHERE(
                     "(lower(csr.role_title)" + strCondition +
                             "or lower(csrt.role_title)" + strCondition +
@@ -204,7 +208,7 @@ public class CompanySystemRoleDaoImpl implements CompanySystemRoleDao {
         }
 
         if (activeStatus != null) {
-
+            sql.AND();
             sql.WHERE("(" +
                     "case " +
                     "   when (csr.active_at <= now() and (csr.expire_at > now( ) or csr.expire_at is null)) and csr.enable_status = 1 and csr.deleted_status = 0 " +
@@ -216,19 +220,21 @@ public class CompanySystemRoleDaoImpl implements CompanySystemRoleDao {
         }
 
         if (enableStatus != null) {
-
+            sql.AND();
             sql.WHERE("csr.enable_status = " + enableStatus);
         }
 
         if ((companySystemRoleCodes != null) && !companySystemRoleCodes.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, companySystemRoleCodes);
+            sql.AND();
             sql.WHERE("lower(csr.company_system_role_code)" + strCondition);
         }
 
         if (Strings.isNotBlank(search)) {
 
             String strCondition = sqlUtil.setQueryCondition(headers, search.trim().toLowerCase());
+            sql.AND();
             sql.WHERE("(" +
                     "lower(csr.company_system_role_code)" + strCondition +
                     "or lower(csr.role_title)" + strCondition +

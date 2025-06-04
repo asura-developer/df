@@ -137,11 +137,12 @@ public class CompanyPaymentMethodDaoImpl implements CompanyPaymentMethodDao {
         sql.WHERE("cpm.company_id = " + appUtil.uuidToStringWithQuote(headers.getCompany().getCompanyId()));
 
         sql.AND();
-        sql.WHERE("cpm.deleted_status = 0");
+        sql.WHERE("cpm.visible_status = 1", "cpm.deleted_status = 0");
 
         if ((excludeCompanyPaymentMethodIds != null) && !excludeCompanyPaymentMethodIds.isEmpty()) {
 
             String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, excludeCompanyPaymentMethodIds, 0);
+            sql.AND();
             sql.WHERE("cpm.company_payment_method_id" + strCondition);
         }
 

@@ -146,7 +146,7 @@ public class CurrencyDaoImpl implements CurrencyDao {
         }
 
         // WHERE
-        sql.WHERE("ccy.deleted_status = 0");
+        sql.WHERE("ccy.visible_status = 1", "ccy.deleted_status = 0");
         
         if (currencyIds != null && !currencyIds.isEmpty()){
 

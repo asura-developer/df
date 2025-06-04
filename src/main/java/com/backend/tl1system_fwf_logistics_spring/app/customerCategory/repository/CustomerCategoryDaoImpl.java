@@ -148,7 +148,7 @@ public class CustomerCategoryDaoImpl implements CustomerCategoryDao {
         }
 
         // WHERE
-        sql.WHERE("ccg.deleted_status = 0");
+        sql.WHERE("ccg.visible_status = 1", "ccg.deleted_status = 0");
 
         if (customerCategoryCodes != null && !customerCategoryCodes.isEmpty()) {
 

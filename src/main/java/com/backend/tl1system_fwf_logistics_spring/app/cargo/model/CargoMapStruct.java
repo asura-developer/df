@@ -42,7 +42,6 @@ public interface CargoMapStruct {
      @Mapping(target = "uom.uomId", source = "uomId")
      @Mapping(target = "freightCurrency.currencyId", source = "freightCurrencyId")
      @Mapping(target = "companyPaymentMethod.companyPaymentMethodId", source = "companyPaymentMethodId")
-     @Mapping(target = "chargeableOption.chargeableOptionId", source = "chargeableOptionId")
      Cargo cargoCreateDtoToCargo(CargoCreateDto createDto);
 
      @Mapping(target = "customer.customerId", source = "customerId")
@@ -74,7 +73,6 @@ public interface CargoMapStruct {
      @Mapping(target = "uom.uomId", source = "uomId")
      @Mapping(target = "freightCurrency.currencyId", source = "freightCurrencyId")
      @Mapping(target = "companyPaymentMethod.companyPaymentMethodId", source = "companyPaymentMethodId")
-     @Mapping(target = "chargeableOption.chargeableOptionId", source = "chargeableOptionId")
      Cargo cargoUpdateDtoToCargo(CargoUpdateDto updateDto);
 
      Cargo cargoInvoiceStatementCreateDtoToCargo(CargoInvoiceStatementCreateDto createDto);

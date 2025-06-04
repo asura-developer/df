@@ -145,7 +145,7 @@ public class CheckPointDaoImpl implements CheckPointDao {
         }
 
         // WHERE
-        sql.WHERE("chp.deleted_status = 0");
+        sql.WHERE("chp.visible_status = 1", "chp.deleted_status = 0");
 
         if (!checkPointCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, checkPointCodes);

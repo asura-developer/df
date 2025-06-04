@@ -53,6 +53,7 @@ public class Cargo {
     private String mblNumber;
     private String hblNumber;
     private String jobNumber;
+    private String blCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
@@ -222,10 +223,6 @@ public class Cargo {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_payment_method_id")
     private CompanyPaymentMethod companyPaymentMethod;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chargeable_option_id")
-    private ChargeableOption chargeableOption;
 
     private Integer issuedBillStatus;
 

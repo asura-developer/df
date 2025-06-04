@@ -144,7 +144,7 @@ public class BranchPaymentMethodDaoImpl implements BranchPaymentMethodDao {
             sql.LEFT_OUTER_JOIN("user_auth as bpmupb on bpmupb.user_auth_id = bpm.updated_by");
         }
         // WHERE
-        sql.WHERE("bpm.deleted_status = 0");
+        sql.WHERE("bpm.visible_status = 1", "bpm.deleted_status = 0");
 
         if (!branchPaymentMethodCodes.isEmpty()) {
             String strCondition = sqlUtil.setQueryConditionUniqueString(headers, branchPaymentMethodCodes);

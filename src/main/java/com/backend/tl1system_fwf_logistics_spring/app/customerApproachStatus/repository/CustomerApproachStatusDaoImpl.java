@@ -172,7 +172,7 @@ public class CustomerApproachStatusDaoImpl implements CustomerApproachStatusDao 
         }
 
         // WHERE
-        sql.WHERE("cas.deleted_status = 0");
+        sql.WHERE("cas.visible_status = 1", "cas.deleted_status = 0");
 
         if (customerId != null) {
             sql.AND();

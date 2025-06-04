@@ -148,7 +148,7 @@ public class ApproachStatusDaoImpl implements ApproachStatusDao {
         }
 
         // WHERE
-        sql.WHERE("apr.deleted_status = 0");
+        sql.WHERE("apr.visible_status = 1", "apr.deleted_status = 0");
 
         if (approachStatusCodes != null && !approachStatusCodes.isEmpty()) {
 
