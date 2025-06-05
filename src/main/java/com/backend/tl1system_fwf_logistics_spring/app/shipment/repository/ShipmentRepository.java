@@ -1,13 +1,9 @@
 package com.backend.tl1system_fwf_logistics_spring.app.shipment.repository;
 
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
-
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -15,12 +11,11 @@ public interface ShipmentRepository extends CrudRepository<Shipment, UUID> {
 
    @Query(
            value = "select * from shipment " +
-                   "where cargo_container_id = :cargoContainerId " +
-                   "and enable_status = 1 " +
+                   "where shipment_id = :shipmentId " +
                    "and deleted_status = 0",
            nativeQuery = true
    )
-   List<Shipment> findByCargoContainerId(UUID cargoContainerId);
+   Shipment findByShipmentId(UUID shipmentId);
 
    @Query(
            value = "select * from shipment " +
@@ -29,21 +24,75 @@ public interface ShipmentRepository extends CrudRepository<Shipment, UUID> {
                    "and deleted_status = 0",
            nativeQuery = true
    )
-   Shipment findByShipmentId(UUID shipmentId);
+   Shipment findByShipmentIdActive(UUID shipmentId);
 
-   @Modifying
    @Query(
-           value = "update shipment " +
-                   "set deleted_by = :deletedBy, " +
-                   "deleted_at = :deletedAt, " +
-                   "operation_status = 0, " +
-                   "visible_status = 0, " +
-                   "enable_status = 0, " +
-                   "deleted_status = 1 " +
-                   "where shipment_id in :shipmentIds " +
+           value = "select * from shipment " +
+                   "where shipment_id = :shipmentId " +
+                   "and issued_bill_status = 1 " +
                    "and enable_status = 1 " +
                    "and deleted_status = 0",
            nativeQuery = true
    )
-   Integer deleteByShipmentIds(List<UUID> shipmentIds, UUID deletedBy, LocalDateTime deletedAt);
+   Shipment findShipmentIssuedByShipmentId(UUID shipmentId);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where mbl_number = :mblNumber ",
+           nativeQuery = true
+   )
+   Shipment findByMblNumber(String mblNumber);
+   @Query(
+           value = "select * from shipment " +
+                   "where mbl_number = :mblNumber " +
+                   "and shipment_id != :excludeShipmentId ",
+           nativeQuery = true
+   )
+   Shipment findByMblNumber(String mblNumber, UUID excludeShipmentId);
+
+
+   @Query(
+           value = "select * from shipment " +
+                   "where hbl_number = :hblNumber ",
+           nativeQuery = true
+   )
+   Shipment findByHblNumber(String hblNumber);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where hbl_number = :hblNumber " +
+                   "and shipment_id != :excludeShipmentId ",
+           nativeQuery = true
+   )
+   Shipment findByHblNumber(String hblNumber, UUID excludeShipmentId);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where job_number = :jobNumber ",
+           nativeQuery = true
+   )
+   Shipment findByJobNumber(String jobNumber);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where job_number = :jobNumber " +
+                   "and shipment_id != :excludeShipmentId ",
+           nativeQuery = true
+   )
+   Shipment findByJobNumber(String jobNumber, UUID excludeShipmentId);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where bl_code = :blCode ",
+           nativeQuery = true
+   )
+   Shipment findByBLCode(String blCode);
+
+   @Query(
+           value = "select * from shipment " +
+                   "where bl_code = :blCode " +
+                   "and shipment_id != :excludeShipmentId ",
+           nativeQuery = true
+   )
+   Shipment findByBLCode(String blCode, UUID excludeShipmentId);
 }

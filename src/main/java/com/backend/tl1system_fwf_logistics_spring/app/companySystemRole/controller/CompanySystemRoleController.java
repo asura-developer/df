@@ -50,7 +50,7 @@ public class CompanySystemRoleController {
         // LOGICAL VALIDATION
 
         List<UUID> excludeCompanySystemRoleIds = (filterDto != null && filterDto.excludeCompanySystemRoleIds() != null) ? new ArrayList<>(filterDto.excludeCompanySystemRoleIds()) : new ArrayList<>();
-//        excludeCompanySystemRoleIds.add(UUID.fromString("28e42b39-b375-4269-869f-4dd68c36ee2a"));
+        excludeCompanySystemRoleIds.add(UUID.fromString("28e42b39-b375-4269-869f-4dd68c36ee2a"));
 
         CompanySystemRoleFilterDto defaultFilter = CompanySystemRoleFilterDto
                 .builder()

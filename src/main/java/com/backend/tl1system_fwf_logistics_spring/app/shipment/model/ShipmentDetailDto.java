@@ -5,6 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ShipmentDetailDto( @NotNull UUID shipmentId ) {
+public record ShipmentDetailDto(@NotNull UUID shipmentId) {
 
 }

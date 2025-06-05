@@ -1,5 +1,4 @@
 package com.backend.tl1system_fwf_logistics_spring.app.shipment.service;
-import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
 import com.backend.tl1system_fwf_logistics_spring.app.shipment.model.Shipment;
 import com.backend.tl1system_fwf_logistics_spring.base.Headers;
 
@@ -13,9 +12,11 @@ public interface ShipmentService {
      Map<String, Object> getList(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting);
 
      Map<String, Object> getListExport(Headers headers, Map<String, Object> filter, List<String> field, List<Map<String, String>> sorting, List<ColumnUtil> columnData);
+     List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter);
 
      UUID save(Headers headers, Shipment shipment);
-     void saveAll(Headers headers, List<Shipment> shipments, List<UUID> deletedShipmentIds);
+
+     UUID saveInvoiceStatement(Headers headers, Shipment shipment);
 
      Map<String, Object> getDetailByShipmentId(Headers headers, UUID shipmentId);
 }

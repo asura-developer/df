@@ -1,9 +1,28 @@
 package com.backend.tl1system_fwf_logistics_spring.app.shipment.model;
 
-import com.backend.tl1system_fwf_logistics_spring.app.cargoContainer.model.CargoContainer;
-import com.backend.tl1system_fwf_logistics_spring.app.commodity.model.Commodity;
+import com.backend.tl1system_fwf_logistics_spring.app.agent.model.Agent;
+import com.backend.tl1system_fwf_logistics_spring.app.branch.model.Branch;
+import com.backend.tl1system_fwf_logistics_spring.app.shipmentCheckPoint.model.ShipmentCheckPoint;
+import com.backend.tl1system_fwf_logistics_spring.app.shipmentContainer.model.ShipmentContainer;
+import com.backend.tl1system_fwf_logistics_spring.app.shipmentInvoiceStatement.model.ShipmentInvoiceStatement;
+import com.backend.tl1system_fwf_logistics_spring.app.shipmentRoute.model.ShipmentRoute;
+import com.backend.tl1system_fwf_logistics_spring.app.shipmentService.model.ShipmentService;
+import com.backend.tl1system_fwf_logistics_spring.app.commune.model.Commune;
+import com.backend.tl1system_fwf_logistics_spring.app.company.model.Company;
+import com.backend.tl1system_fwf_logistics_spring.app.companyPaymentMethod.model.CompanyPaymentMethod;
+import com.backend.tl1system_fwf_logistics_spring.app.country.model.Country;
+import com.backend.tl1system_fwf_logistics_spring.app.currency.model.Currency;
+import com.backend.tl1system_fwf_logistics_spring.app.customer.model.Customer;
+import com.backend.tl1system_fwf_logistics_spring.app.district.model.District;
+import com.backend.tl1system_fwf_logistics_spring.app.incoterm.model.Incoterm;
+import com.backend.tl1system_fwf_logistics_spring.app.province.model.Province;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingTerm.model.ShippingTerm;
+import com.backend.tl1system_fwf_logistics_spring.app.shippingTermStatus.model.ShippingTermStatus;
+import com.backend.tl1system_fwf_logistics_spring.app.site.model.Site;
+import com.backend.tl1system_fwf_logistics_spring.app.subCompany.model.SubCompany;
 import com.backend.tl1system_fwf_logistics_spring.app.uom.model.Uom;
 import com.backend.tl1system_fwf_logistics_spring.app.userAuth.model.UserAuth;
+import com.backend.tl1system_fwf_logistics_spring.app.village.model.Village;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,33 +48,207 @@ public class Shipment {
 
     private String shipmentCode;
     private String shipmentTrackingNumber;
+    private String mblNumber;
+    private String hblNumber;
+    private String jobNumber;
+    private String blCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cargo_container_id")
-    private CargoContainer cargoContainer;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "commodity_id")
-    private Commodity commodity;
+    @JoinColumn(name = "sub_company_id")
+    private SubCompany subCompany;
 
-    private String commodityRemark;
-    private String hsCode;
-    private Integer packageAmount;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "branch_id")
+    private Branch branch;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "operation_branch_id")
+    private Branch operationBranch;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_destination_agent_id")
+    private Agent finalDestinationAgent;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_service_id")
+    private ShipmentService shipmentService;
+
+    private Integer serviceStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipping_term_id")
+    private ShippingTerm shippingTerm;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipping_term_status_id")
+    private ShippingTermStatus shippingTermStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "incoterm_id")
+    private Incoterm incoterm;
+
+    private String shipper;
+    private String shipperName;
+    private String shipperPhoneNumber;
+    private String shipperEmail;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_country_id")
+    private Country shipperCountry;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_province_id")
+    private Province shipperProvince;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_district_id")
+    private District shipperDistrict;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_commune_id")
+    private Commune shipperCommune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_village_id")
+    private Village shipperVillage;
+
+    private String shipperAddress;
+
+    private String consignee;
+    private String consigneeName;
+    private String consigneePhoneNumber;
+    private String consigneeEmail;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_country_id")
+    private Country consigneeCountry;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_province_id")
+    private Province consigneeProvince;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_district_id")
+    private District consigneeDistrict;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_commune_id")
+    private Commune consigneeCommune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_village_id")
+    private Village consigneeVillage;
+
+    private String consigneeAddress;
+
+    private String notifyParty;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_receipt_country_id")
+    private Country placeOfReceiptCountry;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_receipt_province_id")
+    private Province placeOfReceiptProvince;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_receipt_district_id")
+    private District placeOfReceiptDistrict;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_receipt_commune_id")
+    private Commune placeOfReceiptCommune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_receipt_village_id")
+    private Village placeOfReceiptVillage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "loading_site_id")
+    private Site loadingSite;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "discharge_site_id")
+    private Site dischargeSite;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_delivery_country_id")
+    private Country placeOfDeliveryCountry;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_delivery_province_id")
+    private Province placeOfDeliveryProvince;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_delivery_district_id")
+    private District placeOfDeliveryDistrict;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_delivery_commune_id")
+    private Commune placeOfDeliveryCommune;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_of_delivery_village_id")
+    private Village placeOfDeliveryVillage;
+
+    private String preCarriageBy;
+    private String finalDestinationCarrierName;
+    private String finalDestinationVoyageNumber;
+    private Integer totalPackageAmount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "uom_id")
     private Uom uom;
 
-    private Integer pieceAmount;
+    private Integer totalPieceAmount;
+    private Double totalWeight;
+    private Double totalCbm;
+    private LocalDateTime originDepartureAt;
+    private LocalDateTime finalEtaDestinationAt;
 
-    private Double dimensionLength;
-    private Double dimensionWidth;
-    private Double dimensionHeight;
-    private Double dimensionVolume;
-    private Double volumeCbm;
-    private Double volumeWeight;
-    private Double weightValue;
-    private Double cbmValue;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "freight_currency_id")
+    private Currency freightCurrency;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_payment_method_id")
+    private CompanyPaymentMethod companyPaymentMethod;
+
+    private Integer issuedBillStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "issued_bill_branch_id")
+    private Branch issuedBillBranch;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "issued_bill_by")
+    private UserAuth issuedBillBy;
+
+    private LocalDateTime issuedBillAt;
+
+    private Integer shipmentClosedStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_closed_by")
+    private UserAuth shipmentClosedBy;
+
+    private LocalDateTime shipmentClosedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "last_shipment_check_point_id")
+    private ShipmentCheckPoint lastShipmentCheckPoint;
+
+    private String shippingMark;
+    private String shipmentRemark;
+    private String description;
 
     private LocalDateTime activeAt;
     private LocalDateTime expireAt;
@@ -86,5 +279,20 @@ public class Shipment {
     private String groupReferenceNumber;
     @CreationTimestamp
     private LocalDateTime rowCreatedAt;
+
+    @OneToMany(mappedBy = "shipment")
+    private List<ShipmentContainer> shipmentContainers;
+
+    @OneToMany(mappedBy = "shipment")
+    private List<ShipmentRoute> shipmentRoutes;
+
+    @OneToMany(mappedBy = "shipment")
+    private List<ShipmentInvoiceStatement> shipmentInvoiceStatements;
+
+    @Transient
+    private List<UUID> deletedShipmentContainerIds;
+    @Transient
+    private List<UUID> deletedShipmentRouteIds;
+
 
 }

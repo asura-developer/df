@@ -12,10 +12,11 @@ public interface ShipmentDao {
     Integer countListing(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
     List<Map<String, Object>> getList(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
+    List<Map<String, Object>> getCustomerBillList(Headers headers, Map<String, Object> filter);
 
     List<Map<String, Object>> export(Headers headers, Map<String, Object> filter, List<String> fields, List<Map<String, String>> sorting);
 
-    Map<String, Object> getDetailByShipmentId(Headers headers,UUID shipmentId);
+    Map<String, Object> getDetailByShipmentId(Headers headers, UUID shipmentId);
 
 }
 

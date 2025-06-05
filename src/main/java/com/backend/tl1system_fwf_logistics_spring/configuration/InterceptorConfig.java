@@ -25,7 +25,10 @@ public class InterceptorConfig implements WebMvcConfigurer {
         WebMvcConfigurer.super.addInterceptors(registry);
 
         // GENERAL
-        registry.addInterceptor(generalInterceptor);
+        registry.addInterceptor(generalInterceptor)
+                        .excludePathPatterns(
+                                "/file-manager/**"
+                        );
 
         // WHITELIST
 //        registry.addInterceptor(whiteListInterceptor);

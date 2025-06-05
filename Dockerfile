@@ -39,7 +39,7 @@ ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 
 
 # Staging
-# Example: docker run -d -p 8484:8484 --network=host -v /root/apps/rsa-keys/tl1system_fwf_logistics_spring/staging/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring
+# Example: docker run -d -p 8484:8484 --network=host -v /opt/apps/tl1system_fwf_logistics_spring/stag/rsa-keys/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring
 
 # Production
-# Example: docker run -d -p 8484:8484 --network=host -v /root/apps/rsa-keys/tl1system_fwf_logistics_spring/production/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring
+# Example: docker run -d -p 8484:8484 --network=host -v /opt/apps/tl1system_fwf_logistics_spring/prod/rsa-keys/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name tl1system_fwf_logistics_spring_container tlairexpressdev2/tl1system_fwf_logistics_spring

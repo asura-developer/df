@@ -289,9 +289,6 @@ public class VillageDaoImpl implements VillageDao {
             );
         }
 
-
-
-
         if (activeStatus != null) {
             sql.AND();
             sql.WHERE("(" +

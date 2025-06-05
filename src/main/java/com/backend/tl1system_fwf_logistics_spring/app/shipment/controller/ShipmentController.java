@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -76,8 +75,6 @@ public class ShipmentController {
         ShipmentFilterDto defaultFilter = ShipmentFilterDto
                .builder()
                .search(Strings.isNotBlank(filterDto.search()) ? ("*" + filterDto.search() + "*") : null)
-               .activeStatus(1)
-               .enableStatus(1)
                .sorting(sorts)
                .build();
 
@@ -113,7 +110,7 @@ public class ShipmentController {
         List<Map<String, String>> sorts = filterDto != null && filterDto.sorting() != null ? new ArrayList<>(filterDto.sorting()) : new ArrayList<>();
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("LSTSHP"), 1);
 
         // LOGICAL VALIDATION
 
@@ -136,6 +133,37 @@ public class ShipmentController {
 
     }
 
+    @PostMapping("/v1/shipment/customer/bill/list")
+    public PayloadApi<?> getBillList(@RequestParam(required = false) Integer pageNum,
+                                 @RequestParam(required = false) Integer pageSize,
+                                 @RequestBody CustomerShipmentBillFilterDto filterDto,
+                                 HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("LSTSHP"), 1);
+
+        // LOGICAL VALIDATION
+
+        // DATA GENERATE
+        Map<String, Object> filter = shipmentUtil.generateCustomerShipmentBillFilter(headers, filterDto);
+
+        // DATA EXECUTE
+        List<Map<String, Object>> shipment = shipmentService.getCustomerBillList(headers, filter);
+
+        // RESPONSE
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(new Data<>(shipment))
+                .build();
+
+    }
+
     @PostMapping("/v1/shipment/detail")
     public PayloadApi<?> getDetail(@RequestBody ShipmentDetailDto shipmentDetailDto,
                                 HttpServletRequest request) {
@@ -143,7 +171,7 @@ public class ShipmentController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of(""), 1);
+        authorityUtil.verify(headers, List.of("DTLSHP", "VIWSHP"), 1);
 
         // LOGICAL VALIDATION
 
@@ -168,7 +196,7 @@ public class ShipmentController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+         authorityUtil.verify(headers, List.of("SAVSHP", "CRTSHP"), 1);
 
         // LOGICAL VALIDATION
         shipmentUtil.createValidation(headers, createDto);
@@ -203,7 +231,7 @@ public class ShipmentController {
         Headers headers = headerUtil.initHeader(request);
 
         // CHECK AUTHORITY
-        // authorityUtil.verify(headers, List.of("", ""), 1);
+        authorityUtil.verify(headers, List.of("SAVSHP", "UPDSHP"), 1);
 
         // LOGICAL VALIDATION
         shipmentUtil.updateValidation(headers, updateDto);
@@ -216,6 +244,41 @@ public class ShipmentController {
 
         // DATA EXECUTE
         UUID shipmentId = shipmentService.save(headers, shipmentData);
+
+        Map<String, UUID> data = new LinkedHashMap<>();
+        data.put("shipmentId", shipmentId);
+
+        return PayloadApi.builder()
+                .success(true)
+                .code(200)
+                .message(msgLocaleUtil.setMessage(request, "SUCCESSFUL"))
+                .error(null)
+                .payload(data)
+                .build();
+
+    }
+
+    @PostMapping("/v1/shipment/shipment-invoice-statement/create")
+    public PayloadApi<?> createShipmentInvoiceStatement(@RequestBody @Valid ShipmentInvoiceStatementCreateDto createDto,
+                                HttpServletRequest request) {
+
+        // HEADER
+        Headers headers = headerUtil.initHeader(request);
+
+        // CHECK AUTHORITY
+        authorityUtil.verify(headers, List.of("SAVSHP", "CRTSHP"), 1);
+
+        // LOGICAL VALIDATION
+        shipmentUtil.createShipmentInvoiceStatementValidation(headers, createDto);
+
+        // DATA MAPPING
+        Shipment shipment = shipmentUtil.shipmentInvoiceStatementCreateDtoToShipment(createDto);
+
+        // DATA GENERATE
+        Shipment shipmentData = shipmentUtil.shipmentInvoiceStatementData(headers, shipment);
+
+        // DATA EXECUTE
+        UUID shipmentId = shipmentService.saveInvoiceStatement(headers, shipmentData);
 
         Map<String, UUID> data = new LinkedHashMap<>();
         data.put("shipmentId", shipmentId);

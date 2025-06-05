@@ -122,7 +122,7 @@ public class ShippingMethodDaoImpl implements ShippingMethodDao {
         String search = (String) filter.get("search");
 
         List<UUID> includeShippingMethodIds = (List<UUID>) filter.get("includeShippingMethodIds");
-        List<UUID> cargoServiceIds = (List<UUID>) filter.get("cargoServiceIds");
+        List<UUID> shipmentServiceIds = (List<UUID>) filter.get("shipmentServiceIds");
 
         List<String> shippingMethodCodes = (List<String>) filter.get("shippingMethodCodes");
         String shippingMethodTitle = (String) filter.get("shippingMethodTitle");
@@ -160,12 +160,12 @@ public class ShippingMethodDaoImpl implements ShippingMethodDao {
 
         }
 
-        if (cargoServiceIds != null && !cargoServiceIds.isEmpty()) {
+        if (shipmentServiceIds != null && !shipmentServiceIds.isEmpty()) {
 
-            sql.JOIN("cargo_service_option as cso on cso.shipping_method_id = shpm.shipping_method_id and cso.enable_status = 1 and cso.deleted_status = 0");
-            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, cargoServiceIds, 1);
+            sql.JOIN("shipment_service_option as sso on sso.shipping_method_id = shpm.shipping_method_id and sso.enable_status = 1 and sso.deleted_status = 0");
+            String strCondition = sqlUtil.setQueryConditionUniqueUUID(headers, shipmentServiceIds, 1);
             sql.AND();
-            sql.WHERE("cso.cargo_service_id" + strCondition);
+            sql.WHERE("sso.shipment_service_id" + strCondition);
 
         }
 
