@@ -66,7 +66,10 @@ ssh -i "${RSA_PRIVATE_KEY}" ${REMOTE_USER}@${REMOTE_HOST} << EOF
   echo -e "Image '$IMAGE_NAME' pull successfully.\n\n"
 
   # Run Docker
-  sudo docker run -d -p "${EXPOSE_PORT}:${INTERNAL_PORT}" --network=host -v /opt/apps/"${PROJECT_NAME}"/"{$PROFILE_ACTIVE}"/rsa-keys/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys --name "${CONTAINER_NAME}" "${IMAGE_NAME}"
+  sudo docker run -d -p "${EXPOSE_PORT}:${INTERNAL_PORT}" --network=host \
+  -v /opt/apps/"${PROJECT_NAME}"/"${PROFILE_ACTIVE}"/rsa-keys/access-refresh-token-keys:/app/rsa-keys/access-refresh-token-keys \
+  -v /opt/apps/"${PROJECT_NAME}"/"${PROFILE_ACTIVE}"/file_upload:/app/file_upload/ \
+  --name "${CONTAINER_NAME}" "${IMAGE_NAME}"
 EOF
 
 COMPLETED_AT=$(date +"%Y-%m-%d_%H:%M:%S")

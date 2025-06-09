@@ -118,7 +118,8 @@ public class GeneralInterceptor implements HandlerInterceptor {
 
                 strAllowVersion = "[" +
 //                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250319001 }, " +
-                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250529001 } " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250529001 }, " +
+                        "{ \"appVersion\": \"1.0.0\", \"buildNumber\": 250606001 } " +
                         "]";
             }
 

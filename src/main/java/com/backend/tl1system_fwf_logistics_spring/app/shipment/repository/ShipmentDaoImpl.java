@@ -634,6 +634,7 @@ public class ShipmentDaoImpl implements ShipmentDao {
         sql.SELECT("shr.hbl_number as route_hbl_number");
         sql.SELECT("shr.agent_id");
         sql.SELECT("shr.carrier_name");
+        sql.SELECT("shr.vessel_name");
         sql.SELECT("shr.voyage_number");
         sql.SELECT("shr.shipping_method_id");
         sql.SELECT("shr.origin_country_id");
@@ -764,6 +765,7 @@ public class ShipmentDaoImpl implements ShipmentDao {
             shipmentRouteMap.put("agent", agentUtil.getByAgentId(headers, (UUID) appUtil.hasColumn(rs, "agent_id"), false));
             shipmentRouteMap.put("shippingMethod", shippingMethodUtil.getSelectionByShippingMethodId(headers, (UUID) appUtil.hasColumn(rs, "shipping_method_id"), false));
             shipmentRouteMap.put("carrierName", appUtil.hasColumn(rs, "carrier_name"));
+            shipmentRouteMap.put("vesselName", appUtil.hasColumn(rs, "vessel_name"));
             shipmentRouteMap.put("voyageNumber", appUtil.hasColumn(rs, "voyage_number"));
             shipmentRouteMap.put("originCountry", countryUtil.getSelectionByCountryId(headers, (UUID) appUtil.hasColumn(rs, "origin_country_id"), false));
             shipmentRouteMap.put("originProvince", provinceUtil.getSelectionByProvinceId(headers, (UUID) appUtil.hasColumn(rs, "origin_province_id"), false));
