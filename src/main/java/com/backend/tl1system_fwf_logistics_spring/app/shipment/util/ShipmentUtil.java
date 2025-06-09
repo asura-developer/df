@@ -1630,12 +1630,12 @@ public class ShipmentUtil {
 
             if(shipmentRoute.getShipmentRouteId() == null){
                 shipmentRoute.setShipmentRouteTrackingNumber(generateShipmentRouteTrackingNumber().strAccept(20));
-                shipmentRoute.setMblNumber(shipmentRoute.getMblNumber().strAccept(20));
-                shipmentRoute.setHblNumber(shipmentRoute.getHblNumber().strAccept(20));
-                shipmentRoute.setCarrierName(shipmentRoute.getCarrierName().strAccept(100));
-                shipmentRoute.setVesselName(shipmentRoute.getVesselName().strAccept(100));
-                shipmentRoute.setVoyageNumber(shipmentRoute.getVoyageNumber().strAccept(100));
             }
+            shipmentRoute.setMblNumber(shipmentRoute.getMblNumber().strAccept(20));
+            shipmentRoute.setHblNumber(shipmentRoute.getHblNumber().strAccept(20));
+            shipmentRoute.setCarrierName(shipmentRoute.getCarrierName().strAccept(100));
+            shipmentRoute.setVesselName(shipmentRoute.getVesselName().strAccept(100));
+            shipmentRoute.setVoyageNumber(shipmentRoute.getVoyageNumber().strAccept(100));
         }
 
         data.setOriginDepartureAt(!shipmentRoutes.isEmpty() ? shipmentRoutes.get(0).getEtdAt() : null);
